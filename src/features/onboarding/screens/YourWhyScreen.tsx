@@ -16,8 +16,6 @@ import DetailRow from '../components/DetailRow/DetailRow';
 import InfoCard from '../components/InfoCard/InfoCard';
 import OnboardingScreen from '../components/OnboardingScreen/OnboardingScreen';
 
-type Props = OnboardingScreenProps<'YourWhy'> & { onDone: () => void };
-
 const green = { ink: Colors.ok, tint: Colors.okTint };
 const teal = { ink: Colors.primary, tint: Colors.primaryTint };
 const blue = { ink: Colors.blue, tint: Colors.blueTint };
@@ -57,15 +55,14 @@ const BENEFITS = [
   },
 ] as const;
 
-export default function YourWhyScreen({ onDone }: Props) {
+export default function YourWhyScreen({ navigation }: OnboardingScreenProps<'YourWhy'>) {
   return (
     // No back button: the consent just signed starts building the record.
     <OnboardingScreen
       title="Your why"
       description="Here is what your new account does for you. It is free, and it stays free."
       footerTitle="Continue"
-      // TODO: continue to "Building your record" once that screen exists; Home for now.
-      onFooterPress={onDone}>
+      onFooterPress={() => navigation.navigate('BuildRecord')}>
       <InfoCard>
         {BENEFITS.map((b, i) => (
           <DetailRow

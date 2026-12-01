@@ -1,4 +1,10 @@
-import type { LegalDoc, LegalDocKey, PatientProfile, RecordSource } from '../types';
+import type {
+  LegalDoc,
+  LegalDocKey,
+  PatientProfile,
+  RecordSource,
+  RecordSummary,
+} from '../types';
 
 // Sample patient from the app spec. Used until the clinic-records API exists.
 export const MOCK_PROFILE: PatientProfile = {
@@ -38,3 +44,19 @@ export const MOCK_SOURCES: RecordSource[] = [
   { id: 'epic', name: 'Epic MyChart', description: 'Hospitals and clinics on Epic' },
   { id: 'oracle', name: 'Oracle Health', description: 'Hospitals and clinics on Cerner' },
 ];
+
+// Sample record for Olivia Bennett: 168 records from 3 providers.
+export const MOCK_RECORD_SUMMARY: RecordSummary = {
+  providers: ['Harborview Longevity Clinic', 'Scripps Memorial Hospital', 'Quest Diagnostics'],
+  kinds: [
+    { key: 'Encounter', label: 'Visits', count: 14 },
+    { key: 'Condition', label: 'Conditions', count: 5 },
+    { key: 'MedicationStatement', label: 'Medications', count: 6 },
+    { key: 'AllergyIntolerance', label: 'Allergies', count: 2 },
+    { key: 'Observation.lab', label: 'Lab results', count: 86 },
+    { key: 'Observation.vital', label: 'Vitals', count: 32 },
+    { key: 'Procedure', label: 'Procedures', count: 3 },
+    { key: 'Immunization', label: 'Immunizations', count: 9 },
+    { key: 'DocumentReference', label: 'Documents', count: 11 },
+  ],
+};

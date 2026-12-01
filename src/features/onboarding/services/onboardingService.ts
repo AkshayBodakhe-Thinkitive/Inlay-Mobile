@@ -5,6 +5,7 @@ import { delay } from '@/shared/utils/delay';
 import {
   MOCK_LEGAL_DOCS,
   MOCK_PROFILE,
+  MOCK_RECORD_SUMMARY,
   MOCK_RECORD_TYPES,
   MOCK_SOURCES,
 } from '../mock/onboardingMocks';
@@ -15,6 +16,7 @@ import type {
   PatientProfile,
   RecordSource,
   RecordSourceId,
+  RecordSummary,
 } from '../types';
 
 /*
@@ -90,4 +92,15 @@ export async function signContactConsent(choices: ContactChoices) {
     return;
   }
   await apiClient.post('/api/onboarding/contact-consent', choices);
+}
+
+/**
+ * What the record build pulled from the patient's providers. In mock mode this is a fixed
+ * sample and the screen paces the build itself; the real pull is asynchronous and can take
+ * minutes, so the real version should be polled for its progress.
+ */
+export async function getRecordSummary(): Promise<RecordSummary> {
+  if (USE_MOCK) return MOCK_RECORD_SUMMARY;
+  const { data } = await apiClient.get<RecordSummary>('/api/records/summary');
+  return data;
 }

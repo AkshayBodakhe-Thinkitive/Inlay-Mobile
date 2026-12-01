@@ -33,5 +33,15 @@ export const Colors = {
   high: '#C72B32',
   highTint: '#FDECEE',
   content: '#393939',
+  /** Greys and fills used by the record screens (from the prototype's theme). */
+  inkStrong: '#2B2B2B',
+  detail: '#505050',
+  secondary: '#606060',
+  tertiary: '#707070',
+  track: '#EEF1F4',
+  rule: '#F2F2F7',
+  tealMid: '#39BAB4',
+  slate: '#DCE3E2',
+  cardFill: 'rgba(255, 255, 255, 0.6)',
   scrim: 'rgba(10, 10, 10, 0.4)',
 } as const;

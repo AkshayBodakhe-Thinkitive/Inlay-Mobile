@@ -40,7 +40,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "./scripts/with-node.sh expo start",
+    "start": "./scripts/with-node.sh expo start --port 8083",
     "android": "./scripts/with-node.sh expo run:android",
     "ios": "./scripts/with-node.sh expo run:ios",
     "android:device": "./scripts/with-node.sh expo run:android --device",

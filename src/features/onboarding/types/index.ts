@@ -25,3 +25,12 @@ export type RecordSource = {
 
 /** How Inlay may contact the patient about their care. All three are optional. */
 export type ContactChoices = { text: boolean; call: boolean; email: boolean };
+
+/** One kind of record pulled from the patient's providers, with how many came back. */
+export type RecordKind = { key: string; label: string; count: number };
+
+export type RecordSummary = {
+  /** Names of the providers the record was read from. */
+  providers: string[];
+  kinds: RecordKind[];
+};

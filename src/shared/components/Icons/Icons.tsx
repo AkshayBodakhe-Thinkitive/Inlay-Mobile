@@ -7,6 +7,8 @@ import {
   ClipboardIcon,
   FavouriteIcon,
   InformationCircleIcon,
+  SmartPhone01Icon,
+  Tick02Icon,
   HealthIcon,
   FaceIdIcon,
   Hospital01Icon,
@@ -76,4 +78,10 @@ export const IconHeart = ({ size = 20, color }: IconProps) => (
 );
 export const IconInfo = ({ size = 20, color }: IconProps) => (
   <HugeIcon icon={InformationCircleIcon} size={size} color={color} />
+);
+export const IconCheck = ({ size = 14, color }: IconProps) => (
+  <HugeIcon icon={Tick02Icon} size={size} color={color} />
+);
+export const IconDevice = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={SmartPhone01Icon} size={size} color={color} />
 );

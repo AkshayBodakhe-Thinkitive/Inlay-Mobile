@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import AboutYouScreen from '@/features/onboarding/screens/AboutYouScreen';
+import BuildRecordScreen from '@/features/onboarding/screens/BuildRecordScreen';
 import ConnectRecordsScreen from '@/features/onboarding/screens/ConnectRecordsScreen';
 import ConsentScreen from '@/features/onboarding/screens/ConsentScreen';
 import UpdatesAboutCareScreen from '@/features/onboarding/screens/UpdatesAboutCareScreen';
@@ -19,8 +20,12 @@ export default function OnboardingNavigator({ onDone }: Props) {
       <Stack.Screen name="Consent" component={ConsentScreen} />
       <Stack.Screen name="ConnectRecords" component={ConnectRecordsScreen} />
       <Stack.Screen name="UpdatesAboutCare" component={UpdatesAboutCareScreen} />
-      <Stack.Screen name="YourWhy">
-        {(props) => <YourWhyScreen {...props} onDone={onDone} />}
+      <Stack.Screen name="YourWhy" component={YourWhyScreen} />
+      {/* Fades in rather than sliding, and can't be swiped away: leaving would restart the build. */}
+      <Stack.Screen
+        name="BuildRecord"
+        options={{ animation: 'fade', animationDuration: 400, gestureEnabled: false }}>
+        {(props) => <BuildRecordScreen {...props} onDone={onDone} />}
       </Stack.Screen>
     </Stack.Navigator>
   );

@@ -12,6 +12,7 @@ export type OnboardingStackParamList = {
   ConnectRecords: undefined;
   UpdatesAboutCare: undefined;
   YourWhy: undefined;
+  BuildRecord: undefined;
 };
 
 export type AppStackParamList = {

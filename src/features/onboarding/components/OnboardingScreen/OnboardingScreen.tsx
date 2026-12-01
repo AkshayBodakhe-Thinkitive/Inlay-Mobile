@@ -9,6 +9,9 @@ import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
 import { Space } from "@/shared/constants/layout";
 
+// The design's side margin on setup screens (the auth screens use the wider Space.gutter).
+const GUTTER = 16;
+
 type Props = {
   /** Large heading at the top. Omit when the screen leads with an illustration. */
   title?: string;
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: Space.gutter,
+    paddingHorizontal: GUTTER,
     paddingTop: 16,
     paddingBottom: 24,
   },
@@ -114,7 +117,7 @@ const styles = StyleSheet.create({
   body: { gap: Space.section },
   footer: {
     gap: 12,
-    paddingHorizontal: Space.gutter,
+    paddingHorizontal: GUTTER,
     paddingTop: 16,
     paddingBottom: 12,
     backgroundColor: Colors.background,
