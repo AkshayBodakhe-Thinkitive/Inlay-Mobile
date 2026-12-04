@@ -1,3 +1,4 @@
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
@@ -15,8 +16,12 @@ export type OnboardingStackParamList = {
   BuildRecord: undefined;
 };
 
-export type AppStackParamList = {
+export type AppTabParamList = {
   Home: undefined;
+  ToDo: undefined;
+  Record: undefined;
+  Plan: undefined;
+  Care: undefined;
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<
@@ -24,8 +29,8 @@ export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScr
   T
 >;
 
-export type AppScreenProps<T extends keyof AppStackParamList> = NativeStackScreenProps<
-  AppStackParamList,
+export type AppScreenProps<T extends keyof AppTabParamList> = BottomTabScreenProps<
+  AppTabParamList,
   T
 >;
 

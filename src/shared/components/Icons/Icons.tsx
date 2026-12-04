@@ -1,19 +1,31 @@
 import {
+  Analytics01Icon,
   ArrowLeft01Icon,
+  ArrowRight01Icon,
+  ArrowUp02Icon,
+  ArrowDown02Icon,
   Calendar03Icon,
   CalendarCheck01Icon,
   Call02Icon,
   ChartLineData01Icon,
+  Cancel01Icon,
+  CheckmarkSquare02Icon,
   ClipboardIcon,
   FavouriteIcon,
+  File01Icon,
   InformationCircleIcon,
   SmartPhone01Icon,
+  Task01Icon,
   Tick02Icon,
   HealthIcon,
+  HeartPulseIcon,
+  Home09Icon,
   FaceIdIcon,
   Hospital01Icon,
   Location01Icon,
   Mail01Icon,
+  Medicine01Icon,
+  Notification01Icon,
   SentIcon,
   SquareLock02Icon,
   TestTube01Icon,
@@ -21,7 +33,7 @@ import {
   ViewOffSlashIcon,
 } from '@hugeicons/core-free-icons';
 
-import HugeIcon from '@/shared/components/HugeIcon/HugeIcon';
+import HugeIcon, { type IconSvgObject } from '@/shared/components/HugeIcon/HugeIcon';
 
 type IconProps = { size?: number; color: string };
 
@@ -84,4 +96,41 @@ export const IconCheck = ({ size = 14, color }: IconProps) => (
 );
 export const IconDevice = ({ size = 16, color }: IconProps) => (
   <HugeIcon icon={SmartPhone01Icon} size={size} color={color} />
+);
+
+/* The tab bar's icons: outline at rest, filled when selected. `body` names the shapes that fill;
+   the rest of the icon's lines are cut out of the fill in `cut`. */
+export type TabIconProps = { size?: number; color: string; active?: boolean; cut?: string };
+
+function tabIcon(icon: IconSvgObject, body: readonly number[]) {
+  return function TabIcon({ size = 22, color, active, cut }: TabIconProps) {
+    return <HugeIcon icon={icon} size={size} color={color} solid={active ? body : undefined} cut={cut} />;
+  };
+}
+
+export const IconTabHome = tabIcon(Home09Icon, [0]);
+export const IconTabToDo = tabIcon(CheckmarkSquare02Icon, [0]);
+export const IconTabRecord = tabIcon(Analytics01Icon, [3]);
+export const IconTabPlan = tabIcon(Task01Icon, [0, 2]);
+export const IconTabCare = tabIcon(HeartPulseIcon, [0]);
+export const IconClose = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={Cancel01Icon} size={size} color={color} strokeWidth={2} />
+);
+export const IconChevronRight = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowRight01Icon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconArrowUp = ({ size = 14, color }: IconProps) => (
+  <HugeIcon icon={ArrowUp02Icon} size={size} color={color} strokeWidth={2} />
+);
+export const IconArrowDown = ({ size = 14, color }: IconProps) => (
+  <HugeIcon icon={ArrowDown02Icon} size={size} color={color} strokeWidth={2} />
+);
+export const IconBellOutline = ({ size = 24, color }: IconProps) => (
+  <HugeIcon icon={Notification01Icon} size={size} color={color} />
+);
+export const IconPill = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Medicine01Icon} size={size} color={color} />
+);
+export const IconFile = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={File01Icon} size={size} color={color} />
 );
