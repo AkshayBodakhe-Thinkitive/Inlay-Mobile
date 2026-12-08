@@ -1,77 +1,29 @@
-import type { HomeData } from '../types';
+import { MOCK_BIOMARKERS } from '@/features/record/mock/recordMocks';
+
+import type { HomeData, Trend } from '../types';
+
+/** Every out-of-range or borderline result, from the same sample as the Record tab: the last three results each. */
+const TRENDS: Trend[] = MOCK_BIOMARKERS.map((b) => {
+  const latest = b.results[b.results.length - 1];
+  return {
+    id: b.id,
+    name: b.name,
+    value: latest.shown ?? String(latest.value),
+    unit: b.unit,
+    direction: b.side === 'below' || b.direction === 'down' ? 'down' : 'up',
+    statusWord: b.statusWord,
+    series: b.results
+      .filter((r) => r.method !== 'home_kit')
+      .slice(-3)
+      .map((r) => ({ value: r.value, severity: r.severity, level: r.level })),
+  };
+});
 
 // Sample data for Olivia Bennett (the app spec's patient). Used until the real record API exists.
 export const MOCK_HOME: HomeData = {
   patient: { preferredName: 'Liv', unreadCount: 5 },
   biologicalAge: { calendar: 45, biological: 53, drivers: 4 },
-  trends: [
-    {
-      id: 'ldl',
-      name: 'LDL cholesterol',
-      value: '162',
-      unit: 'mg/dL',
-      direction: 'up',
-      statusWord: 'Above target',
-      series: [
-        { value: 110, severity: 1 },
-        { value: 130, severity: 1 },
-        { value: 162, severity: 1 },
-      ],
-    },
-    {
-      id: 'triglycerides',
-      name: 'Triglycerides',
-      value: '188',
-      unit: 'mg/dL',
-      direction: 'up',
-      statusWord: 'Above target',
-      series: [
-        { value: 140, severity: 0 },
-        { value: 168, severity: 0.45 },
-        { value: 188, severity: 1 },
-      ],
-    },
-    {
-      id: 'blood-pressure',
-      name: 'Blood pressure',
-      value: '134/86',
-      unit: 'mmHg',
-      direction: 'up',
-      statusWord: 'Above target',
-      series: [
-        { value: 122, severity: 0 },
-        { value: 127, severity: 0.2 },
-        { value: 134, severity: 0.4 },
-      ],
-    },
-    {
-      id: 'bmi',
-      name: 'Body mass index',
-      value: '32.4',
-      unit: 'kg/m²',
-      direction: 'up',
-      statusWord: 'Above target',
-      series: [
-        { value: 29, severity: 1 },
-        { value: 30.4, severity: 1 },
-        { value: 32.4, severity: 1 },
-      ],
-    },
-    // Five more out-of-range results sit behind "See all 9".
-    ...['HbA1c', 'Fasting glucose', 'Non-HDL cholesterol', 'ApoB', 'hs-CRP'].map((name, i) => ({
-      id: `more-${i}`,
-      name,
-      value: '—',
-      unit: '',
-      direction: 'up' as const,
-      statusWord: 'Above target',
-      series: [
-        { value: 1, severity: 0 },
-        { value: 2, severity: 0.5 },
-        { value: 3, severity: 1 },
-      ],
-    })),
-  ],
+  trends: TRENDS,
   upcoming: [
     {
       id: 'review',

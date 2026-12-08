@@ -20,6 +20,11 @@ const mix = (a: number[], b: number[], k: number) =>
 /** A result's colour on a yellow-to-red scale: yellow at the edge of its range, red well beyond it. */
 export const severityColor = (severity: number) => mix(YELLOW, RED, Math.min(Math.max(severity, 0), 1));
 
+const GREEN = [0x34, 0xa8, 0x62];
+
+/** A point's colour: green in range, otherwise yellow shading to red. */
+export const pointTone = (p: TrendPoint) => (p.level === 'in' ? mix(GREEN, GREEN, 0) : severityColor(p.severity));
+
 type Props = { series: TrendPoint[]; width: number; height?: number };
 
 /**
@@ -64,7 +69,7 @@ export default function Sparkline({ series, width: w, height: h = 56 }: Props) {
         <Defs>
           <LinearGradient id={`${gid}-line`} gradientUnits="userSpaceOnUse" x1={xs[0]} y1="0" x2={xs[last] + 0.01} y2="0">
             {series.map((p, i) => (
-              <Stop key={i} offset={(xs[i] - from) / run} stopColor={severityColor(p.severity)} />
+              <Stop key={i} offset={(xs[i] - from) / run} stopColor={pointTone(p)} />
             ))}
           </LinearGradient>
           <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
@@ -78,7 +83,7 @@ export default function Sparkline({ series, width: w, height: h = 56 }: Props) {
         <Rect x={0} y={0} width={w} height={h} fill={paint} mask={`url(#${gid}-mask)`} />
         <Path d={line} stroke={paint} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {xy.map(([px, py], i) => {
-          const c = severityColor(series[i].severity);
+          const c = pointTone(series[i]);
           return (
             <Circle
               key={i}

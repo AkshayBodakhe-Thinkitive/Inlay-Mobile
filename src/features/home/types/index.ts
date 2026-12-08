@@ -1,5 +1,5 @@
 /** One result on the trend line. `severity` runs 0 (at the edge of its range, yellow) to 1 (well beyond it, red). */
-export type TrendPoint = { value: number; severity: number };
+export type TrendPoint = { value: number; severity: number; level?: 'out' | 'borderline' | 'in' };
 
 export type Trend = {
   id: string;

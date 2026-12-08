@@ -7,14 +7,14 @@ import Appear from '@/shared/components/Appear/Appear';
 import FormError from '@/shared/components/FormError/FormError';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import PageGround from '@/shared/components/PageGround/PageGround';
+import RowCard from '@/shared/components/RowCard/RowCard';
+import Section from '@/shared/components/Section/Section';
 import { Colors } from '@/shared/constants/colors';
 
 import BiologicalAgeCard from '../components/BiologicalAgeCard/BiologicalAgeCard';
 import HeroBanner, { SparkleGlyph } from '../components/HeroBanner/HeroBanner';
 import HomeHeader from '../components/HomeHeader/HomeHeader';
 import RecordRow from '../components/RecordRow/RecordRow';
-import RowCard from '../components/RowCard/RowCard';
-import Section from '../components/Section/Section';
 import TrendGrid from '../components/TrendGrid/TrendGrid';
 import UpgradeBanner from '../components/UpgradeBanner/UpgradeBanner';
 import { useHome } from '../hooks/useHome';
@@ -31,9 +31,10 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
   const [allTrends, setAllTrends] = useState(false);
 
   // TODO: wire these once their screens exist: Profile, Notifications, the biological age
-  // drivers sheet, a result's page, a visit, a medicine, and the assistant.
+  // drivers sheet, a visit, an appointment, a to-do, and the assistant.
   const openToDo = () => navigation.navigate('ToDo');
   const openPlan = () => navigation.navigate('Plan');
+  const openMedicines = () => navigation.navigate('Medications');
 
   return (
     <View style={styles.screen}>
@@ -64,7 +65,10 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
                           }
                         : undefined
                     }>
-                    <TrendGrid trends={allTrends ? data.trends : data.trends.slice(0, TREND_TILES)} />
+                    <TrendGrid
+                      trends={allTrends ? data.trends : data.trends.slice(0, TREND_TILES)}
+                      onOpen={(t) => navigation.navigate('Biomarker', { id: t.id })}
+                    />
                   </Section>
                 </Appear>
               ) : null}
@@ -103,10 +107,10 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
 
               {data.medicines.rows.length > 0 ? (
                 <Appear delay={rise(5)} lift={8}>
-                  <Section title="Your medicines" link={{ label: 'See all', onPress: () => {} }}>
+                  <Section title="Your medicines" link={{ label: 'See all', onPress: openMedicines }}>
                     <RowCard footnote={data.medicines.supplements}>
                       {data.medicines.rows.slice(0, 1).map((row) => (
-                        <RecordRow key={row.id} row={row} chevron={false} onPress={() => {}} />
+                        <RecordRow key={row.id} row={row} chevron={false} onPress={openMedicines} />
                       ))}
                     </RowCard>
                   </Section>

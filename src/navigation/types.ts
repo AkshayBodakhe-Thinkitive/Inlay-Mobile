@@ -1,4 +1,5 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
@@ -29,9 +30,22 @@ export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScr
   T
 >;
 
-export type AppScreenProps<T extends keyof AppTabParamList> = BottomTabScreenProps<
-  AppTabParamList,
-  T
+/** Pages opened over the tabs (the tab bar is hidden on them), plus the tabs themselves. */
+export type AppStackParamList = {
+  Tabs: undefined;
+  Biomarker: { id: string };
+  Report: { id: string };
+  RecordItem: { id: string };
+  Medications: { id?: string } | undefined;
+  Medicine: { id: string };
+};
+
+export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStackScreenProps<AppStackParamList, T>;
+
+/** A tab screen: its own tab navigation, plus the stack it sits in. */
+export type AppScreenProps<T extends keyof AppTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<AppTabParamList, T>,
+  NativeStackScreenProps<AppStackParamList>
 >;
 
 export type OnboardingScreenProps<T extends keyof OnboardingStackParamList> = NativeStackScreenProps<

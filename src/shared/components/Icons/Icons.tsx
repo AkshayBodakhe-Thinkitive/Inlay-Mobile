@@ -1,9 +1,12 @@
 import {
   Analytics01Icon,
+  AlertCircleIcon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
+  ArrowDownRight01Icon,
+  ArrowUpRight01Icon,
   Calendar03Icon,
   CalendarCheck01Icon,
   Call02Icon,
@@ -17,17 +20,23 @@ import {
   SmartPhone01Icon,
   Task01Icon,
   Tick02Icon,
+  TrendingDownIcon,
+  TrendingUpIcon,
   HealthIcon,
+  InjectionIcon,
   HeartPulseIcon,
   Home09Icon,
   FaceIdIcon,
   Hospital01Icon,
   Location01Icon,
   Mail01Icon,
-  Medicine01Icon,
+  Medicine02Icon,
+  PlusSignIcon,
   Notification01Icon,
   SentIcon,
+  SparklesIcon,
   SquareLock02Icon,
+  StethoscopeIcon,
   TestTube01Icon,
   ViewIcon,
   ViewOffSlashIcon,
@@ -129,8 +138,38 @@ export const IconBellOutline = ({ size = 24, color }: IconProps) => (
   <HugeIcon icon={Notification01Icon} size={size} color={color} />
 );
 export const IconPill = ({ size = 16, color }: IconProps) => (
-  <HugeIcon icon={Medicine01Icon} size={size} color={color} />
+  <HugeIcon icon={Medicine02Icon} size={size} color={color} />
 );
 export const IconFile = ({ size = 16, color }: IconProps) => (
   <HugeIcon icon={File01Icon} size={size} color={color} />
+);
+export const IconArrowUpRight = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowUpRight01Icon} size={size} color={color} strokeWidth={2} />
+);
+export const IconArrowDownRight = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowDownRight01Icon} size={size} color={color} strokeWidth={2} />
+);
+export const IconPlus = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={PlusSignIcon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconTrendUp = ({ size = 12, color }: IconProps) => (
+  <HugeIcon icon={TrendingUpIcon} size={size} color={color} strokeWidth={2} />
+);
+export const IconTrendDown = ({ size = 12, color }: IconProps) => (
+  <HugeIcon icon={TrendingDownIcon} size={size} color={color} strokeWidth={2} />
+);
+export const IconSpark = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={SparklesIcon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconArrowRight = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowRight01Icon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconAlert = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={AlertCircleIcon} size={size} color={color} />
+);
+export const IconSyringe = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={InjectionIcon} size={size} color={color} />
+);
+export const IconStethoscope = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={StethoscopeIcon} size={size} color={color} />
 );

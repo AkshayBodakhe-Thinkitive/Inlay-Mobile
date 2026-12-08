@@ -68,6 +68,12 @@ export const Colors = {
   upgradeFrom: '#2D6F7B',
   upgradeTo: '#468F92',
   askTile: '#EAF1F2',
+  /** Range bars: the target zone, and the zone beyond it when a result is borderline or out. */
+  targetZone: '#C5EFD5',
+  zoneBorderline: '#FCDDB8',
+  zoneOut: '#F8C4C6',
+  chartOther: '#667085',
+  borderlineMark: '#F28A1E',
   cardFill: 'rgba(255, 255, 255, 0.6)',
   scrim: 'rgba(10, 10, 10, 0.4)',
 } as const;

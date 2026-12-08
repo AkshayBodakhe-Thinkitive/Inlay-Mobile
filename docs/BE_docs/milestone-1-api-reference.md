@@ -1,0 +1,2731 @@
+# Milestone 1: API reference for the backend team
+
+What the Inlay Health mobile app needs from the backend for Milestone 1: **51 endpoints** covering the 31 Milestone 1 stories. Written 2026-12-04. It is a **proposal from the app side**: the backend team confirms or changes each endpoint, and the app adapts.
+
+Related files:
+
+- [screens/milestone-1-api-integration.html](screens/milestone-1-api-integration.html): each screen next to the APIs it needs, with the expected response, and the integration status of each. Open it in a browser.
+- [../JIRA/milestone-1-mobile-tickets.md](../JIRA/milestone-1-mobile-tickets.md): the Milestone 1 stories.
+- [../JIRA/milestone-1-progress.md](../JIRA/milestone-1-progress.md): static UI and backend progress per story.
+- [../app-spec/](../app-spec/README.md): the product spec each screen comes from.
+
+## Contents
+
+1. How the app talks to the API
+2. Conventions
+3. API index
+4. Stories to APIs
+5. Endpoints
+6. Changes the app will make
+7. Open questions
+8. Not in this milestone
+
+## 1. How the app talks to the API
+
+- One HTTP client (axios) with a base URL per environment: **dev, qa, uat, production** (`EXPO_PUBLIC_API_BASE_URL_*`). Paths below are appended to it.
+- JSON in and out (`Content-Type: application/json`). Timeout 10 seconds.
+- Today the app runs on **mock data** (`EXPO_PUBLIC_USE_MOCK=true`). Each service function checks that flag first. Switching it off sends the calls in this document.
+- Every call except the public ones carries `Authorization: Bearer <accessToken>`.
+
+## 2. Conventions
+
+### Errors
+
+Every error uses the same body. The app maps `code` to its own patient-friendly wording, so `message` is for logs and support.
+
+```json
+{
+  "error": {
+    "code": "ACTIVATION_FAILED",
+    "message": "Could not verify the details.",
+    "fields": {
+      "code": "Enter all six digits."
+    },
+    "requestId": "req_8d1f"
+  }
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 400 | Malformed request. |
+| 401 | No or expired access token (`UNAUTHENTICATED`), or the session ended (`SESSION_EXPIRED`). |
+| 403 | Signed in but not allowed. |
+| 404 | `NOT_FOUND`. |
+| 409 | The request conflicts with the current state. |
+| 410 | A one-time thing has expired. |
+| 422 | A field failed validation. List them in `error.fields`. |
+| 423 | Account locked. |
+| 429 | Rate limited. Send `Retry-After`. |
+| 5xx | Server problem. The app shows "Something went wrong" and offers a retry. |
+
+### Authentication and sessions
+
+- **Access token:** short-lived (proposed 15 minutes). **Refresh token:** rotating, one per device (proposed 30 days).
+- The session also ends after **15 minutes with no authenticated call** (spec). The app shows "Session expired" and opens Sign in.
+- Passwords: at least 12 characters with upper and lower case letters, a number and a symbol. Never log a password or a code.
+
+### Data
+
+- Dates are ISO 8601: date only as `YYYY-MM-DD`, moments in UTC as `2026-12-04T10:20:00Z`.
+- Ids are opaque strings.
+- Lists are cursor-paged: `?limit=30&cursor=...` and the response has `nextCursor` (null on the last page).
+- Write calls that create something may be sent twice by a flaky network, so accept an `Idempotency-Key` header and return the first result for a repeat.
+- English (US) only. Weights and lengths in US units for now.
+
+### Privacy and compliance
+
+- This is protected health information. Use HTTPS only, encrypt at rest, and keep an **audit log** of who read or changed what (HIPAA).
+- A push, text or email must **never** carry a health detail. Send a generic line ("Your record is ready") and let the app load the detail after sign-in.
+- Consent is a stored, versioned record: which text, which version, when, from which device.
+
+## 3. API index
+
+| ID | Method | Path | What it does | Stories (INLAY-) |
+|---|---|---|---|---|
+| [INV-01](#inv-01--post-apiinternalinvitations) | POST | `/api/internal/invitations` | Invite a patient (backend only) | 368, 369, 371 |
+| [AUTH-01](#auth-01--post-apiauthactivate) | POST | `/api/auth/activate` | Verify the invitation code | 370, 372 |
+| [AUTH-02](#auth-02--post-apiauthpassword) | POST | `/api/auth/password` | Set the password and activate the account | 374 |
+| [AUTH-03](#auth-03--post-apiauthsign-in) | POST | `/api/auth/sign-in` | Sign in | 373 |
+| [AUTH-04](#auth-04--post-apiauth2faverify) | POST | `/api/auth/2fa/verify` | Verify the 2FA code | 373 |
+| [AUTH-05](#auth-05--post-apiauth2faresend) | POST | `/api/auth/2fa/resend` | Send a new 2FA code | 373 |
+| [AUTH-06](#auth-06--post-apiauthtokenrefresh) | POST | `/api/auth/token/refresh` | Refresh the session | 373 |
+| [AUTH-07](#auth-07--post-apiauthpasswordforgot) | POST | `/api/auth/password/forgot` | Start a password reset | 377 |
+| [AUTH-08](#auth-08--post-apiauthpasswordreset) | POST | `/api/auth/password/reset` | Set a new password with the reset code | 377 |
+| [AUTH-09](#auth-09--post-apiauthsign-out) | POST | `/api/auth/sign-out` | Log out | 378 |
+| [AUTH-10](#auth-10--post-apimepassword) | POST | `/api/me/password` | Change password | 482 |
+| [ONB-01](#onb-01--get-apionboardingstate) | GET | `/api/onboarding/state` | Where setup left off | 375 |
+| [ONB-02](#onb-02--get-apionboardingprofile) | GET | `/api/onboarding/profile` | The details the clinic holds | 372, 375 |
+| [ONB-03](#onb-03--post-apionboardingprofileconfirm) | POST | `/api/onboarding/profile/confirm` | Confirm "Is this you?" | 372, 375 |
+| [ONB-04](#onb-04--get-apilegalkey) | GET | `/api/legal/{key}` | A legal document | 379, 410 |
+| [ONB-05](#onb-05--get-apionboardingrecord-types) | GET | `/api/onboarding/record-types` | What we collect | 379 |
+| [ONB-06](#onb-06--post-apionboardingconsent) | POST | `/api/onboarding/consent` | Sign the records consent | 379, 380 |
+| [ONB-07](#onb-07--get-apirecordssources) | GET | `/api/records/sources` | Record systems | 375 |
+| [ONB-08](#onb-08--post-apirecordssourcesidconnect) | POST | `/api/records/sources/{id}/connect` | Link a record system | 375 |
+| [ONB-09](#onb-09--post-apionboardingcontact-consent) | POST | `/api/onboarding/contact-consent` | Contact choices | 410, 375 |
+| [ONB-10](#onb-10--get-apirecordsbuild) | GET | `/api/records/build` | Record build progress | 376 |
+| [ONB-11](#onb-11--get-apirecordssummary) | GET | `/api/records/summary` | What the record contains | 376 |
+| [ONB-12](#onb-12--post-apionboardingwhat-matters) | POST | `/api/onboarding/what-matters` | What matters most | 671 |
+| [ONB-13](#onb-13--post-apionboardingcomplete) | POST | `/api/onboarding/complete` | Finish setup | 376, 671 |
+| [CON-01](#con-01--get-apimeconsent) | GET | `/api/me/consent` | Sharing status | 380, 483 |
+| [CON-02](#con-02--post-apimeconsentwithdraw) | POST | `/api/me/consent/withdraw` | Withdraw consent | 380 |
+| [ME-01](#me-01--get-apime) | GET | `/api/me` | The signed-in patient | 422, 423, 483 |
+| [ME-02](#me-02--get-apimecare-team) | GET | `/api/me/care-team` | Doctor and practice | 484 |
+| [ME-03](#me-03--get-apimeconnections) | GET | `/api/me/connections` | Connected sources | 483 |
+| [ME-04](#me-04--post-apimerecord-export) | POST | `/api/me/record-export` | Download my record | 483 |
+| [HOME-01](#home-01--get-apihome) | GET | `/api/home` | Home dashboard | 422, 427, 428, 429 |
+| [APPT-01](#appt-01--get-apiappointmentsupcoming) | GET | `/api/appointments/upcoming` | Upcoming appointments | 427 |
+| [APPT-02](#appt-02--get-apiappointmentsid) | GET | `/api/appointments/{id}` | One appointment | 427 |
+| [NOT-01](#not-01--get-apinotifications) | GET | `/api/notifications` | Notifications feed | 429 |
+| [NOT-02](#not-02--post-apinotificationsidread) | POST | `/api/notifications/{id}/read` | Mark one read | 429 |
+| [NOT-03](#not-03--post-apinotificationsread-all) | POST | `/api/notifications/read-all` | Mark all read | 429 |
+| [NOT-04](#not-04--post-apimepush-tokens) | POST | `/api/me/push-tokens` | Register for push | 376, 429 |
+| [REC-01](#rec-01--get-apirecordtimeline) | GET | `/api/record/timeline` | Chronological record | 452 |
+| [REC-02](#rec-02--get-apirecordbiomarkers) | GET | `/api/record/biomarkers` | Biomarker tracker | 453 |
+| [REC-03](#rec-03--get-apirecordbiomarkersid) | GET | `/api/record/biomarkers/{id}` | Biomarker details | 454 |
+| [REC-04](#rec-04--get-apirecordreportsid) | GET | `/api/record/reports/{id}` | Imaging report | 454, 455 |
+| [REC-05](#rec-05--get-apirecordcategories) | GET | `/api/record/categories` | Record sections and counts | 456 |
+| [REC-06](#rec-06--get-apirecorditems) | GET | `/api/record/items` | A section's items | 456 |
+| [REC-07](#rec-07--get-apirecorditemsid) | GET | `/api/record/items/{id}` | Record item details | 455 |
+| [MED-01](#med-01--get-apimedications) | GET | `/api/medications` | Medicines and supplements | 428, 457 |
+| [MED-02](#med-02--get-apimedicationsid) | GET | `/api/medications/{id}` | One medicine | 457 |
+| [MED-03](#med-03--post-apimedicationsidanswer) | POST | `/api/medications/{id}/answer` | What the patient takes | 457 |
+| [DEV-01](#dev-01--get-apidevicesproviders) | GET | `/api/devices/providers` | Wearable providers | 411 |
+| [DEV-02](#dev-02--post-apidevicesconnections) | POST | `/api/devices/connections` | Connect a device | 411 |
+| [DEV-03](#dev-03--get-apidevicesconnections) | GET | `/api/devices/connections` | Connected devices and sync status | 412 |
+| [DEV-04](#dev-04--delete-apidevicesconnectionsid) | DELETE | `/api/devices/connections/{id}` | Disconnect a device | 412 |
+
+## 4. Stories to APIs
+
+| Story | Title | APIs |
+|---|---|---|
+| INLAY-368 | Register via invite | INV-01 |
+| INLAY-369 | Invitation Email | INV-01 |
+| INLAY-370 | Activate Account | AUTH-01 |
+| INLAY-371 | Download App | INV-01 |
+| INLAY-372 | Identity verification | AUTH-01, ONB-02, ONB-03 |
+| INLAY-373 | 2FA / login | AUTH-03, AUTH-04, AUTH-05, AUTH-06 |
+| INLAY-374 | Create Password | AUTH-02 |
+| INLAY-375 | First-Time Setup | ONB-01, ONB-02, ONB-03, ONB-07, ONB-08, ONB-09 |
+| INLAY-376 | Record Building & Ready | ONB-10, ONB-11, ONB-13, NOT-04 |
+| INLAY-377 | Forgot Password | AUTH-07, AUTH-08 |
+| INLAY-378 | Log Out | AUTH-09 |
+| INLAY-379 | Sign consent | ONB-04, ONB-05, ONB-06 |
+| INLAY-380 | Withdraw consent | ONB-06, CON-01, CON-02 |
+| INLAY-410 | Updates About Your Care | ONB-04, ONB-09 |
+| INLAY-411 | Connect device (Terra) | DEV-01, DEV-02 |
+| INLAY-412 | Connection status | DEV-03, DEV-04 |
+| INLAY-422 | Home Header | ME-01, HOME-01 |
+| INLAY-423 | Bottom Navigation | ME-01 |
+| INLAY-427 | Upcoming Appointments | HOME-01, APPT-01, APPT-02 |
+| INLAY-428 | Your Medicines | HOME-01, MED-01 |
+| INLAY-429 | Notifications | HOME-01, NOT-01, NOT-02, NOT-03, NOT-04 |
+| INLAY-452 | Chronological record | REC-01 |
+| INLAY-453 | Biomarker tracker | REC-02 |
+| INLAY-454 | Biomarker Details | REC-03, REC-04 |
+| INLAY-455 | Record tabs Details | REC-04, REC-07 |
+| INLAY-456 | Record Sections | REC-05, REC-06 |
+| INLAY-457 | Medicines | MED-01, MED-02, MED-03 |
+| INLAY-482 | Change password | AUTH-10 |
+| INLAY-483 | Profile & connections | CON-01, ME-01, ME-03, ME-04 |
+| INLAY-484 | Your Doctor & Practice | ME-02 |
+| INLAY-671 | Record Building & Ready | ONB-12, ONB-13 |
+
+## 5. Endpoints
+
+## Getting in and sign-in
+
+### INV-01 · POST `/api/internal/invitations`
+
+**Invite a patient (backend only)**
+
+- **Stories:** INLAY-368, INLAY-369, INLAY-371
+- **Auth:** Internal (service to service)
+- **Screens:** Invitation email (backend only)
+
+The practice invites a patient. The backend creates a one-time activation code and sends the invitation email. The app never calls this; it is listed so the email content and the code rules are agreed.
+
+**Used for:** No screen. The email's "Activate account" button opens the app on Activate your account with the email filled in.
+
+**Request body**
+
+```json
+{
+  "patientId": "pat_01HV8Y",
+  "email": "olivia.bennett@example.com",
+  "practiceId": "prac_harborview"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| patientId | string | yes | The patient's id in Inlay. |
+| email | string | yes | Where the invitation goes. |
+| practiceId | string | yes | The inviting practice (name and phone appear in the email). |
+
+**Response `201`**
+
+```json
+{
+  "invitationId": "inv_7a1",
+  "expiresAt": "2026-12-06T10:00:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| invitationId | string | Id of the invitation. |
+| expiresAt | string (ISO 8601) | 48 hours after creation. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 409 | ALREADY_ACTIVE | The patient already activated an account. |
+| 422 | VALIDATION_FAILED | Bad or missing field. |
+
+**Notes**
+
+- **Code:** 6 digits, works once, expires in 48 hours. Store only a hash of it. Issuing a new invitation invalidates the old code.
+- **Email content:** the practice's name, the code, an **Activate account** button, and the App Store and Google Play links (INLAY-371).
+- **Button link:** a universal link that opens the app when installed (`inlay://activate?email=<email>`), otherwise a page that points to the stores.
+- The email must not contain any health detail.
+
+### AUTH-01 · POST `/api/auth/activate`
+
+**Verify the invitation code**
+
+- **Stories:** INLAY-370, INLAY-372
+- **Auth:** None (public)
+- **Screens:** Activate your account
+
+Checks the email, date of birth and the 6-digit code from the invitation. On success it returns a short-lived activation token that the next step (set password) must send back.
+
+**Used for:** Activate your account: the **Verify code** button (also fired when the sixth digit is typed).
+
+**Request body**
+
+```json
+{
+  "email": "olivia.bennett@example.com",
+  "dateOfBirth": "1981-03-14",
+  "code": "123456"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| email | string | yes | Trimmed, case-insensitive. |
+| dateOfBirth | string (YYYY-MM-DD) | yes | Must match the clinic's record. The app shows MM/DD/YYYY and converts. |
+| code | string | yes | Exactly 6 digits. |
+
+**Response `200`**
+
+```json
+{
+  "activationToken": "act_3b9e...",
+  "expiresAt": "2026-12-04T10:15:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| activationToken | string | Single use. Valid for 15 minutes. Sent to AUTH-02. |
+| expiresAt | string (ISO 8601) | When the token stops working. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | ACTIVATION_FAILED | Code does not match, date of birth does not match, or the code was already used or has expired. Use one code for all of these so nobody can probe which part was wrong. |
+| 429 | TOO_MANY_ATTEMPTS | Lock the invitation for 15 minutes after 5 wrong tries. Send `Retry-After`. |
+
+**Notes**
+
+- **Changed from the app today:** the app currently expects no response body and sends the date as MM/DD/YYYY. It will be updated to read `activationToken` and send ISO dates.
+- Going back from Create password cancels the token, so the code must be entered again.
+
+### AUTH-02 · POST `/api/auth/password`
+
+**Set the password and activate the account**
+
+- **Stories:** INLAY-374
+- **Auth:** Activation token in the body
+- **Screens:** Create your password
+
+Saves the patient's first password and activates the account.
+
+**Used for:** Create your password: the **Set password** button.
+
+**Request body**
+
+```json
+{
+  "activationToken": "act_3b9e...",
+  "password": "Correct-horse-battery-9!"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| activationToken | string | yes | From AUTH-01. |
+| password | string | yes | At least 12 characters, with upper and lower case letters, a number and a symbol. Never logged. |
+
+**Response `204`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | WEAK_PASSWORD | Rules not met. Return the rules in `error.fields.password`. |
+| 401 | ACTIVATION_TOKEN_INVALID | Token expired, already used or unknown. The app sends the patient back to Activate. |
+
+**Notes**
+
+- The patient is **not** signed in by this call. The app opens Sign in with the email filled in.
+- **Changed from the app today:** the app currently posts only `{ password }`. It will send the activation token too.
+
+### AUTH-03 · POST `/api/auth/sign-in`
+
+**Sign in**
+
+- **Stories:** INLAY-373
+- **Auth:** None (public)
+- **Screens:** Sign in (Welcome back)
+
+Checks email and password. Returns tokens, or asks for a 2FA code first.
+
+**Used for:** Sign in (Welcome back): the **Sign in** button.
+
+**Request body**
+
+```json
+{
+  "email": "olivia.bennett@example.com",
+  "password": "Correct-horse-battery-9!",
+  "deviceId": "6F1C2A9E-...",
+  "deviceName": "iPhone 16"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| email | string | yes |  |
+| password | string | yes |  |
+| deviceId | string | yes | A stable id the app generates once per install. Lets the backend remember a trusted device and tie a refresh token to a phone. |
+| deviceName | string | no | For the patient's own list of signed-in devices. |
+
+**Response `200`**
+
+```json
+{
+  "status": "authenticated",
+  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+  "refreshToken": "rt_9f2c1d...",
+  "expiresIn": 900,
+  "tokenType": "Bearer",
+  "patient": {
+    "id": "pat_01HV8Y",
+    "firstName": "Olivia",
+    "preferredName": "Liv",
+    "email": "olivia.bennett@example.com"
+  },
+  "onboardingStep": "about"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| status | "authenticated" \| "2fa_required" | When `2fa_required`, the body is the challenge instead of tokens (see below). |
+| accessToken | string | Short-lived (15 minutes). Sent as `Authorization: Bearer`. |
+| refreshToken | string | Long-lived, rotating, one per device. Stored by the app in secure storage. |
+| expiresIn | number | Seconds until the access token expires. |
+| patient | object | id, firstName, preferredName, email. |
+| onboardingStep | string | `about`, `consent`, `connect`, `contact`, `yourWhy`, `life`, `records` or `done`. The app opens that step, or Home when `done`. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | INVALID_CREDENTIALS | Wrong email or password. Same response for an unknown email. |
+| 423 | ACCOUNT_LOCKED | Too many failed tries. Include `unlocksAt`. |
+| 403 | NOT_ACTIVATED | The patient was invited but never set a password. |
+| 429 | RATE_LIMITED |  |
+
+**Notes**
+
+- **2FA variant:** when a code is needed the response is `{ "status": "2fa_required", "challengeId": "chl_81c", "channel": "sms", "maskedDestination": "+1 ••• ••• 0143", "expiresIn": 300 }` and the patient continues with AUTH-04.
+- **Open question:** is 2FA always on, or only on a new device? See the open questions in the API reference.
+- **Changed from the app today:** the app currently expects an empty success. It will store the tokens and attach them to every call.
+
+### AUTH-04 · POST `/api/auth/2fa/verify`
+
+**Verify the 2FA code**
+
+- **Stories:** INLAY-373
+- **Auth:** Challenge id in the body
+- **Screens:** 2FA code
+
+Completes a sign-in that asked for a 2FA code.
+
+**Used for:** The 2FA code screen (not designed yet): the **Verify** button.
+
+**Request body**
+
+```json
+{
+  "challengeId": "chl_81c",
+  "code": "482913",
+  "trustDevice": true
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| challengeId | string | yes | From AUTH-03. |
+| code | string | yes | 6 digits. |
+| trustDevice | boolean | no | Skip 2FA on this device for 30 days. |
+
+**Response `200`**
+
+```json
+{
+  "status": "authenticated",
+  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+  "refreshToken": "rt_9f2c1d...",
+  "expiresIn": 900,
+  "tokenType": "Bearer",
+  "patient": {
+    "id": "pat_01HV8Y",
+    "firstName": "Olivia",
+    "preferredName": "Liv",
+    "email": "olivia.bennett@example.com"
+  },
+  "onboardingStep": "about"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| (same as AUTH-03) |  | Tokens, patient and onboardingStep. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | INVALID_CODE | Wrong code. Include `attemptsLeft`. |
+| 410 | CHALLENGE_EXPIRED | The code timed out. The patient asks for a new one. |
+| 429 | TOO_MANY_ATTEMPTS |  |
+
+### AUTH-05 · POST `/api/auth/2fa/resend`
+
+**Send a new 2FA code**
+
+- **Stories:** INLAY-373
+- **Auth:** Challenge id in the body
+- **Screens:** 2FA code
+
+Sends another code for the same challenge.
+
+**Used for:** The 2FA code screen: the **Send a new code** link.
+
+**Request body**
+
+```json
+{
+  "challengeId": "chl_81c"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| challengeId | string | yes | From AUTH-03. |
+
+**Response `200`**
+
+```json
+{
+  "challengeId": "chl_81c",
+  "expiresIn": 300,
+  "resendAvailableIn": 30
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| resendAvailableIn | number | Seconds before the next resend is allowed. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 429 | RATE_LIMITED | Resent too soon. |
+
+### AUTH-06 · POST `/api/auth/token/refresh`
+
+**Refresh the session**
+
+- **Stories:** INLAY-373
+- **Auth:** Refresh token in the body
+- **Screens:** App start and session (no screen), Sign in (Welcome back), Session expired
+
+Swaps a refresh token for a new access token. Also the call behind **Sign in with Face ID**: the app keeps the refresh token behind the phone's biometric lock and uses it here.
+
+**Used for:** No screen: the app calls it when an access token expires, and when Face ID unlocks the app.
+
+**Request body**
+
+```json
+{
+  "refreshToken": "rt_9f2c1d...",
+  "deviceId": "6F1C2A9E-..."
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| refreshToken | string | yes |  |
+| deviceId | string | yes | Must match the device the token was issued to. |
+
+**Response `200`**
+
+```json
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+  "refreshToken": "rt_9f2c1d...",
+  "expiresIn": 900,
+  "tokenType": "Bearer"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| refreshToken | string | A **new** refresh token. The old one stops working (rotation). |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | SESSION_EXPIRED | Refresh token expired, revoked or reused. The app shows Session expired and goes to Sign in. |
+
+**Notes**
+
+- **Idle timeout:** the spec signs a patient out after 15 minutes with no taps. The app enforces it on the phone; the backend should also expire the session after 15 minutes without an authenticated call.
+- **Face ID** needs no other endpoint: it only unlocks the stored refresh token on the phone.
+
+### AUTH-07 · POST `/api/auth/password/forgot`
+
+**Start a password reset**
+
+- **Stories:** INLAY-377
+- **Auth:** None (public)
+- **Screens:** Forgot and reset password
+
+Emails a reset code to the patient. Always answers the same, so it can't be used to find out which emails have an account.
+
+**Used for:** Forgot password screen (not designed yet): the **Send reset code** button.
+
+**Request body**
+
+```json
+{
+  "email": "olivia.bennett@example.com"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| email | string | yes |  |
+
+**Response `202`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 429 | RATE_LIMITED | Max 5 requests an hour per email and per IP. |
+
+**Notes**
+
+- The email carries a 6-digit code (valid 30 minutes, single use) and no health detail.
+- **Open question:** a code or a link? This contract assumes a code, so the patient stays in the app.
+
+### AUTH-08 · POST `/api/auth/password/reset`
+
+**Set a new password with the reset code**
+
+- **Stories:** INLAY-377
+- **Auth:** None (public)
+- **Screens:** Forgot and reset password
+
+Checks the reset code and sets the new password. Signs the patient out everywhere.
+
+**Used for:** Reset password screen (not designed yet): the **Reset password** button.
+
+**Request body**
+
+```json
+{
+  "email": "olivia.bennett@example.com",
+  "code": "604218",
+  "newPassword": "A-new-Passphrase-42!"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| email | string | yes |  |
+| code | string | yes | 6 digits. |
+| newPassword | string | yes | Same rules as AUTH-02. |
+
+**Response `204`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | INVALID_CODE | Wrong, used or expired code. |
+| 422 | WEAK_PASSWORD |  |
+| 429 | TOO_MANY_ATTEMPTS |  |
+
+**Notes**
+
+- All refresh tokens for the account are revoked. The app then opens Sign in.
+
+### AUTH-09 · POST `/api/auth/sign-out`
+
+**Log out**
+
+- **Stories:** INLAY-378
+- **Auth:** Bearer access token
+- **Screens:** Profile
+
+Ends the session: revokes this device's refresh token and removes its push token.
+
+**Used for:** Profile: the red **Log out** row, after the patient confirms "Are you sure you want to log out?".
+
+**Request body**
+
+```json
+{
+  "refreshToken": "rt_9f2c1d...",
+  "deviceId": "6F1C2A9E-..."
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| refreshToken | string | yes |  |
+| deviceId | string | yes |  |
+
+**Response `204`:** no body.
+
+**Notes**
+
+- The app clears its stored tokens even if this call fails, so a log out never gets stuck offline.
+
+### AUTH-10 · POST `/api/me/password`
+
+**Change password**
+
+- **Stories:** INLAY-482
+- **Auth:** Bearer access token
+- **Screens:** Profile
+
+Changes the password for a signed-in patient.
+
+**Used for:** Profile → Change password sheet.
+
+**Request body**
+
+```json
+{
+  "currentPassword": "Correct-horse-battery-9!",
+  "newPassword": "A-new-Passphrase-42!"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| currentPassword | string | yes |  |
+| newPassword | string | yes | Same rules as AUTH-02. Must differ from the current one. |
+
+**Response `204`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | INVALID_CURRENT_PASSWORD |  |
+| 422 | WEAK_PASSWORD |  |
+| 422 | SAME_PASSWORD | New equals current. |
+
+**Notes**
+
+- Revoke the refresh tokens of the patient's other devices. Keep this device signed in.
+
+## First-time setup
+
+### ONB-01 · GET `/api/onboarding/state`
+
+**Where setup left off**
+
+- **Stories:** INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** App start and session (no screen)
+
+Tells the app which setup step to open, so a patient who quit part-way reopens where they stopped.
+
+**Used for:** No screen: the app calls it after sign-in (AUTH-03 also returns `onboardingStep`) and on every cold start during setup.
+
+**Response `200`**
+
+```json
+{
+  "step": "consent",
+  "completedSteps": [
+    "about"
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| step | string | `about` → `consent` → `connect` → `contact` → `yourWhy` → `life` → `records` → `done`. |
+| completedSteps | string[] | Steps already finished. |
+
+**Notes**
+
+- The step advances on the server when the matching call succeeds (ONB-03, ONB-06, ONB-08/ONB-09, ONB-12, ONB-13). The app never sets it directly.
+
+### ONB-02 · GET `/api/onboarding/profile`
+
+**The details the clinic holds**
+
+- **Stories:** INLAY-372, INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** Is this you?
+
+The patient's details from the clinic's records, for the "Is this you?" screen. Read-only.
+
+**Used for:** Is this you?: the identity card (name, preferred name, sex, age), the **From your clinic** tag, **Your details** (date of birth, mobile phone, email, home address) and **Your clinic**.
+
+**Response `200`**
+
+```json
+{
+  "patientId": "pat_01HV8Y",
+  "fullName": "Olivia Bennett",
+  "preferredName": "Liv",
+  "sex": "Female",
+  "dateOfBirth": "1981-03-14",
+  "phone": "(619) 555-0143",
+  "email": "olivia.bennett@example.com",
+  "address": {
+    "line1": "2140 Coast Boulevard, Apt 3",
+    "city": "Del Mar",
+    "state": "CA",
+    "postalCode": "92014"
+  },
+  "clinic": {
+    "id": "prac_harborview",
+    "name": "Harborview Longevity Clinic"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| fullName | string | Legal name. |
+| preferredName | string | "Goes by …". May be empty. |
+| sex | string | As recorded by the clinic. |
+| dateOfBirth | string (YYYY-MM-DD) | The app works out the age. |
+| phone / email | string | Mobile phone and email on file. |
+| address | object | line1, line2 (optional), city, state, postalCode. The app shows line1, then city, state and postal code. |
+| clinic | object | The clinic that shares the record with the patient. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | PROFILE_NOT_FOUND | No clinic record matched the patient. |
+
+**Notes**
+
+- No way to correct the details in the app (spec). **Changed from the app today:** the app's mock returns `addressLines` and `clinicName`; it will map this shape.
+
+### ONB-03 · POST `/api/onboarding/profile/confirm`
+
+**Confirm "Is this you?"**
+
+- **Stories:** INLAY-372, INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** Is this you?
+
+Records that the patient confirmed the details are theirs.
+
+**Used for:** Is this you?: the **Continue** button (shows a busy state while saving).
+
+**Request body**
+
+```json
+{
+  "confirmed": true
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| confirmed | boolean | yes | Always `true`. |
+
+**Response `204`:** no body.
+
+**Notes**
+
+- Advances `onboarding.step` to `consent`.
+
+### ONB-04 · GET `/api/legal/{key}`
+
+**A legal document**
+
+- **Stories:** INLAY-379, INLAY-410
+- **Auth:** Bearer access token
+- **Screens:** Connect your health records (consent), Updates about your care
+
+The text of one document, shown in a bottom sheet. Reading is never required.
+
+**Used for:** Consent and Updates about your care: the links **Read the authorization**, **privacy policy**, **terms of service**, **lab request terms** and **Messaging terms**.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| key (path) | string | One of `authorization`, `privacy`, `terms`, `labRequest`, `messaging`. |
+
+**Response `200`**
+
+```json
+{
+  "key": "privacy",
+  "title": "Privacy policy",
+  "version": "2026-10-01",
+  "body": "…",
+  "publishedAt": "2026-10-01T00:00:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| version | string | Stored with the signed consent (ONB-06) so each signature points at the exact text. |
+| body | string | Plain text with simple paragraphs. No HTML. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND | Unknown key. |
+
+**Notes**
+
+- Today the text is placeholder. Counsel-approved wording is needed before release.
+
+### ONB-05 · GET `/api/onboarding/record-types`
+
+**What we collect**
+
+- **Stories:** INLAY-379
+- **Auth:** Bearer access token
+- **Screens:** Connect your health records (consent)
+
+The kinds of record Inlay collects, for the "What we collect" line and its **See all** sheet.
+
+**Used for:** Consent: **What we collect** ("Visits, labs and 7 more") and the **See all** sheet shown as pills.
+
+**Response `200`**
+
+```json
+{
+  "types": [
+    "Visits",
+    "Labs",
+    "Medicines",
+    "Allergies",
+    "Conditions",
+    "Immunizations",
+    "Procedures",
+    "Imaging",
+    "Vital signs"
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| types | string[] | Display names, most important first. The app shows the first two and "N more". |
+
+**Notes**
+
+- **Changed from the app today:** the app currently expects a bare array. It will read `types`.
+
+### ONB-06 · POST `/api/onboarding/consent`
+
+**Sign the records consent**
+
+- **Stories:** INLAY-379, INLAY-380
+- **Auth:** Bearer access token
+- **Screens:** Connect your health records (consent)
+
+Stores the patient's authorization to collect their records and their agreement to the legal terms. Nothing medical may be read before this succeeds. It is also how a patient who withdrew (CON-02) turns collection back on.
+
+**Used for:** Consent: the **Agree and continue** button, enabled once both boxes are ticked.
+
+**Request body**
+
+```json
+{
+  "authorization": true,
+  "legalAccepted": true,
+  "documents": {
+    "authorization": "2026-10-01",
+    "privacy": "2026-10-01",
+    "terms": "2026-10-01",
+    "labRequest": "2026-10-01"
+  }
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| authorization | boolean | yes | Must be `true`. |
+| legalAccepted | boolean | yes | Privacy policy, terms of service and lab request terms. Must be `true`. |
+| documents | object | yes | The version of each document the patient saw (from ONB-04). |
+
+**Response `201`**
+
+```json
+{
+  "consentId": "cns_55d",
+  "signedAt": "2026-12-04T10:20:00Z",
+  "signedAs": "Olivia Bennett"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| consentId | string | Id of the immutable consent record. |
+| signedAt | string (ISO 8601) |  |
+| signedAs | string | The patient's legal name. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | CONSENT_INCOMPLETE | A required box is false. |
+| 409 | DOCUMENT_OUTDATED | A newer version of a document exists. The app reloads the text and asks again. |
+
+**Notes**
+
+- Store an audit record: who, when, what version, from which device and IP. Needed for HIPAA.
+- Advances `onboarding.step` to `connect`.
+
+### ONB-07 · GET `/api/records/sources`
+
+**Record systems**
+
+- **Stories:** INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** Connect your health records
+
+The hospital and clinic record systems the patient can link, and the state of each.
+
+**Used for:** Connect your health records: one card per system, showing **Connect**, or a green dot and the sync time once linked.
+
+**Response `200`**
+
+```json
+{
+  "sources": [
+    {
+      "id": "epic",
+      "name": "Epic MyChart",
+      "description": "Hospitals and clinics on Epic",
+      "status": "disconnected",
+      "syncedAt": null
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle Health",
+      "description": "Hospitals and clinics on Cerner",
+      "status": "connected",
+      "syncedAt": "2026-12-04T10:24:00Z"
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| id | string | `epic` or `oracle`. |
+| status | "disconnected" \| "connected" \| "error" |  |
+| syncedAt | string \| null | Last successful sync. |
+
+**Notes**
+
+- Only these two systems are offered in setup. Devices are not part of setup (spec).
+
+### ONB-08 · POST `/api/records/sources/{id}/connect`
+
+**Link a record system**
+
+- **Stories:** INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** Connect your health records
+
+Starts linking one system. The patient signs in to the system and shares their data through a SMART on FHIR (OAuth) flow.
+
+**Used for:** Connect your health records: tapping **Connect** opens a popup with a loader, then "connected".
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string | `epic` or `oracle`. |
+
+**Request body**
+
+```json
+{
+  "redirectUri": "inlay://records/callback"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| redirectUri | string | yes | Where the system sends the patient back to the app. |
+
+**Response `200`**
+
+```json
+{
+  "authorizationUrl": "https://fhir.epic.com/oauth2/authorize?...",
+  "state": "st_91b"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| authorizationUrl | string | The app opens it in an in-app browser. |
+| state | string | Echoed back in the redirect. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 409 | ALREADY_CONNECTED |  |
+| 502 | SOURCE_UNAVAILABLE | The record system is down. |
+
+**Notes**
+
+- **Flow:** the backend finishes the OAuth exchange and redirects to `inlay://records/callback?source=epic&status=success` (or `status=error`). The app then calls ONB-07 again to show the green dot.
+- **Changed from the app today:** the app currently simulates this with a 1.4 s timer and expects `{ syncedAt }`. It will open `authorizationUrl` instead.
+- At least one system must be connected before the patient can continue.
+
+### ONB-09 · POST `/api/onboarding/contact-consent`
+
+**Contact choices**
+
+- **Stories:** INLAY-410, INLAY-375
+- **Auth:** Bearer access token
+- **Screens:** Updates about your care
+
+Saves how Inlay may contact the patient about their care. All three choices are optional. Signing this also **starts building the record**.
+
+**Used for:** Updates about your care: the **Agree and continue** button.
+
+**Request body**
+
+```json
+{
+  "text": true,
+  "call": false,
+  "email": true,
+  "messagingTermsVersion": "2026-10-01"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| text | boolean | yes | May text about care (results, reminders). |
+| call | boolean | yes |  |
+| email | boolean | yes |  |
+| messagingTermsVersion | string | yes | Version of the messaging terms (ONB-04). |
+
+**Response `201`**
+
+```json
+{
+  "signedAt": "2026-12-04T10:26:00Z",
+  "recordBuild": {
+    "jobId": "job_c41",
+    "status": "queued"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| recordBuild.jobId | string | The job that pulls the record (see ONB-10). |
+| recordBuild.status | string | `queued`. |
+
+**Notes**
+
+- The choices must be stored and honoured whenever a message is sent. A text, call or email must never contain a health detail.
+- Advances `onboarding.step` to `yourWhy`.
+
+### ONB-10 · GET `/api/records/build`
+
+**Record build progress**
+
+- **Stories:** INLAY-376
+- **Auth:** Bearer access token
+- **Screens:** Building your record / Your record is ready
+
+Where the record build is. The app polls it while the patient watches "Building your record", and once on every open until the status is `ready`.
+
+**Used for:** Building your record: the progress bar, the stage line, the running count and the per-source rows.
+
+**Response `200`**
+
+```json
+{
+  "status": "running",
+  "stage": "collecting",
+  "percent": 62,
+  "recordsSoFar": 94,
+  "stillSearching": true,
+  "providers": [
+    {
+      "name": "Harborview Longevity Clinic",
+      "kind": "clinic",
+      "status": "done",
+      "records": 94
+    },
+    {
+      "name": "Apple Health",
+      "kind": "device",
+      "status": "importing",
+      "records": 0
+    }
+  ],
+  "startedAt": "2026-12-04T10:26:05Z",
+  "readyAt": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| status | "queued" \| "running" \| "ready" \| "failed" |  |
+| stage | "finding" \| "collecting" \| "organizing" \| "done" | Drives the stage line. |
+| percent | number (0-100) |  |
+| recordsSoFar | number |  |
+| stillSearching | boolean | Shows "Still searching" while other providers may still answer. |
+| providers[] | object[] | One row per source with its status (`searching`, `importing`, `done`, `error`) and its record count. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NO_BUILD | No build started yet (contact consent not signed). |
+
+**Notes**
+
+- **It can take minutes, sometimes up to a day.** The patient may leave. When `ready`, send a push notification (no health detail, e.g. "Your record is ready").
+- Suggested polling: every 3 s while the screen is open.
+- **Changed from the app today:** the app paces the build with timers and never calls the server. It will switch to this call.
+
+### ONB-11 · GET `/api/records/summary`
+
+**What the record contains**
+
+- **Stories:** INLAY-376
+- **Auth:** Bearer access token
+- **Screens:** Building your record / Your record is ready
+
+The finished record by type: totals, providers and the share of each type.
+
+**Used for:** Your record is ready: "168 records from 3 providers", the share bar and legend, and the record-type chips (with a dimmed Imaging chip).
+
+**Response `200`**
+
+```json
+{
+  "total": 168,
+  "providers": [
+    "Harborview Longevity Clinic",
+    "Scripps Memorial Hospital",
+    "Quest Diagnostics"
+  ],
+  "kinds": [
+    {
+      "key": "Observation.lab",
+      "label": "Lab results",
+      "count": 86
+    },
+    {
+      "key": "Observation.vital",
+      "label": "Vitals",
+      "count": 32
+    },
+    {
+      "key": "Encounter",
+      "label": "Visits",
+      "count": 14
+    },
+    {
+      "key": "MedicationStatement",
+      "label": "Medications",
+      "count": 6
+    },
+    {
+      "key": "Condition",
+      "label": "Conditions",
+      "count": 5
+    },
+    {
+      "key": "AllergyIntolerance",
+      "label": "Allergies",
+      "count": 2
+    },
+    {
+      "key": "DocumentReference",
+      "label": "Documents",
+      "count": 11
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| total | number | Sum of all counts. |
+| providers | string[] | Names, the patient's clinic first. |
+| kinds[] | object[] | `key` is the FHIR resource, `label` the display name, `count` the number of records. Include kinds with zero records so the app can dim them (Imaging). |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 409 | NOT_READY | The build is still running (see ONB-10). |
+
+### ONB-12 · POST `/api/onboarding/what-matters`
+
+**What matters most**
+
+- **Stories:** INLAY-671
+- **Auth:** Bearer access token
+- **Screens:** What Matters Most
+
+Saves the up to three symptoms the patient says bother them most, each rated 1 to 10, from the short chat shown while the record builds.
+
+**Used for:** What Matters Most (a chat): the typed symptoms and the 1-10 rating chips.
+
+**Request body**
+
+```json
+{
+  "symptoms": [
+    {
+      "name": "back pain",
+      "rating": 7
+    },
+    {
+      "name": "poor sleep",
+      "rating": 8
+    },
+    {
+      "name": "anxiety",
+      "rating": 5
+    }
+  ]
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| symptoms | object[] | yes | 1 to 3 items. |
+| symptoms[].name | string | yes | Free text, max 80 characters. |
+| symptoms[].rating | number | yes | Integer 1 to 10. |
+
+**Response `201`**
+
+```json
+{
+  "savedAt": "2026-12-04T10:31:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| savedAt | string (ISO 8601) |  |
+
+**Notes**
+
+- Advances `onboarding.step` to `records`. Stored as patient-reported and shared with the care team.
+
+### ONB-13 · POST `/api/onboarding/complete`
+
+**Finish setup**
+
+- **Stories:** INLAY-376, INLAY-671
+- **Auth:** Bearer access token
+- **Screens:** Building your record / Your record is ready
+
+Marks setup finished so the next sign-in opens Home.
+
+**Used for:** Your record is ready: the **See what my record does** button.
+
+**Request body:** none.
+
+**Response `204`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 409 | SETUP_INCOMPLETE | A required step (consent or a connected source) is missing. |
+
+**Notes**
+
+- Sets `onboarding.step` to `done`.
+
+## Consent and sharing
+
+### CON-01 · GET `/api/me/consent`
+
+**Sharing status**
+
+- **Stories:** INLAY-380, INLAY-483
+- **Auth:** Bearer access token
+- **Screens:** Access (sharing and connections)
+
+Whether Inlay is collecting the patient's records, and what is connected.
+
+**Used for:** Access (from Profile): the **Sharing** switch, when it was signed, who signed it, and who it is shared with.
+
+**Response `200`**
+
+```json
+{
+  "sharing": {
+    "enabled": true,
+    "signedAt": "2026-12-04T10:20:00Z",
+    "signedAs": "Olivia Bennett",
+    "withdrawnAt": null,
+    "sharedWith": [
+      {
+        "name": "Harborview Longevity Clinic"
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| sharing.enabled | boolean | `false` after withdrawing. |
+| sharing.withdrawnAt | string \| null | The day collection was turned off. |
+| sharing.sharedWith[] | object[] | Who can see the record. |
+
+**Notes**
+
+- When `enabled` is false the app shows banners on every tab and a **Connect my records** button.
+
+### CON-02 · POST `/api/me/consent/withdraw`
+
+**Withdraw consent**
+
+- **Stories:** INLAY-380
+- **Auth:** Bearer access token
+- **Screens:** Access (sharing and connections)
+
+Stops collecting the patient's records. What is already collected stays, and the care team can still see it.
+
+**Used for:** Access: turning the **Sharing** switch off, then **Stop sharing** in the "Stop sharing your records?" dialog.
+
+**Request body**
+
+```json
+{
+  "reason": "optional free text"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| reason | string | no |  |
+
+**Response `200`**
+
+```json
+{
+  "withdrawnAt": "2026-12-04T11:00:00Z",
+  "collection": "stopped"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| collection | string | `stopped`. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 409 | ALREADY_WITHDRAWN |  |
+
+**Notes**
+
+- Cancel the running data pull and any scheduled syncs. Keep an audit record. To turn collection back on, the patient signs again with ONB-06.
+
+## Account and profile
+
+### ME-01 · GET `/api/me`
+
+**The signed-in patient**
+
+- **Stories:** INLAY-422, INLAY-423, INLAY-483
+- **Auth:** Bearer access token
+- **Screens:** Home, Profile
+
+Who the patient is: the name and photo for the header, and the account state that decides which tabs and offers the app shows.
+
+**Used for:** Home header (name, photo), the bottom tab bar (the Plan tab reads "Plan" or an upgrade offer by membership), and Profile (name, photo, email).
+
+**Response `200`**
+
+```json
+{
+  "id": "pat_01HV8Y",
+  "firstName": "Olivia",
+  "lastName": "Bennett",
+  "preferredName": "Liv",
+  "email": "olivia.bennett@example.com",
+  "photoUrl": "https://cdn.inlay.example.com/p/pat_01HV8Y.jpg",
+  "membership": {
+    "status": "free"
+  },
+  "sharing": {
+    "enabled": true
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| preferredName | string | Used in the greeting ("Good evening, Liv"). Falls back to firstName. |
+| photoUrl | string \| null | The app shows initials when null. |
+| membership.status | "free" \| "active" \| "paused" \| "cancelled" | Free patients see the upgrade offer; a paused member does not. |
+| sharing.enabled | boolean | Drives the "sharing turned off" banner. |
+
+**Notes**
+
+- The app calls it once after sign-in and caches it.
+
+### ME-02 · GET `/api/me/care-team`
+
+**Doctor and practice**
+
+- **Stories:** INLAY-484
+- **Auth:** Bearer access token
+- **Screens:** Profile
+
+The patient's physician and practice.
+
+**Used for:** Profile: **Your doctor and practice**, with a **Call** button for the practice phone.
+
+**Response `200`**
+
+```json
+{
+  "physician": {
+    "name": "Dr. Maya Patel",
+    "photoUrl": null
+  },
+  "practice": {
+    "name": "Harborview Longevity Clinic",
+    "phone": "+16195550100",
+    "address": "2140 Coast Boulevard, Del Mar, CA 92014"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| practice.phone | string (E.164) | Dialed by the Call button. |
+
+### ME-03 · GET `/api/me/connections`
+
+**Connected sources**
+
+- **Stories:** INLAY-483
+- **Auth:** Bearer access token
+- **Screens:** Access (sharing and connections)
+
+Everything the patient's record is connected to: record systems and (later) devices.
+
+**Used for:** Profile → Access: the **Health records** list (name, system, last sync) and the connected count shown on Profile.
+
+**Response `200`**
+
+```json
+{
+  "records": [
+    {
+      "id": "epic",
+      "name": "Epic MyChart",
+      "system": "Epic",
+      "status": "connected",
+      "syncedAt": "2026-12-04T10:24:00Z"
+    },
+    {
+      "id": "clinic",
+      "name": "Harborview Longevity Clinic",
+      "system": "athenahealth",
+      "status": "connected",
+      "syncedAt": "2026-12-04T10:20:00Z"
+    }
+  ],
+  "devices": []
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| records[] | object[] | Same fields as ONB-07, plus the underlying `system` name. |
+| devices[] | object[] | Same shape as DEV-03. |
+
+**Notes**
+
+- Nothing can be disconnected one by one in Milestone 1 (spec). To stop collection altogether use CON-02.
+
+### ME-04 · POST `/api/me/record-export`
+
+**Download my record**
+
+- **Stories:** INLAY-483
+- **Auth:** Bearer access token
+- **Screens:** Profile
+
+Starts an export of the patient's record. A copy is emailed to them.
+
+**Used for:** Profile: the **Download my record** row.
+
+**Request body**
+
+```json
+{
+  "format": "pdf"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| format | "pdf" | no | Defaults to `pdf`. |
+
+**Response `202`**
+
+```json
+{
+  "requestId": "exp_208",
+  "status": "queued",
+  "emailTo": "o•••@example.com"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| emailTo | string | Masked address the app shows in its message. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 429 | RATE_LIMITED | One export per hour. |
+
+**Notes**
+
+- The email must not include the record itself, only a time-limited secure link.
+
+## Home
+
+### HOME-01 · GET `/api/home`
+
+**Home dashboard**
+
+- **Stories:** INLAY-422, INLAY-427, INLAY-428, INLAY-429
+- **Auth:** Bearer access token
+- **Screens:** Home
+
+One call that fills the Home screen: the header, and the cards below it. The header, Upcoming and Your medicines cards are Milestone 1; the other cards are listed so the shape is agreed, and belong to later milestones.
+
+**Used for:** Home: **header** (greeting, photo, bell count), **Upcoming**, **New in your record**, **Your medicines**. Later: biological age, **Your trends**, **To do**, **Ask about your results**.
+
+**Response `200`**
+
+```json
+{
+  "patient": {
+    "preferredName": "Liv",
+    "photoUrl": "https://cdn.inlay.example.com/p/pat_01HV8Y.jpg",
+    "unreadNotifications": 5
+  },
+  "upcoming": [
+    {
+      "id": "apt_91",
+      "title": "Record review by Dr. Patel",
+      "note": "No visit needed",
+      "startsAt": "2026-12-08T00:00:00Z",
+      "allDay": true
+    }
+  ],
+  "newInRecord": {
+    "items": [
+      {
+        "id": "rec_17",
+        "title": "Urgent care visit",
+        "meta": "Scripps Memorial Hospital, Jun 3",
+        "outsideClinic": true
+      }
+    ],
+    "note": "Now in your record. Dr. Patel can see it."
+  },
+  "medicines": {
+    "items": [
+      {
+        "id": "med_4",
+        "name": "Atorvastatin",
+        "meta": "20 mg once a day, Dr. Patel",
+        "recordsDiffer": true
+      }
+    ],
+    "supplements": "Vitamin D3, Fish oil"
+  },
+  "biologicalAge": {
+    "calendar": 45,
+    "biological": 53,
+    "drivers": 4
+  },
+  "trends": [
+    {
+      "id": "ldl",
+      "name": "LDL cholesterol",
+      "value": "162",
+      "unit": "mg/dL",
+      "direction": "up",
+      "statusWord": "Above target",
+      "series": [
+        {
+          "value": 110,
+          "severity": 1
+        },
+        {
+          "value": 130,
+          "severity": 1
+        },
+        {
+          "value": 162,
+          "severity": 1
+        }
+      ]
+    }
+  ],
+  "todo": [
+    {
+      "id": "td_2",
+      "title": "Book your mammogram",
+      "meta": "Dr. Patel ordered it on Mar 4",
+      "tag": "Overdue"
+    }
+  ],
+  "aiCreditUsed": 0
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| patient | object | **Milestone 1.** `preferredName`, `photoUrl`, `unreadNotifications` (the bell's red number). |
+| upcoming[] | object[] | **Milestone 1.** Only the next one (the card shows one row). The rest come from APPT-01. |
+| newInRecord | object | Outside visits that arrived and have not been opened, two at most, plus the reassurance note. Omit when empty. |
+| medicines | object | **Milestone 1.** One medicine (those whose records differ first) and the supplements line. Omit when empty. |
+| biologicalAge, trends, todo, aiCreditUsed |  | **Later milestones** (INLAY-419 to 421, 593, 612). Shapes are indicative. |
+
+**Notes**
+
+- Each section is **left out** when it has nothing to show; the app hides the matching card.
+- **Changed from the app today:** the app's mock calls this one endpoint and already uses these fields (with `patient.preferredName` and `unreadCount`). Rename `unreadCount` to `unreadNotifications`.
+- A single composite call keeps Home to one round trip. If the backend prefers, it can be split into ME-01, APPT-01, MED-01 and NOT-01 and the app will call them in parallel.
+
+### APPT-01 · GET `/api/appointments/upcoming`
+
+**Upcoming appointments**
+
+- **Stories:** INLAY-427
+- **Auth:** Bearer access token
+- **Screens:** Home
+
+Appointments, reviews and booked tests in the next 30 days, soonest first, and tests ordered that are not due yet.
+
+**Used for:** Home → Upcoming → **See all** (opens the full list).
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| limit | number | Default 20. |
+| cursor | string | From the previous page's `nextCursor`. |
+
+**Response `200`**
+
+```json
+{
+  "items": [
+    {
+      "id": "apt_91",
+      "kind": "review",
+      "title": "Record review by Dr. Patel",
+      "note": "No visit needed",
+      "startsAt": "2026-12-08T00:00:00Z",
+      "allDay": true,
+      "location": null,
+      "preparation": null,
+      "status": "scheduled"
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| kind | "appointment" \| "review" \| "test" \| "order" | An `order` has no date yet: send `dueBy` instead of `startsAt`. |
+| startsAt | string \| null | The app shows a calendar block (weekday within 6 days, otherwise the month) over the day. |
+| allDay | boolean | Hide the time when true. |
+| preparation | string \| null | e.g. fasting instructions for a booked test. |
+| status | "scheduled" \| "booked" \| "overdue" |  |
+
+### APPT-02 · GET `/api/appointments/{id}`
+
+**One appointment**
+
+- **Stories:** INLAY-427
+- **Auth:** Bearer access token
+- **Screens:** Home
+
+The detail for one upcoming item.
+
+**Used for:** Home → Upcoming: tapping the row.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Response `200`**
+
+```json
+{
+  "id": "apt_91",
+  "kind": "review",
+  "title": "Record review by Dr. Patel",
+  "note": "No visit needed",
+  "startsAt": "2026-12-08T00:00:00Z",
+  "allDay": true,
+  "provider": "Dr. Maya Patel",
+  "location": null,
+  "preparation": null
+}
+```
+
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND |  |
+
+## Notifications
+
+### NOT-01 · GET `/api/notifications`
+
+**Notifications feed**
+
+- **Stories:** INLAY-429
+- **Auth:** Bearer access token
+- **Screens:** Notifications
+
+What Inlay has told the patient, newest first. The app groups by day (Today, Yesterday, Earlier).
+
+**Used for:** Notifications: the list of cards and the red bell count on Home.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| limit | number | Default 30. |
+| cursor | string |  |
+
+**Response `200`**
+
+```json
+{
+  "unreadCount": 5,
+  "items": [
+    {
+      "id": "ntf_71",
+      "title": "New lab results",
+      "body": "Your lipid panel is in.",
+      "createdAt": "2026-12-04T08:30:00Z",
+      "read": false,
+      "link": {
+        "type": "biomarker",
+        "id": "ldl"
+      }
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| unreadCount | number | The bell's number. |
+| items[].link | object \| null | Where tapping goes: `type` is `biomarker`, `medication`, `appointment`, `record_item`, `record` or `todo`, with its `id`. Null when it goes nowhere. |
+| items[].body | string | No health detail beyond what the screen already shows to a signed-in patient. |
+
+**Notes**
+
+- Empty feed: the app shows "No notifications yet".
+
+### NOT-02 · POST `/api/notifications/{id}/read`
+
+**Mark one read**
+
+- **Stories:** INLAY-429
+- **Auth:** Bearer access token
+- **Screens:** Notifications
+
+Marks one notification as read.
+
+**Used for:** Notifications: tapping a card (before opening what it is about).
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Request body:** none.
+
+**Response `204`:** no body.
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND |  |
+
+### NOT-03 · POST `/api/notifications/read-all`
+
+**Mark all read**
+
+- **Stories:** INLAY-429
+- **Auth:** Bearer access token
+- **Screens:** Notifications
+
+Marks every notification as read and clears the bell count.
+
+**Used for:** Notifications: **Mark all read**.
+
+**Request body:** none.
+
+**Response `204`:** no body.
+
+### NOT-04 · POST `/api/me/push-tokens`
+
+**Register for push**
+
+- **Stories:** INLAY-376, INLAY-429
+- **Auth:** Bearer access token
+- **Screens:** Building your record / Your record is ready
+
+Registers the phone for push notifications. Needed to say "Your record is ready" (INLAY-376) and for the notification feed's alerts.
+
+**Used for:** No screen: the app registers after sign-in once the patient allows notifications.
+
+**Request body**
+
+```json
+{
+  "token": "ExponentPushToken[xxxxxxxx]",
+  "platform": "ios",
+  "deviceId": "6F1C2A9E-..."
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| token | string | yes | Expo push token. |
+| platform | "ios" \| "android" | yes |  |
+| deviceId | string | yes |  |
+
+**Response `204`:** no body.
+
+**Notes**
+
+- A push, text or email must **never** carry a health detail (spec). Send a generic line and let the app load the detail after sign-in.
+- AUTH-09 (log out) removes the device's token.
+
+## Record and medicines
+
+### REC-01 · GET `/api/record/timeline`
+
+**Chronological record**
+
+- **Stories:** INLAY-452
+- **Auth:** Bearer access token
+- **Screens:** Record
+
+The patient's whole record in date order: labs, vitals, medicines, visits, imaging (including DEXA) and more, each with where it came from.
+
+**Used for:** Record tab: the chronological list.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| types | string | Comma list of types to include. Omit for all. |
+| from / to | string (date) |  |
+| limit | number | Default 30. |
+| cursor | string |  |
+
+**Response `200`**
+
+```json
+{
+  "items": [
+    {
+      "id": "rec_17",
+      "type": "visit",
+      "title": "Urgent care visit",
+      "date": "2025-06-03",
+      "summary": "Scripps Memorial Hospital",
+      "source": {
+        "name": "Scripps Memorial Hospital",
+        "kind": "outside"
+      },
+      "valueText": null
+    },
+    {
+      "id": "bm_ldl_5",
+      "type": "lab",
+      "title": "LDL cholesterol",
+      "date": "2026-08-14",
+      "summary": "162 mg/dL",
+      "source": {
+        "name": "Quest Diagnostics",
+        "kind": "lab"
+      },
+      "valueText": "162 mg/dL"
+    }
+  ],
+  "nextCursor": "c_9ab"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| type | string | `lab`, `vital`, `medication`, `visit`, `condition`, `allergy`, `immunization`, `procedure`, `imaging`, `document`. |
+| source.kind | "clinic" \| "outside" \| "lab" \| "patient" | `patient` means added by the patient (Milestone 2). |
+| valueText | string \| null | Display value for results. |
+
+### REC-02 · GET `/api/record/biomarkers`
+
+**Biomarker tracker**
+
+- **Stories:** INLAY-453
+- **Auth:** Bearer access token
+- **Screens:** Record
+
+Every biomarker with its latest value, target, trend and status, out-of-range first, then borderline.
+
+**Used for:** Record tab → Biomarkers: one row per result (name, latest value and unit, trend arrow, small chart, status label, date) and the body-system chips.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| group | string | A body-system key (blood_sugar, cholesterol, …). Omit for all. |
+| status | "out" \| "borderline" \| "in" | Omit for all. |
+
+**Response `200`**
+
+```json
+{
+  "groups": [
+    {
+      "key": "cholesterol",
+      "label": "Cholesterol"
+    }
+  ],
+  "items": [
+    {
+      "id": "ldl",
+      "name": "LDL cholesterol",
+      "group": "cholesterol",
+      "unit": "mg/dL",
+      "target": {
+        "low": null,
+        "high": 100,
+        "text": "Below 100"
+      },
+      "status": "out",
+      "side": "above",
+      "direction": "up",
+      "statusWord": "Above target",
+      "minChange": null,
+      "results": [
+        {
+          "at": "2024-05-14",
+          "value": 150,
+          "source": "Quest Diagnostics",
+          "method": "lab",
+          "level": "out",
+          "severity": 1
+        },
+        {
+          "at": "2026-08-14",
+          "value": 162,
+          "source": "Quest Diagnostics",
+          "method": "lab",
+          "level": "out",
+          "severity": 1
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| status | "out" \| "borderline" \| "in" | The latest result's standing. Decided by the clinic, not the app. |
+| side | "above" \| "below" \| null | Gives "Above target" or "Below target", and the arrow's direction. |
+| direction | "up" \| "down" \| "steady" | The trend badge. |
+| statusWord | string | "Above target", "Below target" or "Borderline". |
+| target | object | `low`/`high` (either may be null) and a display `text`. |
+| results[] | object[] | At least the last 5 results, **oldest first**. The list row draws the last 5. |
+| results[].shown | string | Display text when it isn't the plain number (blood pressure: "134/86"). |
+| results[].method | "lab" \| "home_kit" | Home-kit results are drawn hollow and never joined to the line. |
+| results[].level / severity | string / number 0-1 | Each result's own standing, and how far beyond its range (0 at the edge, 1 well beyond). Colours the line from green through yellow to red. |
+| minChange | number \| null | The smallest change that counts as moving, so a smaller change stays a ripple on the chart. |
+
+**Notes**
+
+- **Free patients** only get out-of-range and borderline results here; in-range results are for members (spec). The backend should apply this by `membership.status`.
+- Status words and ranges must come from the clinic.
+
+### REC-03 · GET `/api/record/biomarkers/{id}`
+
+**Biomarker details**
+
+- **Stories:** INLAY-454
+- **Auth:** Bearer access token
+- **Screens:** Biomarker details
+
+One biomarker: where the latest value sits against its range, how it has changed, and every result with its date and source.
+
+**Used for:** Marker page (e.g. LDL cholesterol): the status and trend badges, the value, the takeaway ("Up from 128 in Apr 2022, across 4 results."), the range bar, and the **Over time** chart.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Response `200`**
+
+```json
+{
+  "id": "vitd",
+  "name": "Vitamin D, 25 hydroxy",
+  "group": "vitamins",
+  "unit": "ng/mL",
+  "target": {
+    "low": 30,
+    "high": 100,
+    "text": "30 to 100"
+  },
+  "status": "out",
+  "side": "below",
+  "direction": "down",
+  "statusWord": "Below target",
+  "minChange": 4.5,
+  "zones": null,
+  "needsReview": false,
+  "methodNote": "One result is from a home finger prick kit, measured differently from a blood draw, so it is shown but not joined to the line.",
+  "results": [
+    {
+      "at": "2024-05-14",
+      "value": 24,
+      "source": "Quest Diagnostics",
+      "method": "lab",
+      "level": "out",
+      "severity": 0.8
+    },
+    {
+      "at": "2026-03-21",
+      "value": 19,
+      "source": "You, home finger prick kit",
+      "method": "home_kit",
+      "level": "out",
+      "severity": 1
+    },
+    {
+      "at": "2026-08-14",
+      "value": 21,
+      "source": "Quest Diagnostics",
+      "method": "lab",
+      "level": "out",
+      "severity": 1
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| (same as a REC-02 item) |  | With **every** result, oldest first. |
+| zones | object[] \| null | Clinical ranges (HbA1c: Normal, Prediabetes, Diabetes), each `{ name, range, below }`. Replaces the range bar with a zone bar. |
+| needsReview | boolean | Shows "Dr. Patel will review this result." and a **Call** link. |
+| methodNote | string \| null | A caveat shown under the chart. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND | Unknown id. The app shows "We couldn't find that result". |
+
+**Notes**
+
+- The app works out the takeaway sentence and the trend words from `results` and `direction`.
+
+### REC-04 · GET `/api/record/reports/{id}`
+
+**Imaging report**
+
+- **Stories:** INLAY-454, INLAY-455
+- **Auth:** Bearer access token
+- **Screens:** Imaging report
+
+One imaging report written up for the patient.
+
+**Used for:** Imaging report: **From / Date / Ordered by**, **In plain words**, and the report images.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Response `200`**
+
+```json
+{
+  "id": "rpt_2024-09-24-ct-chest",
+  "title": "CT chest",
+  "from": "Scripps Memorial Hospital",
+  "date": "2024-09-24",
+  "orderedBy": "Dr. Lee",
+  "summary": "A short summary of the finding in plain words.",
+  "images": [
+    {
+      "url": "https://cdn.inlay.example.com/r/1.jpg",
+      "width": 1600,
+      "height": 2000
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| images[] | object[] | Signed, expiring URLs. Pages swipe one at a time and open full screen. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND |  |
+
+### REC-05 · GET `/api/record/categories`
+
+**Record sections and counts**
+
+- **Stories:** INLAY-456
+- **Auth:** Bearer access token
+- **Screens:** Record
+
+The sections of the record the patient can move between, with a count for each.
+
+**Used for:** Record tab: the category pills (Biomarkers, Tests and orders, Medicines, Conditions, Visits, Allergies, Immunizations, Procedures).
+
+**Response `200`**
+
+```json
+{
+  "categories": [
+    {
+      "key": "biomarkers",
+      "label": "Biomarkers",
+      "count": 9
+    },
+    {
+      "key": "conditions",
+      "label": "Conditions",
+      "count": 5
+    },
+    {
+      "key": "visits",
+      "label": "Visits",
+      "count": 14
+    },
+    {
+      "key": "allergies",
+      "label": "Allergies",
+      "count": 2
+    },
+    {
+      "key": "immunizations",
+      "label": "Immunizations",
+      "count": 9
+    },
+    {
+      "key": "procedures",
+      "label": "Procedures",
+      "count": 3
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| key | string | Also the value of `kind` in REC-06. |
+| count | number | Imaging appears for members only; "Added by you" appears once the patient has added something (Milestone 2). |
+
+### REC-06 · GET `/api/record/items`
+
+**A section's items**
+
+- **Stories:** INLAY-456
+- **Auth:** Bearer access token
+- **Screens:** Record
+
+The items in one section of the record.
+
+**Used for:** Record tab: the list under each chip (tests and orders, conditions, visits, allergies, immunizations, procedures).
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| kind | string | `tests`, `conditions`, `visits`, `allergies`, `immunizations`, `procedures`. |
+| limit | number | Default 30. |
+| cursor | string |  |
+
+**Response `200`**
+
+```json
+{
+  "items": [
+    {
+      "id": "sulfa",
+      "kind": "allergies",
+      "title": "Sulfa drugs",
+      "meta": "Rash, Scripps Memorial only",
+      "caution": "Records differ",
+      "providedBy": null,
+      "reportId": null
+    },
+    {
+      "id": "ct-chest",
+      "kind": "tests",
+      "title": "CT chest",
+      "meta": "Scripps Memorial, Sep 24, 2024",
+      "caution": null,
+      "providedBy": null,
+      "reportId": "ct-chest-2024-09-24"
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| meta | string | The facts line under the title. |
+| caution | string \| null | e.g. "Records differ" when the clinic's list and another disagree. |
+| providedBy | string \| null | A badge on the details page, e.g. "Outside your clinic" or "Told by you". |
+| reportId | string \| null | When set, tapping the row opens the imaging report (REC-04) instead of the details page. |
+
+### REC-07 · GET `/api/record/items/{id}`
+
+**Record item details**
+
+- **Stories:** INLAY-455
+- **Auth:** Bearer access token
+- **Screens:** Record item details
+
+One item from the record (a visit, condition, allergy, procedure, …) with its facts and source.
+
+**Used for:** Record item details: the badge for who provided it, the facts card, and the **Source** card.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Response `200`**
+
+```json
+{
+  "id": "penicillin",
+  "kind": "allergies",
+  "title": "Penicillin",
+  "providedBy": null,
+  "facts": [
+    {
+      "label": "Reaction",
+      "value": "Hives"
+    },
+    {
+      "label": "Type",
+      "value": "Drug allergy"
+    },
+    {
+      "label": "On Dr. Patel's list",
+      "value": "Yes"
+    }
+  ],
+  "source": {
+    "name": "Harborview Longevity Clinic and Scripps Memorial Hospital",
+    "lastUpdated": "Aug 12, 2026"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| facts[] | object[] | Label and value rows, in order. The rows depend on the item. |
+| source | object \| null | `name` and `lastUpdated` (display text). |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND | The app shows "We couldn't find that item". |
+
+### MED-01 · GET `/api/medications`
+
+**Medicines and supplements**
+
+- **Stories:** INLAY-428, INLAY-457
+- **Auth:** Bearer access token
+- **Screens:** Home, Your medicines
+
+Every medicine and supplement, each with every list that mentions it. Where the clinic's list and another list disagree, the patient is asked one question.
+
+**Used for:** Home → Your medicines → **See all**; Record → Medicines; Your medicines (the **Action needed / Active / Past** chips).
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| status | "active" \| "past" | Omit for all. |
+| kind | "medicine" \| "supplement" | Omit for both. |
+
+**Response `200`**
+
+```json
+{
+  "items": [
+    {
+      "id": "atorvastatin",
+      "name": "Atorvastatin",
+      "kind": "medicine",
+      "lists": [
+        {
+          "origin": "doctor",
+          "source": "Harborview Longevity Clinic",
+          "dose": "20 mg once a day",
+          "date": "Aug 12, 2026"
+        },
+        {
+          "origin": "hospital",
+          "source": "Scripps Memorial",
+          "dose": "10 mg once a day",
+          "date": "Jun 3, 2026"
+        }
+      ],
+      "ended": null,
+      "answer": null
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| lists[] | object[] | Each list that mentions the medicine. `origin` is `doctor` (the clinic's list, the one Dr. Patel keeps), `hospital` (another provider) or `you` (told by the patient). |
+| lists[].source | string | The list's name for display ("Scripps Memorial"). |
+| ended | string \| null | How a past medicine ended ("Short course, finished"). Null while current. |
+| answer | object \| null | What the patient last said (the MED-03 body plus `answeredAt`). |
+
+**Notes**
+
+- The app decides **Records differ** itself: a medicine not on the doctor's list (unless the patient added it), or with a different dose on another list.
+- **Changed from the app today:** the app names each list from `origin`; it will use `source` once this is live.
+
+### MED-02 · GET `/api/medications/{id}`
+
+**One medicine**
+
+- **Stories:** INLAY-457
+- **Auth:** Bearer access token
+- **Screens:** Medicine details
+
+The details page for one medicine.
+
+**Used for:** Medicine details: the status badge, the facts card (medication, dose, listed by, date, other lists), "You said", "Confirmed".
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Response `200`**
+
+```json
+{
+  "id": "med_4",
+  "name": "Atorvastatin",
+  "status": "active",
+  "dose": "20 mg",
+  "listedBy": "Harborview Longevity Clinic",
+  "listedOn": "2025-06-10",
+  "otherLists": [
+    {
+      "source": "Scripps Memorial",
+      "dose": "10 mg"
+    }
+  ],
+  "patientAnswer": {
+    "answer": "as_listed",
+    "answeredAt": "2026-12-01T09:00:00Z"
+  },
+  "endedOn": null
+}
+```
+
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 404 | NOT_FOUND |  |
+
+### MED-03 · POST `/api/medications/{id}/answer`
+
+**What the patient takes**
+
+- **Stories:** INLAY-457
+- **Auth:** Bearer access token
+- **Screens:** Your medicines, Medicine details
+
+The patient says how they actually take a medicine. The doctor sees it.
+
+**Used for:** Your medicines and Medicine details: **Taking as listed**, **Taking differently**, **I stopped it**, **I never started it** (the Update sheet).
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string |  |
+
+**Request body**
+
+```json
+{
+  "answer": "differently",
+  "detail": "10 mg in the evening"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| answer | "as_listed" \| "differently" \| "stopped" \| "never_started" | yes |  |
+| detail | string | when `differently` | How they take it. |
+| stoppedReason | "doctor_told_me" \| "ran_out" \| "side_effect" \| "other" | when `stopped` |  |
+| note | string | no | Free text. |
+
+**Response `201`**
+
+```json
+{
+  "answeredAt": "2026-12-04T11:05:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| answeredAt | string (ISO 8601) | The app shows "Saved" and "Dr. Patel will see this.". |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 422 | VALIDATION_FAILED | A required follow-up field is missing. |
+
+**Notes**
+
+- If `stoppedReason` is `side_effect`, the doctor should be alerted. The app shows the practice phone number (ME-02).
+
+## Devices
+
+### DEV-01 · GET `/api/devices/providers`
+
+**Wearable providers**
+
+- **Stories:** INLAY-411
+- **Auth:** Bearer access token
+- **Screens:** Devices
+
+The wearables and devices a patient can connect through Terra.
+
+**Used for:** Devices screen (not designed yet): the list of devices to add (watch, ring, scale).
+
+**Response `200`**
+
+```json
+{
+  "providers": [
+    {
+      "id": "APPLE",
+      "name": "Apple Health",
+      "kind": "phone"
+    },
+    {
+      "id": "OURA",
+      "name": "Oura",
+      "kind": "ring"
+    },
+    {
+      "id": "WITHINGS",
+      "name": "Withings",
+      "kind": "scale"
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| id | string | Terra's provider code. |
+| kind | string | `watch`, `ring`, `scale`, `bp_cuff`, `phone`. |
+
+**Notes**
+
+- **Open question:** the spec shows devices as part of the paid plan, but INLAY-411 is a Milestone 1 patient story. Confirm who may connect a device.
+
+### DEV-02 · POST `/api/devices/connections`
+
+**Connect a device**
+
+- **Stories:** INLAY-411
+- **Auth:** Bearer access token
+- **Screens:** Devices
+
+Starts a Terra connection for one provider and returns the URL the patient uses to sign in to it.
+
+**Used for:** Devices: tapping a device.
+
+**Request body**
+
+```json
+{
+  "provider": "OURA",
+  "redirectUri": "inlay://devices/callback"
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| provider | string | yes | From DEV-01. |
+| redirectUri | string | yes |  |
+
+**Response `201`**
+
+```json
+{
+  "connectionId": "dc_44f",
+  "authUrl": "https://widget.tryterra.co/session/...",
+  "expiresIn": 900
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| authUrl | string | Opened in an in-app browser (Terra widget session). |
+
+**Notes**
+
+- Terra reports success to the backend by webhook; the backend then redirects the patient to `inlay://devices/callback?status=success`. The app refreshes with DEV-03.
+
+### DEV-03 · GET `/api/devices/connections`
+
+**Connected devices and sync status**
+
+- **Stories:** INLAY-412
+- **Auth:** Bearer access token
+- **Screens:** Devices
+
+Every connected device with its connection and sync state.
+
+**Used for:** Devices (and the Devices group in Access): each device with its status and last sync.
+
+**Response `200`**
+
+```json
+{
+  "connections": [
+    {
+      "id": "dc_44f",
+      "provider": "OURA",
+      "name": "Oura",
+      "status": "connected",
+      "lastSyncAt": "2026-12-04T09:58:00Z",
+      "dataTypes": [
+        "sleep",
+        "activity",
+        "heart_rate"
+      ]
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| status | "connecting" \| "connected" \| "syncing" \| "error" \| "disconnected" |  |
+| lastSyncAt | string \| null |  |
+| error | string | Present when `status` is `error`: the reason, in plain words the app can show. |
+
+### DEV-04 · DELETE `/api/devices/connections/{id}`
+
+**Disconnect a device**
+
+- **Stories:** INLAY-412
+- **Auth:** Bearer access token
+- **Screens:** Devices
+
+Disconnects one device and stops its data.
+
+**Used for:** Devices: **Disconnect** on a device.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| id (path) | string | The connection id. |
+
+**Response `204`:** no body.
+
+**Notes**
+
+- Data already collected stays in the record.
+
+## 6. Changes the app will make
+
+The app's mock service layer was written before this contract. These are the app-side changes it implies, so nothing here needs to be changed by the backend to match the app:
+
+- Send the activation token from AUTH-01 to AUTH-02 (today the password call sends only the password).
+- Convert the date of birth to `YYYY-MM-DD` before AUTH-01.
+- Read tokens from sign-in and add an `Authorization: Bearer` interceptor to the shared axios client, with a refresh on `401 SESSION_EXPIRED`.
+- Add a device id (generated once per install) to sign-in, refresh and sign-out.
+- Read `types` from ONB-05 (today a bare array) and `onboardingStep` from sign-in.
+- Replace the connect timer with the OAuth redirect flow for ONB-08.
+- Replace the build timers with polling ONB-10.
+- Rename `unreadCount` to `unreadNotifications` in the Home response.
+
+## 7. Open questions
+
+| Topic | Question |
+|---|---|
+| 2FA rules | Is 2FA required on every sign-in, or only on a new device? Which channel (SMS, email)? The contract assumes a code, optionally trusted for 30 days (AUTH-03, AUTH-04). |
+| Password reset | A 6-digit code in the app, or an email link? The contract assumes a code (AUTH-07, AUTH-08). |
+| Token lifetimes | Proposed: access token 15 minutes, rotating refresh token (30 days), and the session ends after 15 minutes with no authenticated call. Confirm. |
+| Date format | Dates of birth travel as `YYYY-MM-DD`. The app shows MM/DD/YYYY and converts. |
+| Who may connect devices | The spec shows devices as part of the paid plan, but INLAY-411 is a Milestone 1 patient story (DEV-01 to DEV-04). |
+| Apple Health | The building screen shows an "Apple Health" source. Is it a Terra provider or read on the phone? It decides who sends its records (ONB-10). |
+| Home as one call | Keep `GET /api/home` as one composite call, or split it into ME-01, APPT-01, MED-01 and NOT-01? The app can do either. |
+| Clinical status words | Out-of-range, borderline and in-range status, targets and the "Above target" wording must come from the clinic's data, not be computed in the app (REC-02, REC-03). |
+| Legal documents | Where the authorization, privacy, terms, lab request and messaging texts are maintained and versioned (ONB-04, ONB-06). The wording is placeholder today. |
+| Who calls the invitation API | The practice portal, the EHR integration, or an admin tool (INV-01)? |
+| Image and report URLs | Photos and report images should be short-lived signed URLs (ME-01, REC-04). |
+
+## 8. Not in this milestone
+
+These need APIs later and are **not** specified here: adding to the record by photo or typing (INLAY-458 to 461, 682), alerts and notification preferences (485, 486), Ask Inlay and voice chat (606 to 618, 674, 678), today's plan, history, progress and outlook (685 to 739), the To do tab and booking (593 to 605), the care catalog, enrolment, payment, billing and refunds (891 to 942), the member app tour (424) and cancelled membership (426).

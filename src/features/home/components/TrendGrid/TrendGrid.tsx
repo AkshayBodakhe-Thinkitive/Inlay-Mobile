@@ -6,7 +6,7 @@ import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 
 import type { Trend } from '../../types';
-import Sparkline, { severityColor } from '../Sparkline/Sparkline';
+import Sparkline, { pointTone } from '../Sparkline/Sparkline';
 
 /** The status colours for an out-of-range result: its word, and the dot beside it. */
 const OUT = { edge: '#D9363E', fill: '#E94A52' };
@@ -51,7 +51,7 @@ function TrendCard({ trend, onPress }: CardProps) {
               {trend.unit}
             </Text>
           ) : null}
-          <Arrow size={14} color={severityColor(latest.severity)} />
+          <Arrow size={14} color={pointTone(latest)} />
         </View>
       </View>
       <WideSparkline trend={trend} />

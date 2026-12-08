@@ -44,7 +44,26 @@ npx expo-doctor      # diagnose config/dependency issues
 npm run reset-project  # wipe starter code into /example and leave a blank app (destructive)
 ```
 
+## User Story Tracking (mandatory)
+
+Development is tracked per Jira user story in [docs/JIRA/milestone-1-progress.md](docs/JIRA/milestone-1-progress.md). The stories and their text are in [docs/JIRA/milestone-1-mobile-tickets.md](docs/JIRA/milestone-1-mobile-tickets.md).
+
+- **Whenever you build or finish work for a user story, update the tracker in the same change.** Turn the matching ⬜ into ✅ in the **Static UI** column (screens built, mock data is fine) or the **BE integration** column (works against the real API, `USE_MOCK` off). Update the counts in the Progress tables and the Notes column too.
+- Mark ✅ only when the whole story is done for that column. A partly built story stays ⬜, and Notes says what is left.
+- If the work doesn't match a story in the tracker, say so instead of guessing. When work starts on a Milestone 2 or 3 story, add a section for it to the tracker first.
+- Mention the stories you updated in the change summary.
+
+### API integration tracking
+
+The backend contract and its status live in `docs/BE_docs/`: [milestone-1-api-reference.md](docs/BE_docs/milestone-1-api-reference.md) (what each API takes and returns) and [milestone-1-api-integration.html](docs/BE_docs/screens/milestone-1-api-integration.html) (each screen next to its APIs, with a status per API).
+
+- **When a screen is wired to an API, set that API's value in the HTML's `status-map` block** (near the top of the file): `"mocked"` when the UI calls it through the service layer with mock data, `"integrated"` when it works against the real backend (`USE_MOCK` off). Never mark an API `"integrated"` without testing it with mock mode off.
+- When every API of a story is `"integrated"`, also mark the story's **BE integration** column ✅ in the progress file.
+- If the request or response shape changes, edit the contract in `docs/BE_docs/_source/` (`contract_*.py`, `screens_data.py`) and regenerate with `PYTHONDONTWRITEBYTECODE=1 python3 docs/BE_docs/_source/build.py`. Don't hand-edit the generated reference or the HTML's contract data. Regenerating keeps the statuses.
+- Add a new API or screen there too, so the backend team and the tracker stay in step with the app.
+
 ## Definition of Done
 
 - `npm run lint` and `npx tsc --noEmit` both pass
 - Tested on at least one native platform (iOS or Android) and web if the change touches shared UI
+- The user story tracker is updated (see above)

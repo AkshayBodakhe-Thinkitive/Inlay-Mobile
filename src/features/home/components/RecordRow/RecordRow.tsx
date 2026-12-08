@@ -8,13 +8,13 @@ import {
   IconFlask,
   IconPill,
 } from '@/shared/components/Icons/Icons';
+import Tag from '@/shared/components/Tag/Tag';
 import { Colors } from '@/shared/constants/colors';
 import { Type } from '@/shared/constants/typography';
 
 import type { HomeRow, RowIcon } from '../../types';
 import DateBlock from '../DateBlock/DateBlock';
 import StatusMark from '../StatusMark/StatusMark';
-import Tag from '../Tag/Tag';
 
 const ICONS: Record<RowIcon, ComponentType<{ color: string; size?: number }>> = {
   calendar: IconCalendar,

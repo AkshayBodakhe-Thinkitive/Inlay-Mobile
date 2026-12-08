@@ -1,0 +1,96 @@
+# Milestone 1: user story progress
+
+Tracks the development of every Milestone 1 story, one row each. The story list and full user-story text are in [milestone-1-mobile-tickets.md](milestone-1-mobile-tickets.md).
+
+Last updated: 2026-12-04.
+
+## How to read it
+
+- **Static UI** ✅: the story's screens are built in the app. Sample (mock) data is fine.
+- **BE integration** ✅: the story works against the real API, not mock data (`USE_MOCK` off).
+- ⬜ means not done yet. A story that is only partly built stays ⬜, and **Notes** says what is left.
+- Which APIs a story needs, and how far each is integrated, is in [../BE_docs/screens/milestone-1-api-integration.html](../BE_docs/screens/milestone-1-api-integration.html). The contract is in [../BE_docs/milestone-1-api-reference.md](../BE_docs/milestone-1-api-reference.md).
+- Update this file in the same change as the work (see "User Story Tracking" in the project `CLAUDE.md`).
+
+## Progress
+
+| | Done | Of |
+|---|---|---|
+| Static UI | **16** | 31 |
+| BE integration | **0** | 31 |
+
+| Area | Static UI | BE integration |
+|---|---|---|
+| Getting in | 3 / 9 | 0 / 9 |
+| Consent | 1 / 2 | 0 / 2 |
+| First-time setup | 3 / 4 | 0 / 4 |
+| Devices | 0 / 2 | 0 / 2 |
+| Home & navigation | 4 / 5 | 0 / 5 |
+| Record | 5 / 6 | 0 / 6 |
+| Profile & account | 0 / 3 | 0 / 3 |
+
+## Getting in
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-368 | Register via invite | INLAY-382 | ⬜ | ⬜ |  | The entry screen is Activate account (INLAY-370). Opening the app from the invite link (a deep link) isn't built. |
+| INLAY-369 | Invitation Email | INLAY-384 | ⬜ | ⬜ |  | The email is sent by the backend. There's no screen in the app for it. |
+| INLAY-370 | Activate Account | INLAY-386 | ✅ | ⬜ | `auth/screens/ActivateAccountScreen` | Email, date of birth and 6-digit code. Checks against mock data only. |
+| INLAY-371 | Download App | INLAY-388 | ⬜ | ⬜ |  | The store links live in the invitation email. There's no in-app screen. |
+| INLAY-372 | Identity verification | INLAY-390 | ✅ | ⬜ | `onboarding/screens/AboutYouScreen` | "Is this you?" confirms the patient's details. Activate account also checks email, date of birth and code. |
+| INLAY-374 | Create Password | INLAY-394 | ✅ | ⬜ | `auth/screens/SetPasswordScreen` | Enter and confirm, with show/hide. |
+| INLAY-373 | 2FA / login | INLAY-392 | ⬜ | ⬜ | `auth/screens/LoginScreen` | Email and password sign-in is built. The 2FA code step and Face ID sign-in are not (the Face ID button does nothing, behind a flag). |
+| INLAY-377 | Forgot Password | INLAY-400 | ⬜ | ⬜ |  | The "Forgot password?" link is on the sign-in screen behind a flag but does nothing. There are no reset screens. |
+| INLAY-378 | Log Out | INLAY-402 | ⬜ | ⬜ |  | No log-out action yet. It needs the Profile screen. |
+
+## Consent
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-379 | Sign consent | INLAY-404 | ✅ | ⬜ | `onboarding/screens/ConsentScreen` | Authorization and terms checkboxes, with the document sheets. |
+| INLAY-380 | Withdraw consent | INLAY-406 | ⬜ | ⬜ |  | Not built. |
+
+## First-time setup
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-375 | First-Time Setup | INLAY-396 | ✅ | ⬜ | `onboarding/screens/` AboutYou, Consent, ConnectRecords, UpdatesAboutCare | The whole guided flow is built: confirm details, consent, connect records, contact choices. |
+| INLAY-410 | Updates About Your Care | INLAY-413 | ✅ | ⬜ | `onboarding/screens/UpdatesAboutCareScreen` | Text, call and email choices, with the messaging terms sheet. |
+| INLAY-376 | Record Building & Ready | INLAY-398 | ✅ | ⬜ | `onboarding/screens/BuildRecordScreen` | Building and ready states with transitions. "Continue while it builds" goes to Home for now, because What Matters Most isn't built. |
+| INLAY-671 | Record Building & Ready | INLAY-672 | ⬜ | ⬜ | `onboarding/screens/YourWhyScreen` | "Your why" is built. The "What Matters Most" chat is not. |
+
+## Devices
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-411 | Connect device (Terra) | INLAY-415 | ⬜ | ⬜ |  | Not built. |
+| INLAY-412 | Connection status | INLAY-417 | ⬜ | ⬜ |  | Not built. |
+
+## Home & navigation
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-422 | Home Header | INLAY-436 | ✅ | ⬜ | `home/components/HomeHeader` | Greeting by the hour, photo, bell with unread count. The photo and bell don't open anything yet. |
+| INLAY-423 | Bottom Navigation | INLAY-438 | ✅ | ⬜ | `shared/components/GlassTabBar` | Glass bar with Home, To do, Record, Plan and Care, plus the AI orb. Every tab except Home is a placeholder. |
+| INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ⬜ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab (a placeholder), and the appointment itself opens nothing. |
+| INLAY-428 | Your Medicines | INLAY-448 | ✅ | ⬜ | `home/screens/HomeScreen` | The Your medicines card is on Home. The row and "See all" open Your medicines (INLAY-457). |
+| INLAY-429 | Notifications | INLAY-450 | ⬜ | ⬜ |  | The bell is in the header (INLAY-422). The Notifications screen isn't built. |
+
+## Record
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-452 | Chronological record | INLAY-462 | ⬜ | ⬜ |  | The Record tab shows each section on its own chip. A single date-ordered timeline (labs, vitals, medicines and DEXA together) isn't built. |
+| INLAY-453 | Biomarker tracker | INLAY-464 | ✅ | ⬜ | `record/screens/RecordScreen` | Biomarkers chip: every result with its value, trend arrow, small chart, status and date, out of range first, with body-system chips. |
+| INLAY-454 | Biomarker Details | INLAY-466 | ✅ | ⬜ | `record/screens/BiomarkerScreen` | Status and trend badges, value, takeaway, range bar (a zone bar for HbA1c) and the Over time chart. The "Every result" list is for members only (spec) and isn't built. Blood pressure charts the top number only. |
+| INLAY-455 | Record tabs Details | INLAY-468 | ✅ | ⬜ | `record/screens/RecordItemScreen`, `ReportScreen` | Item details (facts and source), and the imaging report (facts, plain words, images with a full-screen view). |
+| INLAY-456 | Record Sections | INLAY-470 | ✅ | ⬜ | `record/screens/RecordScreen` | Category chips: Tests and orders, Medicines, Conditions, Visits, Allergies, Immunizations, Procedures, each opening its items. "Add to your record" is Milestone 2 and does nothing yet. |
+| INLAY-457 | Medicines | INLAY-472 | ✅ | ⬜ | `record/screens/MedicationsScreen`, `MedicineScreen` | Action needed / Active / Past, the "Records differ" cards with Taking as listed / differently, and the details page with "Update what you take". Answers are kept in memory (mock). |
+
+## Profile & account
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-482 | Change password | INLAY-487 | ⬜ | ⬜ |  | Not built. |
+| INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ |  | Not built. |
+| INLAY-484 | Your Doctor & Practice | INLAY-491 | ⬜ | ⬜ |  | Not built. |
