@@ -49,3 +49,7 @@ example
 # backend reference: generated screens page, screen images and the generator
 /docs/BE_docs/screens/
 /docs/BE_docs/_source/
+
+# Kubb (API client generation)
+api_schema.yaml
+/.kubb

@@ -1,21 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+import { QUERY_ROOTS } from '@/shared/api/queryKeys';
 
 import { getHome } from '../services/homeService';
-import type { HomeData } from '../types';
 
 export function useHome() {
-  const [data, setData] = useState<HomeData>();
-  const [error, setError] = useState<string>();
-
-  useEffect(() => {
-    let active = true;
-    getHome()
-      .then((d) => active && setData(d))
-      .catch(() => active && setError('We couldn’t load your record. Please try again.'));
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return { data, error };
+  const { data, isError } = useQuery({ queryKey: QUERY_ROOTS.home, queryFn: getHome });
+  return { data, error: isError ? 'We couldn’t load your record. Please try again.' : undefined };
 }

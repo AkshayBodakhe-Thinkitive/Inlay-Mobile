@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inlay mobile: API workflow</title>
+<style>
+  :root {
+    --ink: #1d2320; --muted: #5d6762; --line: #dfe3e0; --bg: #f7f8f6; --card: #fff;
+    --green: #2f6f57; --green-bg: #e6f1ec; --clay: #a4552f; --clay-bg: #f8ebe3;
+    --blue: #2e5d8a; --blue-bg: #e7eef6; --amber: #8a6413; --amber-bg: #f8f0dc;
+    --code: #f1f3f1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 21px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); max-width: 760px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 8px; }
+  nav a { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  nav a:hover { border-color: var(--green); color: var(--green); }
+  code { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1f2422; color: #e7ece9; padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 8px 0; }
+  pre code { background: none; padding: 0; color: inherit; font-size: 12.5px; }
+  pre .c { color: #8fa39a; }
+  pre .k { color: #f0b37e; }
+  pre .s { color: #a7d4a0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { background: #eef1ef; font-size: 13px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; width: 19%; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .t-green { background: var(--green-bg); color: var(--green); }
+  .t-clay { background: var(--clay-bg); color: var(--clay); }
+  .t-blue { background: var(--blue-bg); color: var(--blue); }
+  .t-amber { background: var(--amber-bg); color: var(--amber); }
+  .callout { border-left: 4px solid var(--green); background: var(--green-bg); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .callout.warn { border-color: var(--amber); background: var(--amber-bg); }
+
+  /* pipeline */
+  .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .step { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .step .who { font-weight: 700; font-size: 14px; }
+  .step .who small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .step.gen { border-color: #c9ddd3; background: #fbfdfc; }
+  .step.app { border-color: #cbd8e6; background: #fbfcfe; }
+  .step.ext { border-color: #ead7cb; background: #fffcfa; }
+  .arrow { text-align: center; color: var(--muted); font-size: 13px; line-height: 1; padding: 6px 0; }
+  .arrow::before { content: "↓"; display: block; font-size: 18px; color: #9aa59f; }
+  @media (max-width: 680px) { .step { grid-template-columns: 1fr; } }
+
+  /* sequence */
+  .seq { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; font-size: 13px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px; overflow-x: auto; min-width: 0; }
+  .seq .col { text-align: center; font-weight: 700; font-size: 12.5px; padding: 6px 4px 10px; border-bottom: 2px solid var(--line); }
+  .seq .msg { grid-column: var(--from) / var(--to); margin: 7px 6px 0; padding: 5px 8px; border-radius: 8px; background: var(--blue-bg); color: var(--blue); position: relative; }
+  .seq .msg.back { background: var(--green-bg); color: var(--green); }
+  .seq .msg.alt { background: var(--amber-bg); color: var(--amber); }
+  .seq .msg b { font-weight: 700; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 8px 0; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+  .tree { font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
+  .tree .n { color: var(--muted); }
+  .tree .new { color: var(--green); font-weight: 700; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .foot { margin-top: 48px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Inlay mobile: how the app will talk to the API</h1>
+<p class="lead">How the generated API code (Kubb) fits into the app, what happens on one request from screen to backend and back, and how today's
+data-loading structure compares with TanStack Query. Written 2026-12-08 for the mobile team. The web app (<code>inlay-frontend</code>) is the reference throughout.</p>
+
+<nav>
+  <a href="#build">1. Build time: schema to code</a>
+  <a href="#layers">2. The layers</a>
+  <a href="#request">3. One request, end to end</a>
+  <a href="#auth">4. Tokens and sign-in</a>
+  <a href="#today">5. Current structure</a>
+  <a href="#tanstack">6. TanStack Query structure</a>
+  <a href="#compare">7. Side by side</a>
+  <a href="#recommend">8. Recommendation</a>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="build">1. Build time: from the backend schema to typed code</h2>
+<p>A developer runs <code>yarn generate:api</code> when the backend changes. Nothing here runs in the app.</p>
+
+<div class="flow">
+  <div class="step ext"><div class="who">Backend<small>core-service (Django)</small></div>
+    <div>Publishes its OpenAPI 3 schema at <code>/api/schema/</code>. Every endpoint, request body and response is described there (122 operations under <code>/api/v1</code> today).</div></div>
+  <div class="arrow">curl (sends the ngrok skip header)</div>
+  <div class="step gen"><div class="who">scripts/generate-api.sh<small>yarn generate:api [dev|local|URL|file]</small></div>
+    <div>Downloads the schema to <code>api_schema.yaml</code> (git-ignored), runs Kubb on it, then deletes the file. <code>dev</code> is the ngrok backend and is the default; <code>local</code> is <code>localhost:8000</code>.</div></div>
+  <div class="arrow">kubb generate --config kubb.config.ts</div>
+  <div class="step gen"><div class="who">Kubb<small>@kubb/plugin-ts, @kubb/plugin-axios</small></div>
+    <div>Wipes and rewrites <code>src/shared/api/generated/</code>:
+      <ul>
+        <li><code>types/</code>: a TypeScript type for every request, response and enum, e.g. <code>AuthResult</code>, <code>AuthPatientSignInCreateOptions</code>.</li>
+        <li><code>clients/</code>: one function per endpoint, e.g. <code>authPatientSignInCreate({ body })</code>, which already knows the method, path and content type.</li>
+        <li><code>.kubb/</code>: the small runtime those functions share (<code>client</code>, <code>setConfig</code>, error types).</li>
+      </ul></div></div>
+  <div class="arrow">committed to git, like inlay-frontend</div>
+  <div class="step app"><div class="who">The app<small>tsc, lint, Metro</small></div>
+    <div>Services import the generated functions and types. If the backend renames a field, regenerating makes <code>tsc</code> fail at every place that used it, so a contract change is caught at build time instead of in a patient's hands.</div></div>
+</div>
+
+<div class="callout warn"><b>Never hand-edit <code>generated/</code>.</b> The next run deletes it. Anything we need to change about how requests are sent (base URL, tokens, headers) goes in <code>src/shared/api/client.ts</code>.</div>
+
+<h3>What the web app generates that we don't (yet)</h3>
+<table>
+  <tr><th>Kubb plugin</th><th>inlay-frontend</th><th>Mobile</th><th>What it adds</th></tr>
+  <tr><td>plugin-ts</td><td><span class="tag t-green">yes</span></td><td><span class="tag t-green">yes</span></td><td>Types for every request and response.</td></tr>
+  <tr><td>plugin-axios</td><td><span class="tag t-green">yes</span></td><td><span class="tag t-green">yes</span></td><td>One typed function per endpoint.</td></tr>
+  <tr><td>plugin-react-query</td><td><span class="tag t-green">yes</span></td><td><span class="tag t-clay">no</span></td><td>A <code>useXxx</code> query or mutation hook per endpoint, plus query keys. Needs <code>@tanstack/react-query</code>. See section 6.</td></tr>
+  <tr><td>plugin-zod</td><td><span class="tag t-green">yes</span></td><td><span class="tag t-clay">no</span></td><td>Runtime validators for each schema. Useful for form validation or checking responses; not needed to call the API.</td></tr>
+</table>
+
+<!-- ============================================================ 2 -->
+<h2 id="layers">2. The layers inside the app</h2>
+<p>The rule stays the same as today: <b>screens → hooks → services</b>. Only services know about the network or mock mode. The generated code sits under the services.</p>
+
+<div class="flow">
+  <div class="step app"><div class="who">Screen<small>features/*/screens</small></div>
+    <div>Renders. Gets <code>data</code>, <code>loading</code>, <code>error</code> and actions from a hook. Never imports axios, the generated code or the mock data.</div></div>
+  <div class="arrow">calls</div>
+  <div class="step app"><div class="who">Hook<small>features/*/hooks</small></div>
+    <div>Holds the screen's state: loading, error, form fields, submit. Turns errors into the patient-facing message. <b>This is the layer TanStack Query would replace or simplify</b> (sections 5 to 7).</div></div>
+  <div class="arrow">calls</div>
+  <div class="step app"><div class="who">Service<small>features/*/services</small></div>
+    <div>The only place that checks <code>USE_MOCK</code>.
+      <ul>
+        <li><b>Mock on:</b> returns data from the feature's <code>mock/</code> folder, with a short delay.</li>
+        <li><b>Mock off:</b> calls the generated function, and maps the backend's shape to the app's own types (e.g. <code>date_of_birth</code> → <code>dateOfBirth</code>), so a backend change touches one file.</li>
+        <li>Turns known backend errors (400 on activate, 401 on sign-in) into typed app errors such as <code>InvalidCredentialsError</code>.</li>
+      </ul></div></div>
+  <div class="arrow">calls</div>
+  <div class="step gen"><div class="who">Generated client<small>shared/api/generated</small></div>
+    <div><code>authPatientSignInCreate({ body })</code> builds the request (method, path, JSON) and hands it to the shared transport.</div></div>
+  <div class="arrow">transport</div>
+  <div class="step app"><div class="who">apiClient<small>shared/api/client.ts</small></div>
+    <div>One axios instance: base URL for the chosen environment (dev, qa, uat, production), 10 second timeout, JSON. Wired once with <code>generatedClient.setConfig({ transport: apiClient })</code>. <b>To add:</b> interceptors for the access token, the <code>Tenant-Name</code> header and the 401 refresh (section 4).</div></div>
+  <div class="arrow">HTTPS</div>
+  <div class="step ext"><div class="who">Backend<small>/api/v1/...</small></div><div>Returns JSON matching the generated types.</div></div>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="request">3. One request, end to end: a patient signs in</h2>
+<div class="legend">
+  <span style="--c: var(--blue-bg)">request going out</span>
+  <span style="--c: var(--green-bg)">answer coming back</span>
+  <span style="--c: var(--amber-bg)">alternative path</span>
+</div>
+<div class="seq">
+  <div class="col">LoginScreen</div><div class="col">useSignIn</div><div class="col">authService</div><div class="col">generated client</div><div class="col">apiClient</div><div class="col">Backend</div>
+
+  <div class="msg" style="--from:1;--to:3">Taps <b>Sign in</b> → <code>submit()</code></div>
+  <div class="msg" style="--from:2;--to:3">validates, sets <b>loading</b></div>
+  <div class="msg" style="--from:2;--to:4"><code>signIn(email, password)</code></div>
+  <div class="msg alt" style="--from:3;--to:4"><b>USE_MOCK on:</b> check mock patient, return</div>
+  <div class="msg" style="--from:3;--to:5"><code>authPatientSignInCreate({ body })</code></div>
+  <div class="msg" style="--from:4;--to:6">POST <code>/api/v1/auth/patient/sign-in/</code></div>
+  <div class="msg" style="--from:5;--to:7">+ base URL, JSON, device token</div>
+  <div class="msg back" style="--from:5;--to:7">200 <code>AuthResult</code> { status, tokens? }</div>
+  <div class="msg back" style="--from:3;--to:6">typed <code>AuthResult</code></div>
+  <div class="msg back" style="--from:2;--to:4">status: <b>authenticated</b> → save tokens · <b>mfa_required</b> → 2FA screen</div>
+  <div class="msg alt" style="--from:2;--to:4">401 → <code>InvalidCredentialsError</code></div>
+  <div class="msg back" style="--from:1;--to:3">navigate, or show the error</div>
+</div>
+
+<p>Reading data (Home, Record) has the same shape, with a GET and no form. The only difference between mock and real is one branch in the service; the screen and hook do not change.</p>
+
+<!-- ============================================================ 4 -->
+<h2 id="auth">4. Tokens and sign-in (to build next)</h2>
+<p>What the real backend does, from its schema and from <code>inlay-frontend/src/auth.tsx</code>:</p>
+<ul>
+  <li><b>Sign-in and activate return a next step</b>, not just tokens: <code>authenticated</code> (tokens, done), <code>mfa_required</code> (enter a 2FA code), or <code>mfa_setup_required</code> (set up 2FA first). The app needs screens for the last two.</li>
+  <li><b>Activate is one call</b>: email, date of birth, code and password together. Our two screens (Activate, Create password) can stay; the second sends everything.</li>
+  <li><b>Tokens:</b> a short access token (15 minutes in the web app) and a refresh token. <code>/token/refresh/</code> takes <code>{ refresh }</code> and returns a new <code>{ access }</code>.</li>
+  <li><b>Trusted device:</b> sign-in takes an optional <code>device_token</code> that skips 2FA for 7 days.</li>
+</ul>
+
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin-top:0">On every request (request interceptor)</h3>
+    <ul>
+      <li>Add <code>Authorization: Bearer &lt;access&gt;</code> when signed in.</li>
+      <li>Add <code>Tenant-Name</code> on <code>/api/v1/patient/</code> paths, as the web app does. <span class="tag t-amber">open question</span> which value a patient sends.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">On a 401 (response interceptor)</h3>
+    <ul>
+      <li>Call <code>authTokenRefreshCreate</code> once (share one refresh between requests that fail at the same time).</li>
+      <li>Retry the original request with the new token.</li>
+      <li>If the refresh fails too: clear the session and open Sign in ("Session expired").</li>
+    </ul>
+  </div>
+</div>
+<div class="callout"><b>Where tokens live:</b> the refresh token in the iOS Keychain / Android Keystore via <code>expo-secure-store</code> (not installed yet), never in AsyncStorage. The access token can stay in memory. This is health data, so nothing about the patient is written to disk unencrypted.</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="today">5. Current structure: services + hand-written hooks</h2>
+<div class="tree"><span class="n">src/</span>
+  shared/api/
+    client.ts                 <span class="n">axios instance, wired into the generated client</span>
+    <span class="new">generated/</span>                <span class="n">Kubb output: types/, clients/, .kubb/</span>
+  features/record/
+    services/recordService.ts <span class="n">USE_MOCK ? mock : API, maps to app types</span>
+    hooks/useRecord.ts        <span class="n">useState + useEffect per screen</span>
+    screens/BiomarkerScreen.tsx</div>
+
+<p>Each hook loads its own data with <code>useState</code> and <code>useEffect</code>. This is the pattern in <code>features/record/hooks/useRecord.ts</code> today:</p>
+<pre><code><span class="k">export function</span> useBiomarker(id: string) {
+  <span class="k">const</span> [state, setState] = useState&lt;Loaded&lt;Biomarker&gt;&gt;();
+  useEffect(() =&gt; {
+    <span class="k">let</span> active = <span class="k">true</span>;                       <span class="c">// ignore an answer that arrives after leaving</span>
+    getBiomarker(id)
+      .then((data) =&gt; active &amp;&amp; setState({ key: id, data }))
+      .catch(() =&gt; active &amp;&amp; setState({ key: id, failed: <span class="k">true</span> }));
+    <span class="k">return</span> () =&gt; { active = <span class="k">false</span>; };
+  }, [id]);
+  <span class="k">return</span> result(state, id);                 <span class="c">// { data, loading, failed }</span>
+}</code></pre>
+
+<div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Good</h3>
+    <ul>
+      <li>No extra library. Easy to read.</li>
+      <li>Mock mode is one <code>if</code> in each service.</li>
+      <li>Already works for every screen built so far.</li>
+    </ul></div>
+  <div class="card"><h3 style="margin-top:0">What it lacks</h3>
+    <ul>
+      <li><b>No shared cache.</b> Home and Record both fetch the biomarkers; opening a screen twice fetches twice, with a spinner each time.</li>
+      <li><b>No refresh after a change.</b> When a patient answers "Taking as listed" on a medicine, the medicines list and the Home card don't know; we keep the answer in memory by hand today.</li>
+      <li><b>No retry, no refetch</b> when the app returns to the foreground or the network comes back.</li>
+      <li>The same ~15 lines of loading code in every hook, and race handling we write ourselves.</li>
+    </ul></div>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="tanstack">6. TanStack Query structure</h2>
+<p>TanStack Query (<code>@tanstack/react-query</code>, what the web app uses) keeps a cache of server data keyed by a <b>query key</b>. Any screen asking for the same key gets the cached answer at once and a background refresh. Writes are <b>mutations</b> that mark related keys stale, so every screen showing that data updates by itself.</p>
+
+<h3>Option A: generated hooks, as in inlay-frontend</h3>
+<p>Add <code>pluginReactQuery</code> to <code>kubb.config.ts</code>. Kubb then writes a hook per endpoint, e.g. <code>usePatientNotificationsRetrieve()</code> and <code>useAuthPatientSignInCreate()</code>.</p>
+<pre><code><span class="c">// The screen's hook uses the generated hook directly</span>
+<span class="k">const</span> { mutateAsync } = useAuthPatientSignInCreate();
+<span class="k">const</span> result = <span class="k">await</span> mutateAsync({ body: { email, password } });</code></pre>
+<div class="callout warn"><b>The catch for us:</b> a generated hook calls the backend directly, so it skips our services. That means no <code>USE_MOCK</code> branch and no mapping layer, and screens see the backend's field names. The web app works around this by swapping the whole API for a mock object in <code>auth.tsx</code>. For mobile, the record, medicines and Home endpoints <b>don't exist on the backend yet</b>, so most screens couldn't use generated hooks for now anyway.</div>
+
+<h3>Option B: TanStack Query over our services (hybrid)</h3>
+<p>Keep the services exactly as they are, mock mode included. Replace only the hand-written loading code in hooks with <code>useQuery</code> and <code>useMutation</code>:</p>
+<pre><code><span class="c">// features/record/hooks/useRecord.ts</span>
+<span class="k">export const</span> recordKeys = {
+  biomarkers: [<span class="s">'record'</span>, <span class="s">'biomarkers'</span>] <span class="k">as const</span>,
+  biomarker: (id: string) =&gt; [<span class="s">'record'</span>, <span class="s">'biomarker'</span>, id] <span class="k">as const</span>,
+};
+
+<span class="k">export function</span> useBiomarker(id: string) {
+  <span class="k">return</span> useQuery({ queryKey: recordKeys.biomarker(id), queryFn: () =&gt; getBiomarker(id) });
+}                                                <span class="c">// { data, isPending, isError, refetch }</span>
+
+<span class="c">// features/record/hooks/useMedicines.ts: an answer refreshes the list and Home</span>
+<span class="k">export function</span> useAnswerMedication() {
+  <span class="k">const</span> queryClient = useQueryClient();
+  <span class="k">return</span> useMutation({
+    mutationFn: answerMedication,                <span class="c">// the service: mock or real</span>
+    onSuccess: () =&gt; {
+      queryClient.invalidateQueries({ queryKey: [<span class="s">'medications'</span>] });
+      queryClient.invalidateQueries({ queryKey: [<span class="s">'home'</span>] });
+    },
+  });
+}</code></pre>
+
+<h3>What TanStack Query needs in a React Native app</h3>
+<ul>
+  <li>One <code>QueryClient</code> and <code>&lt;QueryClientProvider&gt;</code> in <code>App.tsx</code>, with defaults like the web app's (<code>staleTime: 60s</code>).</li>
+  <li><b>Refetch when the app comes back to the foreground:</b> connect <code>focusManager</code> to React Native's <code>AppState</code>. The browser does this for the web app; on a phone we wire it once.</li>
+  <li><b>Pause and resume when the network drops:</b> connect <code>onlineManager</code> to <code>expo-network</code> or <code>@react-native-community/netinfo</code>.</li>
+  <li><b>Clear the cache on sign-out</b> (<code>queryClient.clear()</code>) so the next person on the device sees nothing of the last patient.</li>
+  <li><b>Don't persist the cache to disk</b> (no AsyncStorage persister) while it holds health data, unless it is encrypted.</li>
+</ul>
+
+<!-- ============================================================ 7 -->
+<h2 id="compare">7. Side by side</h2>
+<table>
+  <tr><th>Topic</th><th>Current: services + hand-written hooks</th><th>TanStack Query over services (Option B)</th><th>Generated query hooks (Option A)</th></tr>
+  <tr><td>New dependency</td><td>None</td><td><code>@tanstack/react-query</code> (about 13 kB gzipped)</td><td>Same, plus <code>@kubb/plugin-react-query</code> (dev)</td></tr>
+  <tr><td>Loading code per screen</td><td>~15 lines of <code>useState</code>/<code>useEffect</code> per hook</td><td>1 line: <code>useQuery({ queryKey, queryFn })</code></td><td>0 lines: call the generated hook</td></tr>
+  <tr><td>Shared cache between screens</td><td><span class="tag t-clay">no</span> every screen fetches again</td><td><span class="tag t-green">yes</span></td><td><span class="tag t-green">yes</span></td></tr>
+  <tr><td>Same request made twice at once</td><td>Sent twice</td><td>Sent once</td><td>Sent once</td></tr>
+  <tr><td>Data updates after a change</td><td>By hand (in-memory answers today)</td><td><code>invalidateQueries</code> after a mutation</td><td>Same</td></tr>
+  <tr><td>Stale answers after leaving a screen</td><td>Handled by hand (<code>active</code> flag, keyed state)</td><td>Built in</td><td>Built in</td></tr>
+  <tr><td>Retry on failure</td><td>None (a "Try again" button)</td><td>3 retries by default (configurable)</td><td>Same</td></tr>
+  <tr><td>Refresh on return to the app / network back</td><td>None</td><td>Yes, once <code>focusManager</code> and <code>onlineManager</code> are wired</td><td>Same</td></tr>
+  <tr><td>Pull to refresh, paging</td><td>Write it ourselves</td><td><code>refetch()</code>, <code>useInfiniteQuery</code></td><td>Same</td></tr>
+  <tr><td>Mock mode (<code>USE_MOCK</code>)</td><td><span class="tag t-green">kept</span> one branch in the service</td><td><span class="tag t-green">kept</span> the service is the <code>queryFn</code></td><td><span class="tag t-clay">lost</span> needs a separate mock layer</td></tr>
+  <tr><td>Mapping backend fields to app types</td><td>In the service</td><td>In the service</td><td>None: screens use backend names</td></tr>
+  <tr><td>Endpoints the backend lacks (record, medicines, home)</td><td>Works on mocks</td><td>Works on mocks</td><td><span class="tag t-clay">can't</span> no endpoint, no hook</td></tr>
+  <tr><td>Type safety against the backend</td><td>Yes, through the generated types in services</td><td>Yes, same</td><td>Yes, direct</td></tr>
+  <tr><td>Same as inlay-frontend</td><td>No</td><td>Same library and ideas, different glue</td><td>Yes</td></tr>
+  <tr><td>Architecture rule (screens → hooks → services)</td><td>Kept</td><td>Kept</td><td>Broken: hooks skip services</td></tr>
+  <tr><td>Effort to move to it</td><td>None</td><td>Rewrite the hooks (auth 3, onboarding 5, home 1, record 2 files). Services and screens mostly unchanged.</td><td>Rewrite hooks and services, add a mock layer</td></tr>
+</table>
+
+<!-- ============================================================ 8 -->
+<h2 id="recommend">8. Recommendation</h2>
+<div class="callout">
+  <b>Status (2026-12-08): adopted.</b> <code>src/shared/api/queryClient.ts</code> (cache, retries, app-foreground and network wiring), <code>src/shared/api/queryKeys.ts</code>, and the Home and Record hooks now use <code>useQuery</code>/<code>useMutation</code>. Auth and onboarding form hooks are unchanged for now.
+</div>
+<div class="callout">
+  <b>Adopt TanStack Query over our services (Option B).</b> We get the cache, deduping, invalidation, retries and foreground refresh, while keeping mock mode, the mapping layer and the screens → hooks → services rule. It also works today for screens whose backend endpoints don't exist yet.
+</div>
+<ul>
+  <li><b>Keep Kubb at types + axios clients.</b> Services call the generated functions, so we still get compile-time checks against the backend.</li>
+  <li><b>Revisit generated hooks (Option A) later</b> once every Milestone 1 endpoint exists and mock mode is gone. Switching then is mostly mechanical, because the query keys and screens won't need to change.</li>
+  <li><b>Suggested order:</b>
+    <ol>
+      <li>Token handling in <code>client.ts</code> (Bearer, refresh on 401, <code>expo-secure-store</code>) and the real auth calls in <code>authService</code>.</li>
+      <li>Add <code>QueryClientProvider</code>, <code>focusManager</code> and <code>onlineManager</code>, and clear the cache on sign-out.</li>
+      <li>Move hooks to <code>useQuery</code>/<code>useMutation</code> one feature at a time, starting with Record (the most repeated loading code and the medicines answer that should refresh Home).</li>
+    </ol></li>
+</ul>
+
+<h3>Open questions for the backend team</h3>
+<table>
+  <tr><th>Topic</th><th>Question</th></tr>
+  <tr><td>Tenant-Name</td><td>Do patient calls need the <code>Tenant-Name</code> header, and where does the app get its value (sign-in response, invitation)?</td></tr>
+  <tr><td>Patient data endpoints</td><td>When will the patient's own record, biomarker results, medicines, home and onboarding/consent endpoints exist? Until then those screens stay on mocks.</td></tr>
+  <tr><td>Token lifetimes</td><td>Same as staff (15 minute access, 1 day refresh)? Does a patient get a longer refresh with <code>remember_me</code>?</td></tr>
+  <tr><td>Schema URL</td><td>The ngrok URL changes when the tunnel restarts. Is there a stable dev URL for <code>yarn generate:api</code>?</td></tr>
+</table>
+
+<p class="foot">Files: <code>kubb.config.ts</code>, <code>scripts/generate-api.sh</code>, <code>src/shared/api/client.ts</code>, <code>src/shared/api/generated/</code>. Web reference: <code>inlay-frontend/kubb.config.ts</code>, <code>inlay-frontend/src/auth.tsx</code>, <code>inlay-frontend/src/integrations/tanstack-query/</code>.</p>
+
+</main>
+</body>
+</html>

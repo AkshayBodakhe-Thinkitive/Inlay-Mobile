@@ -1,62 +1,69 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
+
+import { QUERY_ROOTS } from '@/shared/api/queryKeys';
 
 import { answerMedication, getMedication, getMedications } from '../services/medicationService';
-import type { Medicine, MedicineAnswer } from '../types';
+import type { MedicineAnswer } from '../types';
 import { differs } from '../utils/medicines';
 
+export const medicationKeys = {
+  list: [...QUERY_ROOTS.medications, 'list'] as const,
+  one: (id: string) => [...QUERY_ROOTS.medications, 'one', id] as const,
+};
+
+/**
+ * Saves what the patient takes. Once saved, every medicines query and Home (its medicines card)
+ * refetch, and the returned promise waits for that, so the screen shows the answer when it resolves.
+ */
+function useAnswerMedication() {
+  const queryClient = useQueryClient();
+  const { mutateAsync } = useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: MedicineAnswer }) =>
+      answerMedication(id, answer),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_ROOTS.medications }),
+        queryClient.invalidateQueries({ queryKey: QUERY_ROOTS.home }),
+      ]),
+  });
+  return mutateAsync;
+}
+
 export function useMedications() {
-  const [items, setItems] = useState<Medicine[]>();
-  const [failed, setFailed] = useState(false);
-  // The medicines that needed an answer when the list first opened. Kept fixed, so a card the
-  // patient answers stays where it is instead of jumping to another chip.
-  const [needs, setNeeds] = useState<string[]>([]);
+  const { data: items, isPending, isError } = useQuery({
+    queryKey: medicationKeys.list,
+    queryFn: getMedications,
+  });
+  const save = useAnswerMedication();
+  // Medicines answered on this screen keep their place in "Action needed", so a card the patient
+  // answers stays where it is instead of jumping to another chip.
+  const [answeredHere, setAnsweredHere] = useState<string[]>([]);
 
-  useEffect(() => {
-    let active = true;
-    getMedications()
-      .then((list) => {
-        if (!active) return;
-        setItems(list);
-        setNeeds(list.filter((m) => differs(m) && !m.answer).map((m) => m.id));
-      })
-      .catch(() => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, []);
+  const needs = (items ?? [])
+    .filter((m) => differs(m) && (!m.answer || answeredHere.includes(m.id)))
+    .map((m) => m.id);
 
-  /** Saves what the patient takes, then refreshes the list so the answer shows. */
-  const answer = useCallback(async (id: string, a: MedicineAnswer) => {
-    await answerMedication(id, a);
-    setItems(await getMedications());
-  }, []);
+  const answer = useCallback(
+    async (id: string, a: MedicineAnswer) => {
+      setAnsweredHere((ids) => (ids.includes(id) ? ids : [...ids, id]));
+      await save({ id, answer: a });
+    },
+    [save],
+  );
 
-  return { items, needs, loading: !items && !failed, failed, answer };
+  return { items, needs, loading: isPending, failed: isError, answer };
 }
 
 export function useMedication(id: string) {
-  const [state, setState] = useState<{ key: string; item?: Medicine; failed?: boolean }>();
-  const [tick, setTick] = useState(0);
+  const { data, isPending, isError } = useQuery({
+    queryKey: medicationKeys.one(id),
+    // TanStack Query won't cache undefined (an unknown id), so store null.
+    queryFn: async () => (await getMedication(id)) ?? null,
+  });
+  const save = useAnswerMedication();
 
-  useEffect(() => {
-    let active = true;
-    getMedication(id)
-      .then((item) => active && setState({ key: `${id}:${tick}`, item }))
-      .catch(() => active && setState({ key: `${id}:${tick}`, failed: true }));
-    return () => {
-      active = false;
-    };
-  }, [id, tick]);
+  const answer = useCallback((a: MedicineAnswer) => save({ id, answer: a }).then(() => {}), [id, save]);
 
-  const current = state?.key === `${id}:${tick}` ? state : undefined;
-
-  const answer = useCallback(
-    async (a: MedicineAnswer) => {
-      await answerMedication(id, a);
-      setTick((t) => t + 1);
-    },
-    [id],
-  );
-
-  return { item: current?.item, loading: !current, failed: !!current?.failed, answer };
+  return { item: data ?? undefined, loading: isPending, failed: isError, answer };
 }

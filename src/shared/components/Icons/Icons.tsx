@@ -119,7 +119,7 @@ function tabIcon(icon: IconSvgObject, body: readonly number[]) {
 
 export const IconTabHome = tabIcon(Home09Icon, [0]);
 export const IconTabToDo = tabIcon(CheckmarkSquare02Icon, [0]);
-export const IconTabRecord = tabIcon(Analytics01Icon, [3]);
+export const IconTabRecord = tabIcon(Analytics01Icon, [0]);
 export const IconTabPlan = tabIcon(Task01Icon, [0, 2]);
 export const IconTabCare = tabIcon(HeartPulseIcon, [0]);
 export const IconClose = ({ size = 18, color }: IconProps) => (

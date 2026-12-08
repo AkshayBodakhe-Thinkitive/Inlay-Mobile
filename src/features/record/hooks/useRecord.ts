@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+
+import { QUERY_ROOTS } from '@/shared/api/queryKeys';
 
 import {
   getBiomarker,
@@ -7,98 +9,57 @@ import {
   getRecordItem,
   getRecordItems,
   getReport,
-  type RecordCategory,
 } from '../services/recordService';
-import type { BodySystem, Biomarker, RecordItem, RecordKind, Report } from '../types';
+import type { RecordKind } from '../types';
 
-/** What a load has produced, tagged with the request it answers so a stale answer is never shown. */
-type Loaded<T> = { key: string; data?: T; failed?: boolean };
+export const recordKeys = {
+  categories: [...QUERY_ROOTS.record, 'categories'] as const,
+  biomarkers: [...QUERY_ROOTS.record, 'biomarkers'] as const,
+  biomarker: (id: string) => [...QUERY_ROOTS.record, 'biomarker', id] as const,
+  report: (id: string) => [...QUERY_ROOTS.record, 'report', id] as const,
+  items: (kind: RecordKind) => [...QUERY_ROOTS.record, 'items', kind] as const,
+  item: (id: string) => [...QUERY_ROOTS.record, 'item', id] as const,
+};
 
-function result<T>(state: Loaded<T> | undefined, key: string) {
-  const current = state?.key === key ? state : undefined;
-  return { data: current?.data, failed: !!current?.failed, loading: !current };
+/**
+ * TanStack Query won't cache `undefined`, which the services return for an unknown id. Store
+ * null instead, and turn it back into undefined for the screen.
+ */
+const orNull =
+  <T>(load: () => Promise<T | undefined>) =>
+  async () =>
+    (await load()) ?? null;
+
+/** The shape the record screens read: data, loading until the first answer, failed. */
+function result<T>(q: UseQueryResult<T>) {
+  const data: NonNullable<T> | undefined = q.data ?? undefined;
+  return { data, loading: q.isPending, failed: q.isError };
 }
 
 export function useBiomarkers() {
-  const [state, setState] = useState<Loaded<{ groups: BodySystem[]; items: Biomarker[] }>>();
-  useEffect(() => {
-    let active = true;
-    getBiomarkers()
-      .then((data) => active && setState({ key: 'all', data }))
-      .catch(() => active && setState({ key: 'all', failed: true }));
-    return () => {
-      active = false;
-    };
-  }, []);
-  return result(state, 'all');
+  return result(useQuery({ queryKey: recordKeys.biomarkers, queryFn: getBiomarkers }));
 }
 
 export function useBiomarker(id: string) {
-  const [state, setState] = useState<Loaded<Biomarker | undefined>>();
-  useEffect(() => {
-    let active = true;
-    getBiomarker(id)
-      .then((data) => active && setState({ key: id, data }))
-      .catch(() => active && setState({ key: id, failed: true }));
-    return () => {
-      active = false;
-    };
-  }, [id]);
-  return result(state, id);
+  return result(
+    useQuery({ queryKey: recordKeys.biomarker(id), queryFn: orNull(() => getBiomarker(id)) }),
+  );
 }
 
 export function useReport(id: string) {
-  const [state, setState] = useState<Loaded<Report | undefined>>();
-  useEffect(() => {
-    let active = true;
-    getReport(id)
-      .then((data) => active && setState({ key: id, data }))
-      .catch(() => active && setState({ key: id, failed: true }));
-    return () => {
-      active = false;
-    };
-  }, [id]);
-  return result(state, id);
+  return result(useQuery({ queryKey: recordKeys.report(id), queryFn: orNull(() => getReport(id)) }));
 }
 
 export function useRecordItems(kind: RecordKind) {
-  const [state, setState] = useState<Loaded<RecordItem[]>>();
-  useEffect(() => {
-    let active = true;
-    getRecordItems(kind)
-      .then((data) => active && setState({ key: kind, data }))
-      .catch(() => active && setState({ key: kind, failed: true }));
-    return () => {
-      active = false;
-    };
-  }, [kind]);
-  return result(state, kind);
+  return result(useQuery({ queryKey: recordKeys.items(kind), queryFn: () => getRecordItems(kind) }));
 }
 
 export function useRecordItem(id: string) {
-  const [state, setState] = useState<Loaded<RecordItem | undefined>>();
-  useEffect(() => {
-    let active = true;
-    getRecordItem(id)
-      .then((data) => active && setState({ key: id, data }))
-      .catch(() => active && setState({ key: id, failed: true }));
-    return () => {
-      active = false;
-    };
-  }, [id]);
-  return result(state, id);
+  return result(
+    useQuery({ queryKey: recordKeys.item(id), queryFn: orNull(() => getRecordItem(id)) }),
+  );
 }
 
 export function useRecordCategories() {
-  const [state, setState] = useState<Loaded<RecordCategory[]>>();
-  useEffect(() => {
-    let active = true;
-    getRecordCategories()
-      .then((data) => active && setState({ key: 'all', data }))
-      .catch(() => active && setState({ key: 'all', failed: true }));
-    return () => {
-      active = false;
-    };
-  }, []);
-  return result(state, 'all');
+  return result(useQuery({ queryKey: recordKeys.categories, queryFn: getRecordCategories }));
 }

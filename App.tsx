@@ -1,4 +1,5 @@
 import { NavigationContainer } from "@react-navigation/native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -7,6 +8,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import LaunchScreen from "@/features/splash/screens/LaunchScreen";
+import { queryClient } from "@/shared/api/queryClient";
 import RootNavigator from "@/navigation/RootNavigator";
 
 SplashScreen.preventAutoHideAsync();
@@ -34,15 +36,17 @@ export default function App() {
   if (!fontsDone) return null;
 
   return (
-    <SafeAreaProvider>
-      <View style={{ flex: 1 }}>
-        <NavigationContainer>
-          <RootNavigator />
-        </NavigationContainer>
-        {!launched ? <LaunchScreen ready={ready} onDone={endLaunch} /> : null}
-      </View>
-      {/* Dark icons on the white launch screen, light on the teal sign-in header. */}
-      <StatusBar style={launched ? "dark" : "light"} />
-    </SafeAreaProvider>
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider>
+        <View style={{ flex: 1 }}>
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+          {!launched ? <LaunchScreen ready={ready} onDone={endLaunch} /> : null}
+        </View>
+        {/* Dark icons on the white launch screen, light on the teal sign-in header. */}
+        <StatusBar style={launched ? "dark" : "light"} />
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }

@@ -27,6 +27,7 @@ Expo (SDK 58) + React Native 0.88 + TypeScript app using React Navigation 7. Cre
 - Add packages with `npx expo install <pkg>`, never plain `npm install`, so versions match the SDK.
 - Read `process.env` only in `src/shared/config/env.ts`; only services check `USE_MOCK`; feature flags (`ENABLE_*`) are checked at entry points only. See README.
 - `shared/` never imports from `features/`; screens call hooks → services, never axios directly.
+- Server data is loaded with TanStack Query: hooks call `useQuery`/`useMutation` with the **service function** as `queryFn`/`mutationFn` (so mock mode keeps working). Build query keys under `QUERY_ROOTS` in `src/shared/api/queryKeys.ts`, and invalidate the affected roots after a write. Don't use the Kubb-generated API code from hooks or screens: only services call it. Never persist the query cache to disk (health data), and call `clearQueryCache()` on sign-out.
 - Platform-specific files use suffixes: `.web.tsx`, `.ios.tsx`, `.android.tsx`.
 - Take colors and fonts from `src/shared/constants`, not hard-coded values.
 - Do not hand-edit `ios/` or `android/` (they are generated; configure via `app.json` / config plugins).
