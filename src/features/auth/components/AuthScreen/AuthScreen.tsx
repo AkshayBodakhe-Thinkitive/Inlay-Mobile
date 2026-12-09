@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   Image,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -28,10 +27,9 @@ export default function AuthScreen({ title, description, children }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={["bottom"]}>
-      <KeyboardAvoidingView
-        style={styles.fill}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      {/* Padding on Android too: edge-to-edge stops the window resizing for the keyboard
+          (adjustResize does nothing), so the form has to make room for it here. */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"

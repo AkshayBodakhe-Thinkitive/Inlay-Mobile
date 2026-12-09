@@ -2,6 +2,9 @@ import {
   Analytics01Icon,
   AlertCircleIcon,
   ArrowLeft01Icon,
+  BalanceScaleIcon,
+  Brain02Icon,
+  FocusIcon,
   ArrowRight01Icon,
   ArrowUp02Icon,
   ArrowDown02Icon,
@@ -24,6 +27,13 @@ import {
   TrendingUpIcon,
   HealthIcon,
   InjectionIcon,
+  Leaf01Icon,
+  Moon02Icon,
+  PackageIcon,
+  SecurityCheckIcon,
+  ShieldPlusIcon,
+  SmartWatch01Icon,
+  SmileIcon,
   HeartPulseIcon,
   Home09Icon,
   FaceIdIcon,
@@ -172,4 +182,40 @@ export const IconSyringe = ({ size = 16, color }: IconProps) => (
 );
 export const IconStethoscope = ({ size = 16, color }: IconProps) => (
   <HugeIcon icon={StethoscopeIcon} size={size} color={color} />
+);
+
+/* The Plan and Care tabs: the questionnaires, what a plan adds, and the catalog's categories. */
+export const IconSmile = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={SmileIcon} size={size} color={color} />
+);
+export const IconMoon = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Moon02Icon} size={size} color={color} />
+);
+export const IconShieldCheck = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={SecurityCheckIcon} size={size} color={color} />
+);
+export const IconShieldPlus = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ShieldPlusIcon} size={size} color={color} />
+);
+export const IconScales = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={BalanceScaleIcon} size={size} color={color} />
+);
+export const IconScan = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={FocusIcon} size={size} color={color} />
+);
+export const IconBrain = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Brain02Icon} size={size} color={color} />
+);
+export const IconWatch = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={SmartWatch01Icon} size={size} color={color} />
+);
+export const IconLeaf = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Leaf01Icon} size={size} color={color} />
+);
+export const IconPackage = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={PackageIcon} size={size} color={color} />
+);
+/** A clipboard with lines: "A daily plan you can answer" (the Plan tab's icon, unfilled). */
+export const IconTask = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={Task01Icon} size={size} color={color} />
 );

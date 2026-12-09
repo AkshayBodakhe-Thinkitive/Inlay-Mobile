@@ -8,4 +8,7 @@ export const QUERY_ROOTS = {
   home: ['home'],
   record: ['record'],
   medications: ['medications'],
+  todo: ['todo'],
+  plan: ['plan'],
+  care: ['care'],
 } as const;

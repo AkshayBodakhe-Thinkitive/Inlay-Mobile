@@ -2,7 +2,7 @@
 
 Tracks the development of every Milestone 1 story, one row each. The story list and full user-story text are in [milestone-1-mobile-tickets.md](milestone-1-mobile-tickets.md).
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-09.
 
 ## How to read it
 
@@ -71,8 +71,8 @@ Last updated: 2026-12-04.
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
 | INLAY-422 | Home Header | INLAY-436 | ✅ | ⬜ | `home/components/HomeHeader` | Greeting by the hour, photo, bell with unread count. The photo and bell don't open anything yet. |
-| INLAY-423 | Bottom Navigation | INLAY-438 | ✅ | ⬜ | `shared/components/GlassTabBar` | Glass bar with Home, To do, Record, Plan and Care, plus the AI orb. Every tab except Home is a placeholder. |
-| INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ⬜ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab (a placeholder), and the appointment itself opens nothing. |
+| INLAY-423 | Bottom Navigation | INLAY-438 | ✅ | ⬜ | `shared/components/GlassTabBar` | Glass bar with Home, To do, Record, Plan and Care, plus the AI orb. All five tabs are built: the Plan tab is the free "What an optimization plan adds" page, and Care is the catalog (both from mock data). |
+| INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ⬜ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab, and the appointment itself opens nothing. |
 | INLAY-428 | Your Medicines | INLAY-448 | ✅ | ⬜ | `home/screens/HomeScreen` | The Your medicines card is on Home. The row and "See all" open Your medicines (INLAY-457). |
 | INLAY-429 | Notifications | INLAY-450 | ⬜ | ⬜ |  | The bell is in the header (INLAY-422). The Notifications screen isn't built. |
 
@@ -94,3 +94,20 @@ Last updated: 2026-12-04.
 | INLAY-482 | Change password | INLAY-487 | ⬜ | ⬜ |  | Not built. |
 | INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ |  | Not built. |
 | INLAY-484 | Your Doctor & Practice | INLAY-491 | ⬜ | ⬜ |  | Not built. |
+
+## Milestone 2: To do
+
+Milestone 2 stories started early. They aren't counted in the Milestone 1 progress tables above.
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-593 | Today’s To-do | INLAY-619 | ✅ | ⬜ | `todo/screens/ToDoScreen` | The To do tab: Needs your attention (with the overdue count and each row's action pill), Upcoming, For your next visit, Booked and Done recently, from mock data. "Check" opens Your medicines. The other actions and rows open nothing yet: the questionnaire, booking, care gap and visit pages aren't built. "Call" opens the phone dialler. |
+| INLAY-594 | Free To Do – Filters & Completed | INLAY-621 | ✅ | ⬜ | `todo/screens/ToDoScreen` | Chips All, Overdue, Upcoming and Completed, with counts, and an empty message for each. The "sharing turned off" banner isn't built. |
+
+## Milestone 3: Care
+
+Milestone 3 stories started early. They aren't counted in the Milestone 1 progress tables above.
+
+| Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
+|---|---|---|---|---|---|---|
+| INLAY-602 | Care Tab | INLAY-637 | ✅ | ⬜ | `care/screens/CareScreen` | The Care tab: "Browse" with the nine catalog categories, each with its partners and starting price ("from $39", or the exact $299 for sleep), from mock data. A category row opens nothing yet: the category list (INLAY-603) isn't built. |
