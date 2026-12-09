@@ -19,6 +19,9 @@ export type Notification = {
    * * `hospital_events` - Hospital events
    * * `patient_record` - Patient record
    * * `care_plan` - Care plan
+   * * `tests` - Tests
+   * * `tasks_and_messages` - Tasks and messages
+   * * `invitations` - Invitations
    * * `reminders` - Reminders
    * * `reports` - Reports
    * @type string

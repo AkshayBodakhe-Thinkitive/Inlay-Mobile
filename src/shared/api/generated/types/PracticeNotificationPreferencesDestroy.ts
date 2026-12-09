@@ -4,13 +4,13 @@
 */
 
 import type { ErrorEnvelope } from './ErrorEnvelope'
-import type { Preferences } from './Preferences'
+import type { StaffPreferences } from './StaffPreferences'
 
 /**
- * @description GET / PUT / DELETE response: every category of the caller x every channel.
+ * @description GET / PUT / DELETE response: every alert, by group, in screen order.
  * @type object
  */
-export type PracticeNotificationPreferencesDestroyStatus200 = Preferences
+export type PracticeNotificationPreferencesDestroyStatus200 = StaffPreferences
 
 /**
  * @description The body of every 4xx / 5xx response (core/error_envelope.py).

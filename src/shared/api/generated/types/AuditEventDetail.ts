@@ -40,6 +40,7 @@ export type AuditEventDetail = {
    * * `failed_password_change` - Failed password change
    * * `failed_sign_in` - Failed sign in
    * * `activated_account` - Activated account
+   * * `confirmed_details` - Confirmed details
    * * `added_push_device` - Added push device
    * * `removed_push_device` - Removed push device
    * * `set_up_two_factor` - Set up two factor
@@ -92,6 +93,7 @@ export type AuditEventDetail = {
    * * `changed_patient` - Changed patient
    * * `deactivated_patient` - Deactivated patient
    * * `reactivated_patient` - Reactivated patient
+   * * `discharged_patient` - Discharged patient
    * * `sent_app_invite` - Sent app invite
    * * `sent_invite_reminder` - Sent invite reminder
    * * `declined_app_invite` - Declined app invite

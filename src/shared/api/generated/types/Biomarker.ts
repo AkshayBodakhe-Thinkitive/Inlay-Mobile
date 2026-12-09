@@ -3,6 +3,9 @@
 * Do not edit manually.
 */
 
+import type { BiomarkerCategoryEnumKey } from './BiomarkerCategoryEnum'
+import type { BiomarkerUnitEnumKey } from './BiomarkerUnitEnum'
+
 export type Biomarker = {
   /**
    * @description UUIDv7 primary key; time-ordered, generated on insert.
@@ -31,22 +34,50 @@ export type Biomarker = {
    */
   loinc_code?: string;
   /**
-   * @description e.g. Lipids.
-   * @maxLength 60
+   * @description Catalog group, e.g. lipids.
+   *
+   * * `cardiometabolic` - Cardiometabolic
+   * * `lipids` - Lipids
+   * * `hormones` - Hormones
+   * * `thyroid` - Thyroid
+   * * `inflammation` - Inflammation
+   * * `liver` - Liver
+   * * `kidney` - Kidney
+   * * `blood_count` - Blood count
+   * * `nutrients` - Nutrients
    * @type string
    */
-  category: string;
+  category: BiomarkerCategoryEnumKey;
   /**
    * @description UCUM unit every range of this biomarker is in, e.g. mg/dL.
-   * @maxLength 30
+   *
+   * * `mg/dL` - mg/dL
+   * * `mmol/L` - mmol/L
+   * * `g/dL` - g/dL
+   * * `g/L` - g/L
+   * * `%` - %
+   * * `ng/mL` - ng/mL
+   * * `ng/dL` - ng/dL
+   * * `pg/mL` - pg/mL
+   * * `ug/dL` - ug/dL
+   * * `uIU/mL` - uIU/mL
+   * * `U/L` - U/L
+   * * `IU/mL` - IU/mL
+   * * `mg/L` - mg/L
+   * * `nmol/L` - nmol/L
+   * * `pmol/L` - pmol/L
+   * * `umol/L` - umol/L
+   * * `mL/min/1.73m2` - mL/min/1.73m2
+   * * `x10^3/uL` - x10^3/uL
+   * * `index` - index
    * @type string
    */
-  canonical_unit: string;
+  canonical_unit: BiomarkerUnitEnumKey;
   /**
    * @description Other units results may arrive in; conversions come with scoring.
    * @type array | undefined
    */
-  also_accepted_units?: string[];
+  also_accepted_units?: BiomarkerUnitEnumKey[];
   /**
    * @description False = retired.
    * @type boolean | undefined

@@ -12,4 +12,9 @@ export type ProfileUser = {
   email: string;
   first_name: string;
   last_name: string;
+  /**
+   * @description Patients only; "" otherwise
+   * @type string
+   */
+  preferred_name: string;
 }

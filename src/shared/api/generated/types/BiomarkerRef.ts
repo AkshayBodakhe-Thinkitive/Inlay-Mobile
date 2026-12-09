@@ -3,6 +3,8 @@
 * Do not edit manually.
 */
 
+import type { BiomarkerUnitEnumKey } from './BiomarkerUnitEnum'
+
 export type BiomarkerRef = {
   /**
    * @description UUIDv7 primary key; time-ordered, generated on insert.
@@ -26,8 +28,27 @@ export type BiomarkerRef = {
   name: string;
   /**
    * @description UCUM unit every range of this biomarker is in, e.g. mg/dL.
-   * @maxLength 30
+   *
+   * * `mg/dL` - mg/dL
+   * * `mmol/L` - mmol/L
+   * * `g/dL` - g/dL
+   * * `g/L` - g/L
+   * * `%` - %
+   * * `ng/mL` - ng/mL
+   * * `ng/dL` - ng/dL
+   * * `pg/mL` - pg/mL
+   * * `ug/dL` - ug/dL
+   * * `uIU/mL` - uIU/mL
+   * * `U/L` - U/L
+   * * `IU/mL` - IU/mL
+   * * `mg/L` - mg/L
+   * * `nmol/L` - nmol/L
+   * * `pmol/L` - pmol/L
+   * * `umol/L` - umol/L
+   * * `mL/min/1.73m2` - mL/min/1.73m2
+   * * `x10^3/uL` - x10^3/uL
+   * * `index` - index
    * @type string
    */
-  canonical_unit: string;
+  canonical_unit: BiomarkerUnitEnumKey;
 }

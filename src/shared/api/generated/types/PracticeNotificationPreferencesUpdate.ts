@@ -4,14 +4,14 @@
 */
 
 import type { ErrorEnvelope } from './ErrorEnvelope'
-import type { Preferences } from './Preferences'
-import type { PreferencesUpdate } from './PreferencesUpdate'
+import type { StaffPreferences } from './StaffPreferences'
+import type { StaffPreferencesUpdate } from './StaffPreferencesUpdate'
 
 /**
- * @description GET / PUT / DELETE response: every category of the caller x every channel.
+ * @description GET / PUT / DELETE response: every alert, by group, in screen order.
  * @type object
  */
-export type PracticeNotificationPreferencesUpdateStatus200 = Preferences
+export type PracticeNotificationPreferencesUpdateStatus200 = StaffPreferences
 
 /**
  * @description The body of every 4xx / 5xx response (core/error_envelope.py).
@@ -29,10 +29,10 @@ export type PracticeNotificationPreferencesUpdateStatus200 = Preferences
 export type PracticeNotificationPreferencesUpdateStatusDefault = ErrorEnvelope
 
 /**
- * @description Every (category, channel) the caller receives, once. Context: `kind` (Membership.kind).
+ * @description Every alert once, with all three channels (the screen's Save sends the whole screen).
  * @type object
  */
-export type PracticeNotificationPreferencesUpdateBody = PreferencesUpdate
+export type PracticeNotificationPreferencesUpdateBody = StaffPreferencesUpdate
 
 export type PracticeNotificationPreferencesUpdateOptions = {
   body: PracticeNotificationPreferencesUpdateBody;

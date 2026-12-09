@@ -18,7 +18,7 @@ export type Practice = {
    */
   readonly id: string;
   /**
-   * @description Organization ID typed at sign-in: 3-20 lowercase letters/digits, starts with a letter. Never changes.
+   * @description Organization ID typed at sign-in: 6 digits, generated on create (legacy: 3-20 lowercase letters/digits, letter first). Never changes.
    * @maxLength 20
    * @type string
    */

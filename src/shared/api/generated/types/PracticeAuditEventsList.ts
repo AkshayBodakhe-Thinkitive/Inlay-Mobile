@@ -13,6 +13,7 @@ export const practiceAuditEventsListActionEnum = {
   failed_password_change: 'failed_password_change',
   failed_sign_in: 'failed_sign_in',
   activated_account: 'activated_account',
+  confirmed_details: 'confirmed_details',
   added_push_device: 'added_push_device',
   removed_push_device: 'removed_push_device',
   set_up_two_factor: 'set_up_two_factor',
@@ -65,6 +66,7 @@ export const practiceAuditEventsListActionEnum = {
   changed_patient: 'changed_patient',
   deactivated_patient: 'deactivated_patient',
   reactivated_patient: 'reactivated_patient',
+  discharged_patient: 'discharged_patient',
   sent_app_invite: 'sent_app_invite',
   sent_invite_reminder: 'sent_invite_reminder',
   declined_app_invite: 'declined_app_invite',
@@ -123,6 +125,7 @@ export type PracticeAuditEventsListQuery = {
    * * `failed_password_change` - Failed password change
    * * `failed_sign_in` - Failed sign in
    * * `activated_account` - Activated account
+   * * `confirmed_details` - Confirmed details
    * * `added_push_device` - Added push device
    * * `removed_push_device` - Removed push device
    * * `set_up_two_factor` - Set up two factor
@@ -175,6 +178,7 @@ export type PracticeAuditEventsListQuery = {
    * * `changed_patient` - Changed patient
    * * `deactivated_patient` - Deactivated patient
    * * `reactivated_patient` - Reactivated patient
+   * * `discharged_patient` - Discharged patient
    * * `sent_app_invite` - Sent app invite
    * * `sent_invite_reminder` - Sent invite reminder
    * * `declined_app_invite` - Declined app invite

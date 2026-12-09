@@ -8,7 +8,8 @@ import type { PracticeNotificationPreferencesRetrieveOptions, PracticeNotificati
 import { client, unwrapResult } from '../.kubb/client'
 
 /**
- * @summary My notification preferences
+ * @description The provider portal's alerts screen: Push / Text / Email per alert.
+ * @summary My alert preferences
  * {@link /api/v1/practice/notification-preferences/}
  */
 export function practiceNotificationPreferencesRetrieve<ThrowOnError extends boolean = true>(options: Options<PracticeNotificationPreferencesRetrieveOptions, ThrowOnError> = {}): Promise<UnwrappedResult<PracticeNotificationPreferencesRetrieveResponses, ThrowOnError>> {

@@ -41,7 +41,7 @@ export type UserProfile = {
    */
   permissions: string[];
   /**
-   * @description Signed link to my profile picture, valid 15 minutes; null for HOL, patients and when none
+   * @description Signed link to my profile picture, valid 15 minutes; null for HOL and when none
    * @type string
    */
   photo_url: string | null;

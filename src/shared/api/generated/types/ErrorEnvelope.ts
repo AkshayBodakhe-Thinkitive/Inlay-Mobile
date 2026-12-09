@@ -61,6 +61,7 @@ export type ErrorEnvelope = {
    * * `already_active` - already_active
    * * `already_member` - already_member
    * * `email_code_required` - email_code_required
+   * * `code_not_emailed` - code_not_emailed
    * * `invalid_code` - invalid_code
    * * `invalid_credentials` - invalid_credentials
    * * `is_provider` - is_provider
@@ -77,6 +78,7 @@ export type ErrorEnvelope = {
    * * `email_read_only` - email_read_only
    * * `field_not_editable` - field_not_editable
    * * `clinic_manager_exists` - clinic_manager_exists
+   * * `practice_id_unavailable` - practice_id_unavailable
    * * `built_in_role` - built_in_role
    * * `cannot_change_own_status` - cannot_change_own_status
    * * `invite_pending` - invite_pending
@@ -108,6 +110,7 @@ export type ErrorEnvelope = {
    * * `unit_in_use` - unit_in_use
    * * `unknown_biomarker` - unknown_biomarker
    * * `conflict` - conflict
+   * * `mobile_number_required` - mobile_number_required
    * @type string
    */
   code: ErrorCodeEnumKey;

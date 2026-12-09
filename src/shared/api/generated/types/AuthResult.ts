@@ -5,6 +5,7 @@
 
 import type { AuthResultStatusEnumKey } from './AuthResultStatusEnum'
 import type { AuthUser } from './AuthUser'
+import type { TwoFactorMethodEnumKey } from './TwoFactorMethodEnum'
 
 /**
  * @description `status` tells the frontend the next screen:
@@ -29,5 +30,13 @@ export type AuthResult = {
    * @type boolean | undefined
    */
   email_code_required?: boolean;
+  /**
+   * @description With mfa_required: totp = the authenticator app; email = the code just emailed (patients).
+   *
+   * * `totp` - totp
+   * * `email` - email
+   * @type string | undefined
+   */
+  two_factor_method?: TwoFactorMethodEnumKey;
   user?: AuthUser;
 }

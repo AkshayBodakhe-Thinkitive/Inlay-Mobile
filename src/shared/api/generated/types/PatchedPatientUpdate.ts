@@ -7,6 +7,7 @@ import type { BlankEnumKey } from './BlankEnum'
 import type { EmergencyContact } from './EmergencyContact'
 import type { EthnicityEnumKey } from './EthnicityEnum'
 import type { GenderIdentityEnumKey } from './GenderIdentityEnum'
+import type { InactiveReasonEnumKey } from './InactiveReasonEnum'
 import type { LanguagesEnumKey } from './LanguagesEnum'
 import type { LocationStatusEnumKey } from './LocationStatusEnum'
 import type { MaritalStatusEnumKey } from './MaritalStatusEnum'
@@ -142,6 +143,20 @@ export type PatchedPatientUpdate = {
    * @type string | undefined
    */
   status?: LocationStatusEnumKey;
+  /**
+   * @description With status inactive only; default deactivated
+   *
+   * * `deactivated` - Deactivated
+   * * `discharged` - Discharged
+   * @type string | undefined
+   */
+  inactive_reason?: InactiveReasonEnumKey;
+  /**
+   * @description Optional reason in words, with status inactive only (PHI)
+   * @maxLength 500
+   * @type string | undefined
+   */
+  status_note?: string;
   /**
    * @description Read-only: always 400
    * @type string | undefined

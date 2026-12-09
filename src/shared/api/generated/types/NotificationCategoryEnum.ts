@@ -7,6 +7,9 @@ export const notificationCategoryEnum = {
   hospital_events: 'hospital_events',
   patient_record: 'patient_record',
   care_plan: 'care_plan',
+  tests: 'tests',
+  tasks_and_messages: 'tasks_and_messages',
+  invitations: 'invitations',
   reminders: 'reminders',
   reports: 'reports',
 } as const;

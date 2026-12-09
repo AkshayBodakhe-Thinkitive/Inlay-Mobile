@@ -8,7 +8,8 @@ import type { PracticeNotificationPreferencesDestroyOptions, PracticeNotificatio
 import { client, unwrapResult } from '../.kubb/client'
 
 /**
- * @summary Reset my notification preferences
+ * @description The provider portal's alerts screen: Push / Text / Email per alert.
+ * @summary Reset my alert preferences
  * {@link /api/v1/practice/notification-preferences/}
  */
 export function practiceNotificationPreferencesDestroy<ThrowOnError extends boolean = true>(options: Options<PracticeNotificationPreferencesDestroyOptions, ThrowOnError> = {}): Promise<UnwrappedResult<PracticeNotificationPreferencesDestroyResponses, ThrowOnError>> {

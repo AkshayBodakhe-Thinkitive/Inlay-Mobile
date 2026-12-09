@@ -3,7 +3,9 @@
 * Do not edit manually.
 */
 
+import type { InactiveReasonEnumKey } from './InactiveReasonEnum'
 import type { LocationName } from './LocationName'
+import type { NullEnum } from './NullEnum'
 import type { PatientCombinedStatusEnumKey } from './PatientCombinedStatusEnum'
 import type { ProviderName } from './ProviderName'
 import type { SexAtBirthEnumKey } from './SexAtBirthEnum'
@@ -34,10 +36,6 @@ export type PatientListItem = {
    * @type string
    */
   date_of_birth: string;
-  /**
-   * @description Today in the patient's own zone, so the age turns over on their local birthday.
-   * @type integer
-   */
   readonly age: number;
   /**
    * @description US Core birth sex. PHI.
@@ -61,6 +59,10 @@ export type PatientListItem = {
    * @type string
    */
   readonly status: PatientCombinedStatusEnumKey;
+  /**
+   * @description deactivated / discharged while inactive; null while active
+   */
+  readonly inactive_reason: (InactiveReasonEnumKey | NullEnum) | null;
   /**
    * @description
    * Format: `date-time`

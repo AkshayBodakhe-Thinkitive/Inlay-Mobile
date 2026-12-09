@@ -12,6 +12,7 @@ export const permissionEnum = {
   'invitation_settings.manage': 'invitation_settings.manage',
   'audit.view_all': 'audit.view_all',
   'imports.manage': 'imports.manage',
+  'imports.patients': 'imports.patients',
   'employers.manage': 'employers.manage',
   'patient_flags.manage': 'patient_flags.manage',
 } as const;

@@ -8,9 +8,11 @@ import type { EmergencyContact } from './EmergencyContact'
 import type { EmployerName } from './EmployerName'
 import type { EthnicityEnumKey } from './EthnicityEnum'
 import type { GenderIdentityEnumKey } from './GenderIdentityEnum'
+import type { InactiveReasonEnumKey } from './InactiveReasonEnum'
 import type { LanguagesEnumKey } from './LanguagesEnum'
 import type { LocationName } from './LocationName'
 import type { MaritalStatusEnumKey } from './MaritalStatusEnum'
+import type { NullEnum } from './NullEnum'
 import type { PatientCombinedStatusEnumKey } from './PatientCombinedStatusEnum'
 import type { PatientFlagChip } from './PatientFlagChip'
 import type { PreferredCommunicationEnumKey } from './PreferredCommunicationEnum'
@@ -52,10 +54,6 @@ export type PatientDetail = {
    * @type string
    */
   date_of_birth: string;
-  /**
-   * @description Today in the patient's own zone, so the age turns over on their local birthday.
-   * @type integer
-   */
   readonly age: number;
   /**
    * @description US Core birth sex. PHI.
@@ -79,6 +77,10 @@ export type PatientDetail = {
    * @type string
    */
   readonly status: PatientCombinedStatusEnumKey;
+  /**
+   * @description deactivated / discharged while inactive; null while active
+   */
+  readonly inactive_reason: (InactiveReasonEnumKey | NullEnum) | null;
   /**
    * @description
    * Format: `date-time`
@@ -308,4 +310,10 @@ export type PatientDetail = {
    * @type string
    */
   readonly invited_at: string | null;
+  /**
+   * @description Optional note given when deactivating or discharging (PHI); cleared on reactivation.
+   * @maxLength 500
+   * @type string | undefined
+   */
+  status_note?: string;
 }

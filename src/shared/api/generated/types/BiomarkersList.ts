@@ -6,14 +6,36 @@
 import type { ErrorEnvelope } from './ErrorEnvelope'
 import type { PaginatedBiomarkerList } from './PaginatedBiomarkerList'
 
+export const biomarkersListCategoryEnum = {
+  cardiometabolic: 'cardiometabolic',
+  lipids: 'lipids',
+  hormones: 'hormones',
+  thyroid: 'thyroid',
+  inflammation: 'inflammation',
+  liver: 'liver',
+  kidney: 'kidney',
+  blood_count: 'blood_count',
+  nutrients: 'nutrients',
+  '': '',
+} as const;
+
+export type BiomarkersListCategoryEnumKey = (typeof biomarkersListCategoryEnum)[keyof typeof biomarkersListCategoryEnum]
+
 export type BiomarkersListQuery = {
   /**
-   * @description Exact, any case
-   * @maxLength 60
+   * @description * `cardiometabolic` - Cardiometabolic
+   * * `lipids` - Lipids
+   * * `hormones` - Hormones
+   * * `thyroid` - Thyroid
+   * * `inflammation` - Inflammation
+   * * `liver` - Liver
+   * * `kidney` - Kidney
+   * * `blood_count` - Blood count
+   * * `nutrients` - Nutrients
    * @default ''
    * @type string | undefined
    */
-  category?: string;
+  category?: BiomarkersListCategoryEnumKey;
   /**
    * @description true / false (empty = both)
    * @type boolean | undefined

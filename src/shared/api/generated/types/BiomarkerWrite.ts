@@ -3,6 +3,9 @@
 * Do not edit manually.
 */
 
+import type { BiomarkerCategoryEnumKey } from './BiomarkerCategoryEnum'
+import type { BiomarkerUnitEnumKey } from './BiomarkerUnitEnum'
+
 /**
  * @description Create: every field but `loinc_code`, `also_accepted_units`, `is_active` is required.
  * Edit: any field but `code` (400 `code_read_only`).
@@ -23,15 +26,41 @@ export type BiomarkerWrite = {
   name: string;
   loinc_code?: string | string;
   /**
-   * @maxLength 60
+   * @description * `cardiometabolic` - Cardiometabolic
+   * * `lipids` - Lipids
+   * * `hormones` - Hormones
+   * * `thyroid` - Thyroid
+   * * `inflammation` - Inflammation
+   * * `liver` - Liver
+   * * `kidney` - Kidney
+   * * `blood_count` - Blood count
+   * * `nutrients` - Nutrients
    * @type string
    */
-  category: string;
+  category: BiomarkerCategoryEnumKey;
   /**
-   * @maxLength 30
+   * @description * `mg/dL` - mg/dL
+   * * `mmol/L` - mmol/L
+   * * `g/dL` - g/dL
+   * * `g/L` - g/L
+   * * `%` - %
+   * * `ng/mL` - ng/mL
+   * * `ng/dL` - ng/dL
+   * * `pg/mL` - pg/mL
+   * * `ug/dL` - ug/dL
+   * * `uIU/mL` - uIU/mL
+   * * `U/L` - U/L
+   * * `IU/mL` - IU/mL
+   * * `mg/L` - mg/L
+   * * `nmol/L` - nmol/L
+   * * `pmol/L` - pmol/L
+   * * `umol/L` - umol/L
+   * * `mL/min/1.73m2` - mL/min/1.73m2
+   * * `x10^3/uL` - x10^3/uL
+   * * `index` - index
    * @type string
    */
-  canonical_unit: string;
-  also_accepted_units?: string[];
+  canonical_unit: BiomarkerUnitEnumKey;
+  also_accepted_units?: BiomarkerUnitEnumKey[];
   is_active?: boolean;
 }
