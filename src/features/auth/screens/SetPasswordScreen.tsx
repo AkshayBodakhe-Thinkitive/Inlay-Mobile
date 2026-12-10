@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import AuthScreen from '../components/AuthScreen/AuthScreen';
 import Button from '@/shared/components/Button/Button';
 import FormError from '@/shared/components/FormError/FormError';
-import PasswordInput from '../components/PasswordInput/PasswordInput';
+import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import type { AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import type { AuthScreenProps } from '@/navigation/types';
 

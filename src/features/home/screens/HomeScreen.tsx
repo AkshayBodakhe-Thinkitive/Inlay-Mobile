@@ -10,9 +10,7 @@ import PageGround from '@/shared/components/PageGround/PageGround';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import Section from '@/shared/components/Section/Section';
 import { Colors } from '@/shared/constants/colors';
-import { useSignOut } from '@/shared/context/SessionContext';
 
-import AccountSheet from '../components/AccountSheet/AccountSheet';
 import BiologicalAgeCard from '../components/BiologicalAgeCard/BiologicalAgeCard';
 import HeroBanner, { SparkleGlyph } from '../components/HeroBanner/HeroBanner';
 import HomeHeader from '../components/HomeHeader/HomeHeader';
@@ -31,10 +29,8 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
   const { data, error } = useHome();
   const clearance = useTabBarClearance();
   const [allTrends, setAllTrends] = useState(false);
-  const [account, setAccount] = useState(false);
-  const signOut = useSignOut();
 
-  // TODO: wire these once their screens exist: Profile, Notifications, the biological age
+  // TODO: wire these once their screens exist: the biological age
   // drivers sheet, a visit, an appointment, a to-do, and the assistant.
   const openToDo = () => navigation.navigate('ToDo');
   const openPlan = () => navigation.navigate('Plan');
@@ -47,16 +43,8 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
       <HomeHeader
         name={data?.patient.preferredName ?? ''}
         unread={data?.patient.unreadCount ?? 0}
-        onProfile={() => setAccount(true)}
-      />
-      <AccountSheet
-        visible={account}
-        name={data?.patient.preferredName ?? ''}
-        onClose={() => setAccount(false)}
-        onLogOut={() => {
-          setAccount(false);
-          signOut();
-        }}
+        onProfile={() => navigation.navigate('Profile')}
+        onNotifications={() => navigation.navigate('Notifications')}
       />
       <View style={styles.fill}>
         <PageGround />

@@ -16,6 +16,7 @@ import {
   ChartLineData01Icon,
   Cancel01Icon,
   CheckmarkSquare02Icon,
+  Download04Icon,
   ClipboardIcon,
   FavouriteIcon,
   File01Icon,
@@ -38,7 +39,9 @@ import {
   Home09Icon,
   FaceIdIcon,
   Hospital01Icon,
+  Key01Icon,
   Location01Icon,
+  Logout03Icon,
   Mail01Icon,
   Medicine02Icon,
   PlusSignIcon,
@@ -218,4 +221,15 @@ export const IconPackage = ({ size = 16, color }: IconProps) => (
 /** A clipboard with lines: "A daily plan you can answer" (the Plan tab's icon, unfilled). */
 export const IconTask = ({ size = 18, color }: IconProps) => (
   <HugeIcon icon={Task01Icon} size={size} color={color} />
+);
+
+/* Profile: security, privacy and logging out. */
+export const IconKey = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Key01Icon} size={size} color={color} />
+);
+export const IconDownload = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Download04Icon} size={size} color={color} />
+);
+export const IconLogout = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={Logout03Icon} size={size} color={color} />
 );

@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/api/client';
+import { mockUnreadCount } from '@/features/notifications/mock/notificationMocks';
 import { USE_MOCK } from '@/shared/config/env';
 import { delay } from '@/shared/utils/delay';
 
@@ -14,7 +15,8 @@ import type { HomeData } from '../types';
 export async function getHome(): Promise<HomeData> {
   if (USE_MOCK) {
     await delay(300);
-    return MOCK_HOME;
+    // The bell follows the notifications mock, so reading them clears it, as the server would.
+    return { ...MOCK_HOME, patient: { ...MOCK_HOME.patient, unreadCount: mockUnreadCount() } };
   }
   const { data } = await apiClient.get<HomeData>('/api/home');
   return data;

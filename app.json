@@ -34,6 +34,14 @@
           "imageWidth": 120,
           "backgroundColor": "#FFFFFF"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# expo-gl: Expo creates GLView by reflection (its constructor), and the native code looks up GLContext.flush() by name. R8 removes both otherwise, and the app crashes when the AI orb draws.\n-keep class expo.modules.gl.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }"
+          }
+        }
       ]
     ],
     "experiments": {

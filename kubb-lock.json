@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/shared/api/generated": {
-      "hash": "8fab13aaf7f80cc34c9340ed2eb5e5f7cb4b45732976b1c18d12f45b4155fdf4",
+      "hash": "70145eddbe77396f2ca12ac323b29a085dbc6aac406d276bdc8be943dd2a4100",
       "sources": [
         "api_schema.yaml"
       ]
@@ -70,8 +70,12 @@
       "output": "8911d5cc7c090d1de3391dc663cb553d059a82d0684555b3fd4f7298c8c197cc"
     },
     "src/shared/api/generated/clients/authPatientActivateCreate.ts": {
-      "source": "38f0dba3c6fab14f37e98d987e0527e53a3c34ec33895a1d4d1bbd6b743e07f1",
-      "output": "26a7b19723bd96a7dd4a8bd4fa17c04e31f512a3056e0f6eeb3bdcd22b8c3386"
+      "source": "c9b6f55ffe0d55afbdc3ec336d940e91a80338c1b17d23599a25f90cb7beaa8b",
+      "output": "c9f8c296afa8c8052730b795f2825c920ee0106c60ea157ecd98a89b3fed4c7c"
+    },
+    "src/shared/api/generated/clients/authPatientActivatePasswordCreate.ts": {
+      "source": "02a5c8002152515c7be24b04831139ffda77947c68b547b60111e176e2e24a90",
+      "output": "4da6586aba345e1c653d78e907b428ceb27880493160092ec485de512b265139"
     },
     "src/shared/api/generated/clients/authPatientDeclineCreate.ts": {
       "source": "cfdc719f7f15419d9e515c6311493f04185d0e87c50b7c3c62272c927170cb21",
@@ -618,8 +622,8 @@
       "output": "7bd12ec19e897aa272280dfd615965f3a59c07159ea58f68b5d3ddb707768d6b"
     },
     "src/shared/api/generated/types/AuthActivateAccountCreate.ts": {
-      "source": "3454c4abcc9701e95238798a807e0806cd51b3f404579cf1c2fdd324ad016220",
-      "output": "6a2154bbc269b6da018c96a13625d69ce69d8934c20a33e204eb6ca68458805f"
+      "source": "46a46748e30c0b7bb9b8cd4d19a38a53761ca266ec1b2c1708378b6c68db30ba",
+      "output": "b1f5242383215774e2ad910d87e826cafed469cadf4e9a2047492e5cb4f66827"
     },
     "src/shared/api/generated/types/AuthChangePasswordCreate.ts": {
       "source": "a2b13d6c781e9a506f5d6bcc0d031571e90835864889a8e6dd3eb429ea0ece58",
@@ -638,32 +642,36 @@
       "output": "ef06ba5ce49090b13e88720e5b041608ad9f1665258fdfd4bc15e636ba6a930d"
     },
     "src/shared/api/generated/types/AuthPatientActivateCreate.ts": {
-      "source": "e245d63e84a131eba6ed9cc9b1d11514bf4836800ba699b57152ddf601add936",
-      "output": "25539c4e96758b780bffc8827a1fd04b5472fa6f14b143ba5d0136b1b6dae301"
+      "source": "e0b49388d2f01f0c6a8a9cb68af6b7a89901b2cf7481c431bc0fdeb40b380386",
+      "output": "ba764e19821d43d071523e8ba3f314ac3f589e9a09db6a3ab0d58046bada526f"
+    },
+    "src/shared/api/generated/types/AuthPatientActivatePasswordCreate.ts": {
+      "source": "b83a68994ea1e281ca3e1656520b08d412a22d1c6581251ffddaaa199d2960bb",
+      "output": "a752337c168635668882a7920dfdd060bc9fd109c35b754b00fdb4c4c916cece"
     },
     "src/shared/api/generated/types/AuthPatientDeclineCreate.ts": {
       "source": "ced9a1188ccf5acdf938fe2e325713b949307dc24b802f3e947ea086b4b22b7d",
       "output": "28dcd367a992ceab221c0fed7b7907f069d7f35ee9440cd7e812f8aae848ec2d"
     },
     "src/shared/api/generated/types/AuthPatientSignInCreate.ts": {
-      "source": "bb62b3f733be8fd61cd4c36f13196f5b6f66c9ab0efc5479d990a14111737386",
-      "output": "3774cc04a1733e3853d25dc4c5cc6053954c392891d010e7e9d2ba247794f8f8"
+      "source": "be144310ddb6761aa684388675423cf1e6d00e110a77f6d79febf75b8a9cb2ca",
+      "output": "1f59700a1c022d73f72cd77b2da2487da816ae6cca5184ee6d23859f154deacd"
     },
     "src/shared/api/generated/types/AuthResetPasswordCreate.ts": {
       "source": "1d52dbc553f8c8f8942a841f8923146d124f141cf74285e888e83e10796d0570",
       "output": "cfc74eab50c2efb8551b5f4778720d264f1e978c7347bf1b32ed5976ce99fd23"
     },
     "src/shared/api/generated/types/AuthResult.ts": {
-      "source": "43a948a3cbeae38096399d9c41cbe9826d7a819ff77635fa7ef33be97395d875",
-      "output": "94ffe7728ca30bfe858135fdd7a2af9af6029a0e3171b47c7a51cd74fec0a683"
+      "source": "1e7fa6998ac0a4f7fa70f68e0f16685def8d0b3d3da4a66ba63698c7b01f33ad",
+      "output": "8311ff1637d7360fb788dd5379ebbca28e9677a7e4e326126c0fabadacc95f5e"
     },
     "src/shared/api/generated/types/AuthResultStatusEnum.ts": {
-      "source": "cefdf1b07b9f7ce0e1933cd4d1319b7dbcd053d1ee299a5aa512b190549885db",
-      "output": "c9e04fac3977934b8a5c06eaf62e24df02f58a87b062e2194c7c02e1193f2376"
+      "source": "70aec6e5757bbe765f8a6f89974132398e8f6af2b5130a2cef8dbe848d113491",
+      "output": "04895b3e02f0af4cfaba8c0703e9bab25f09b1beffc9a06f18b2db1643cacbc5"
     },
     "src/shared/api/generated/types/AuthSignInCreate.ts": {
-      "source": "ab62b0deea4697406c53642ec4c9ccfb5c6c3cb51e082608f255ea1c2539e0cb",
-      "output": "0d3ffb5f9eabb1f4a02d9700547ae4a057c874f22c5775340f171ee7d3e74b3c"
+      "source": "4cca331adeb2df114836b8deadacbcbc822f9feecdcef2225b4ad00a4aa3b03d",
+      "output": "4672a2875652a981d68272702d699a4d1e448f55f8cb8bb644d847c065c7fb96"
     },
     "src/shared/api/generated/types/AuthTokenRefreshCreate.ts": {
       "source": "1763d703bc348a011d55989f7218fabc43f42495290290f7c49d1f3e6f020636",
@@ -674,16 +682,16 @@
       "output": "c9bf45c28e142227f14077e936e3f2012ad80d448aac9484250a012d8cf5db38"
     },
     "src/shared/api/generated/types/AuthTwoFactorSetupConfirmCreate.ts": {
-      "source": "21dd134e5dfa21e3e31edcb713f9fb4ac1876e0e7da071f110fc5c5a2e360ada",
-      "output": "7d7abe8377e271bff0f850ff761d952dfe216b18129dfd56ca52196a0a60e5d8"
+      "source": "7627d7c9ef63a9aba774c03617f3ff267a8418390b6bdb320256c8de0d4e4934",
+      "output": "1e97d0e59e5443763c5eaefbd0f517cb34380b5fa015ac42d70c6713631d5e0e"
     },
     "src/shared/api/generated/types/AuthTwoFactorSetupCreate.ts": {
       "source": "8808dcd60b1d3fbd3c66aea5a6f2476e2331a897f0aa4e52186164eafda6bd1a",
       "output": "1e2e30184bbe9e52954e524b08a778400dabc171107c18f0de1b5ac3da5738f7"
     },
     "src/shared/api/generated/types/AuthTwoFactorVerifyCreate.ts": {
-      "source": "c84859d8ca82f179f7da790cc93f91b981a7df052ccc8743c40b590b9fba1c16",
-      "output": "90e2e112bc6152700a836b931aba718b6c954eb6351ead5420081a22406c6b57"
+      "source": "9447289a8935914a7ea31333b9e15760a171bcda4bd0eea277d2c3b8c12025e5",
+      "output": "9e76dcd9a1266f2cb34d74b086c56b7c4812c0db1087b20e2539cbf0da55b567"
     },
     "src/shared/api/generated/types/AuthUser.ts": {
       "source": "8f107d8e9d34fd945867d10e08e779e096f98b6480ea77f488ded5002d63a8a2",
@@ -1254,8 +1262,12 @@
       "output": "06e5884326ed32fb8d52f9ce60ac8c10fdc1bf7ea953f167cc0227a28bc1b2f2"
     },
     "src/shared/api/generated/types/PatientActivate.ts": {
-      "source": "b9e06c8d46118cb734d9db61fa06829171b36ba5ef4ba767269dfed3ef161321",
-      "output": "46f2d884073db57298284448f5374f2039d2f07aed9e203c5f2e8e4a33547129"
+      "source": "a7d5cd1ae95ec49fd4edc1e498dfb952a13408cf8741ba1b0ac29583ab91ae84",
+      "output": "304a3481f6b0a279710054b7c0b4b95ef12409e973da31403f985c56fc5fe67b"
+    },
+    "src/shared/api/generated/types/PatientActivatePassword.ts": {
+      "source": "1c7df031873517f2292dc41ed61989d94e284d54802f7c140d9b5e80a3c376e2",
+      "output": "543fad05ee9abc7133ed555e1a79a61bdeec09ea3a19954cc013cdd5e27e854a"
     },
     "src/shared/api/generated/types/PatientCareTeamRetrieve.ts": {
       "source": "676fee565a9ae1c677b5a4bbf41e321ce0b07e21271ce166405bac61b771c805",

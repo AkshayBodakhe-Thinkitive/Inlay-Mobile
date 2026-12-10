@@ -17,3 +17,14 @@ export class InvalidCredentialsError extends Error {
     this.name = 'InvalidCredentialsError';
   }
 }
+
+/** Change password was refused: which field the message belongs under, and what it says. */
+export class ChangePasswordError extends Error {
+  constructor(
+    message: string,
+    readonly field: 'current' | 'password',
+  ) {
+    super(message);
+    this.name = 'ChangePasswordError';
+  }
+}

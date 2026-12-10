@@ -10,7 +10,10 @@ import ReportScreen from '@/features/record/screens/ReportScreen';
 import CareScreen from '@/features/care/screens/CareScreen';
 import HomeScreen from '@/features/home/screens/HomeScreen';
 import WelcomeVideo from '@/features/home/components/WelcomeVideo/WelcomeVideo';
+import NotificationsScreen from '@/features/notifications/screens/NotificationsScreen';
 import PlanScreen from '@/features/plan/screens/PlanScreen';
+import AccessScreen from '@/features/profile/screens/AccessScreen';
+import ProfileScreen from '@/features/profile/screens/ProfileScreen';
 import RecordScreen from '@/features/record/screens/RecordScreen';
 import ToDoScreen from '@/features/todo/screens/ToDoScreen';
 import GlassTabBar from '@/shared/components/GlassTabBar/GlassTabBar';
@@ -53,6 +56,9 @@ export default function AppNavigator({ showWelcome, onWelcomeClose }: Props) {
         <Stack.Screen name="RecordItem" component={RecordItemScreen} />
         <Stack.Screen name="Medications" component={MedicationsScreen} />
         <Stack.Screen name="Medicine" component={MedicineScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="Access" component={AccessScreen} />
+        <Stack.Screen name="Notifications" component={NotificationsScreen} />
       </Stack.Navigator>
       {showWelcome ? <WelcomeVideo onClose={onWelcomeClose} /> : null}
     </View>

@@ -7,6 +7,7 @@ export const authResultStatusEnum = {
   authenticated: 'authenticated',
   mfa_required: 'mfa_required',
   mfa_setup_required: 'mfa_setup_required',
+  password_setup_required: 'password_setup_required',
 } as const;
 
 export type AuthResultStatusEnumKey = (typeof authResultStatusEnum)[keyof typeof authResultStatusEnum]

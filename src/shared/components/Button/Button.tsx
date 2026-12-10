@@ -8,7 +8,8 @@ import { Radius } from '@/shared/constants/layout';
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'outline';
+  /** `danger` is the red button that confirms something hard to undo ("Stop sharing"). */
+  variant?: 'primary' | 'outline' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   /** Drawn before the label, e.g. Face ID on the outline button. */
@@ -25,7 +26,9 @@ export default function Button({
   icon: Icon,
   testID,
 }: Props) {
-  const primary = variant === 'primary';
+  // The red button is drawn as the primary one in red.
+  const danger = variant === 'danger';
+  const primary = variant === 'primary' || danger;
 
   return (
     <Pressable
@@ -37,7 +40,8 @@ export default function Button({
       style={({ pressed }) => [
         styles.base,
         primary ? styles.primary : styles.outline,
-        pressed && (primary ? styles.primaryPressed : styles.outlinePressed),
+        danger && styles.danger,
+        pressed && (danger ? styles.dangerPressed : primary ? styles.primaryPressed : styles.outlinePressed),
         loading && styles.loading,
         disabled && styles.disabled,
       ]}>
@@ -65,6 +69,8 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   primaryPressed: { backgroundColor: Colors.primaryPressed, borderColor: Colors.primaryPressed },
+  danger: { backgroundColor: Colors.high, borderColor: Colors.high },
+  dangerPressed: { backgroundColor: Colors.error, borderColor: Colors.error },
   outline: { backgroundColor: Colors.primaryTint, borderColor: Colors.primaryEdge },
   outlinePressed: { backgroundColor: Colors.primaryTintPressed },
   loading: { opacity: 0.7 },

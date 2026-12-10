@@ -6,6 +6,8 @@ export const Colors = {
   primaryTint: '#F2F7F7',
   primaryTintPressed: '#E6F3F2',
   primaryEdge: '#C2E1E0',
+  /** An unread notification's faint teal ground. */
+  unreadGround: '#F9FBFB',
   onPrimary: '#FFFFFF',
   text: '#0A0A0A',
   muted: '#67656B',
@@ -32,6 +34,10 @@ export const Colors = {
   okTint: '#E9FAEF',
   high: '#C72B32',
   highTint: '#FDECEE',
+  /** Profile's Log out row: its ground and edge, and the red of its icon. */
+  highGround: '#FFF9F9',
+  highEdge: '#F8D7DA',
+  highIcon: '#D9363E',
   content: '#393939',
   /** Greys and fills used by the record screens (from the prototype's theme). */
   inkStrong: '#2B2B2B',

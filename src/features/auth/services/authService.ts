@@ -5,7 +5,12 @@ import { USE_MOCK } from '@/shared/config/env';
 import { delay } from '@/shared/utils/delay';
 
 import { MOCK_PATIENT, mockAccount } from '../mock/authMocks';
-import { ActivationError, InvalidCredentialsError, type ActivationRequest } from '../types';
+import {
+  ActivationError,
+  ChangePasswordError,
+  InvalidCredentialsError,
+  type ActivationRequest,
+} from '../types';
 
 /*
  * Each function checks USE_MOCK first. In mock mode it never touches the network.
@@ -66,6 +71,30 @@ export async function signIn(email: string, password: string) {
   }
 }
 
+/** Changes a signed-in patient's password (AUTH-10). This device stays signed in. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  if (USE_MOCK) {
+    await delay(700);
+    if (currentPassword !== mockAccount.password) {
+      throw new ChangePasswordError(WRONG_CURRENT, 'current');
+    }
+    if (newPassword === currentPassword) throw new ChangePasswordError(SAME_PASSWORD, 'password');
+    mockAccount.password = newPassword;
+    return;
+  }
+
+  try {
+    await apiClient.post('/api/me/password', { currentPassword, newPassword });
+  } catch (e) {
+    const code = isAxiosError(e) ? (e.response?.data as { code?: string } | undefined)?.code : undefined;
+    if (code === 'INVALID_CURRENT_PASSWORD') throw new ChangePasswordError(WRONG_CURRENT, 'current');
+    if (code === 'SAME_PASSWORD') throw new ChangePasswordError(SAME_PASSWORD, 'password');
+    throw e;
+  }
+}
+
 const ACTIVATION_FAILED =
   'We couldn’t verify those details. Check your invitation email and try again.';
 const SIGN_IN_FAILED = 'That email and password don’t match our records.';
+const WRONG_CURRENT = 'That isn’t your current password.';
+const SAME_PASSWORD = 'Choose a password you haven’t used for this account.';

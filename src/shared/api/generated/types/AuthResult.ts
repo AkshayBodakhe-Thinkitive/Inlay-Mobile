@@ -8,8 +8,8 @@ import type { AuthUser } from './AuthUser'
 import type { TwoFactorMethodEnumKey } from './TwoFactorMethodEnum'
 
 /**
- * @description `status` tells the frontend the next screen:
- * authenticated -> done; mfa_required -> 2FA code screen; mfa_setup_required -> 2FA setup.
+ * @description `status` tells the frontend the next screen: authenticated -> done; mfa_required -> 2FA
+ * code screen; mfa_setup_required -> 2FA setup; password_setup_required -> create password.
  * @type object
  */
 export type AuthResult = {
@@ -17,6 +17,7 @@ export type AuthResult = {
    * @description * `authenticated` - authenticated
    * * `mfa_required` - mfa_required
    * * `mfa_setup_required` - mfa_setup_required
+   * * `password_setup_required` - password_setup_required
    * @type string
    */
   status: AuthResultStatusEnumKey;
@@ -38,5 +39,10 @@ export type AuthResult = {
    * @type string | undefined
    */
   two_factor_method?: TwoFactorMethodEnumKey;
+  /**
+   * @description With password_setup_required: send it with the new password.
+   * @type string | undefined
+   */
+  activation_token?: string;
   user?: AuthUser;
 }

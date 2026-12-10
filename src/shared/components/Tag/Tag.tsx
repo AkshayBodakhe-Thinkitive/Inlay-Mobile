@@ -8,6 +8,8 @@ const TONES = {
   muted: { ink: Colors.secondary, fill: Colors.mutedTagFill, edge: Colors.mutedTagEdge },
   /** Good news: "Active". */
   ok: { ink: '#24673D', fill: '#ECFDF3', edge: 'rgba(47, 127, 77, 0.06)' },
+  /** Something the plan brings: "Included in paid plan". */
+  primary: { ink: Colors.inkPrimary, fill: Colors.primaryTint, edge: Colors.primaryEdge },
   /** Something that needs a look: "Overdue". */
   clay: { ink: Colors.clayTag, fill: Colors.clayTagFill, edge: Colors.clayTagEdge },
 } as const;

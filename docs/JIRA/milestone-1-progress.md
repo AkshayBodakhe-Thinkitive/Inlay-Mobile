@@ -16,18 +16,18 @@ Last updated: 2026-12-09.
 
 | | Done | Of |
 |---|---|---|
-| Static UI | **16** | 31 |
+| Static UI | **21** | 31 |
 | BE integration | **0** | 31 |
 
 | Area | Static UI | BE integration |
 |---|---|---|
-| Getting in | 3 / 9 | 0 / 9 |
-| Consent | 1 / 2 | 0 / 2 |
+| Getting in | 4 / 9 | 0 / 9 |
+| Consent | 2 / 2 | 0 / 2 |
 | First-time setup | 3 / 4 | 0 / 4 |
 | Devices | 0 / 2 | 0 / 2 |
-| Home & navigation | 4 / 5 | 0 / 5 |
+| Home & navigation | 5 / 5 | 0 / 5 |
 | Record | 5 / 6 | 0 / 6 |
-| Profile & account | 0 / 3 | 0 / 3 |
+| Profile & account | 2 / 3 | 0 / 3 |
 
 ## Getting in
 
@@ -41,14 +41,14 @@ Last updated: 2026-12-09.
 | INLAY-374 | Create Password | INLAY-394 | ✅ | ⬜ | `auth/screens/SetPasswordScreen` | Enter and confirm, with show/hide. |
 | INLAY-373 | 2FA / login | INLAY-392 | ⬜ | ⬜ | `auth/screens/LoginScreen` | Email and password sign-in is built. The 2FA code step and Face ID sign-in are not (the Face ID button does nothing, behind a flag). |
 | INLAY-377 | Forgot Password | INLAY-400 | ⬜ | ⬜ |  | The "Forgot password?" link is on the sign-in screen behind a flag but does nothing. There are no reset screens. |
-| INLAY-378 | Log Out | INLAY-402 | ⬜ | ⬜ |  | No log-out action yet. It needs the Profile screen. |
+| INLAY-378 | Log Out | INLAY-402 | ✅ | ⬜ | `profile/components/LogOutDialog` | Profile → **Log out** asks "Are you sure you want to log out?", then ends the saved session, clears cached data and returns to the start. AUTH-09 isn't called yet: the app has no tokens to revoke. The dialog says the email and password are needed again, not the design's OTP, because 2FA isn't built. |
 
 ## Consent
 
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
 | INLAY-379 | Sign consent | INLAY-404 | ✅ | ⬜ | `onboarding/screens/ConsentScreen` | Authorization and terms checkboxes, with the document sheets. |
-| INLAY-380 | Withdraw consent | INLAY-406 | ⬜ | ⬜ |  | Not built. |
+| INLAY-380 | Withdraw consent | INLAY-406 | ✅ | ⬜ | `profile/screens/AccessScreen` | Access → **Sharing** switch off → "Stop sharing your records?" → **Stop sharing** (CON-02, mocked); Access then reads "Not sharing" with the day it was turned off. Not built: the "sharing turned off" banners on the tabs, and **Connect my records** (it does nothing yet). |
 
 ## First-time setup
 
@@ -63,18 +63,18 @@ Last updated: 2026-12-09.
 
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
-| INLAY-411 | Connect device (Terra) | INLAY-415 | ⬜ | ⬜ |  | Not built. |
-| INLAY-412 | Connection status | INLAY-417 | ⬜ | ⬜ |  | Not built. |
+| INLAY-411 | Connect device (Terra) | INLAY-415 | ⬜ | ⬜ |  | Not built. Profile shows a free patient "Watch, ring or scale" (Included in paid plan), which opens what the plan adds; connecting a device through Terra isn't built. |
+| INLAY-412 | Connection status | INLAY-417 | ⬜ | ⬜ |  | Not built. Profile and Access list a member's connected devices from ME-03, but without sync status; there are no device screens. |
 
 ## Home & navigation
 
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
-| INLAY-422 | Home Header | INLAY-436 | ✅ | ⬜ | `home/components/HomeHeader` | Greeting by the hour, photo, bell with unread count. The photo and bell don't open anything yet. |
+| INLAY-422 | Home Header | INLAY-436 | ✅ | ⬜ | `home/components/HomeHeader` | Greeting by the hour, photo, bell with unread count. The photo opens Profile and the bell opens Notifications (INLAY-429). |
 | INLAY-423 | Bottom Navigation | INLAY-438 | ✅ | ⬜ | `shared/components/GlassTabBar` | Glass bar with Home, To do, Record, Plan and Care, plus the AI orb. All five tabs are built: the Plan tab is the free "What an optimization plan adds" page, and Care is the catalog (both from mock data). |
 | INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ⬜ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab, and the appointment itself opens nothing. |
 | INLAY-428 | Your Medicines | INLAY-448 | ✅ | ⬜ | `home/screens/HomeScreen` | The Your medicines card is on Home. The row and "See all" open Your medicines (INLAY-457). |
-| INLAY-429 | Notifications | INLAY-450 | ⬜ | ⬜ |  | The bell is in the header (INLAY-422). The Notifications screen isn't built. |
+| INLAY-429 | Notifications | INLAY-450 | ✅ | ⬜ | `notifications/screens/NotificationsScreen` | The bell on Home opens Notifications: cards grouped by Today, Yesterday and Earlier, unread on a faint teal ground. Tapping one marks it read and opens what it's about (a result, a medicine, a record item, the Record tab, or To do for reminders and appointments). **Mark all read** clears them and the bell's count. Empty state "No notifications yet". NOT-01 to NOT-03 are mocked; only the first page is loaded (no paging yet), and push notifications (NOT-04) aren't built. |
 
 ## Record
 
@@ -91,9 +91,9 @@ Last updated: 2026-12-09.
 
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
-| INLAY-482 | Change password | INLAY-487 | ⬜ | ⬜ |  | Not built. |
-| INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ |  | Not built. |
-| INLAY-484 | Your Doctor & Practice | INLAY-491 | ⬜ | ⬜ |  | Not built. |
+| INLAY-482 | Change password | INLAY-487 | ✅ | ⬜ | `profile/components/ChangePasswordSheet`, `auth/hooks/useChangePassword` | Profile → **Change password** sheet: current, new and confirm, with the activation rules; a wrong current password is refused (AUTH-10, mocked). Closes with "Password changed". |
+| INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ | `profile/screens/ProfileScreen`, `AccessScreen` | Profile (opened from the photo on Home) and Access are built: the patient card, membership, devices row, security, Access with the connected record systems, and **Download my record** (ME-01, ME-03, ME-04, mocked). The story also names goals and payment: those are member pages, not in the Milestone 1 design, so they aren't built. The Face ID switch only remembers its state while the page is open. The photo shows initials until ME-01 sends one. |
+| INLAY-484 | Your Doctor & Practice | INLAY-491 | ✅ | ⬜ | `profile/screens/ProfileScreen` | Profile → **Your doctor and practice**: the physician and the practice, with **Call** dialling the practice (ME-02, mocked). |
 
 ## Milestone 2: To do
 

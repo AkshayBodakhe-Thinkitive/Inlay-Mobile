@@ -6,7 +6,7 @@ import Button from '@/shared/components/Button/Button';
 import Divider from '@/shared/components/Divider/Divider';
 import FormError from '@/shared/components/FormError/FormError';
 import { IconFaceId, IconMail } from '@/shared/components/Icons/Icons';
-import PasswordInput from '../components/PasswordInput/PasswordInput';
+import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import TextButton from '@/shared/components/TextButton/TextButton';
 import TextInput, { type AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import { ENABLE_FACE_ID_SIGN_IN, ENABLE_FORGOT_PASSWORD } from '@/shared/config/env';

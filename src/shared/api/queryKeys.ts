@@ -6,6 +6,8 @@
  */
 export const QUERY_ROOTS = {
   home: ['home'],
+  me: ['me'],
+  notifications: ['notifications'],
   record: ['record'],
   medications: ['medications'],
   todo: ['todo'],

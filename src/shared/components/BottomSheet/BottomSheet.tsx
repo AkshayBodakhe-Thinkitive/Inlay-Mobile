@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors } from '@/shared/constants/colors';
@@ -12,16 +12,18 @@ type Props = {
   /** Beside the title, e.g. a status tag. */
   titleRight?: ReactNode;
   onClose: () => void;
+  /** Lifts the sheet over the keyboard, for a sheet with text fields. */
+  avoidKeyboard?: boolean;
   children: ReactNode;
 };
 
 /** A bottom sheet over the page. Closed by a tap outside it or the system back; the scrim fills the whole screen. */
-export default function BottomSheet({ visible, title, titleRight, onClose, children }: Props) {
+export default function BottomSheet({ visible, title, titleRight, onClose, avoidKeyboard, children }: Props) {
   const insets = useSafeAreaInsets();
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.root}>
+      <KeyboardAvoidingView style={styles.root} behavior={avoidKeyboard ? 'padding' : undefined} enabled={!!avoidKeyboard}>
         <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.handle} />
@@ -39,7 +41,7 @@ export default function BottomSheet({ visible, title, titleRight, onClose, child
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

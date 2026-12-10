@@ -8,8 +8,8 @@ import type { AuthResult } from './AuthResult'
 import type { ErrorEnvelope } from './ErrorEnvelope'
 
 /**
- * @description `status` tells the frontend the next screen:
- * authenticated -> done; mfa_required -> 2FA code screen; mfa_setup_required -> 2FA setup.
+ * @description `status` tells the frontend the next screen: authenticated -> done; mfa_required -> 2FA
+ * code screen; mfa_setup_required -> 2FA setup; password_setup_required -> create password.
  * @type object
  */
 export type AuthActivateAccountCreateStatus200 = AuthResult

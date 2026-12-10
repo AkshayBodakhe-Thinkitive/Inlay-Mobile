@@ -4,7 +4,7 @@
 */
 
 /**
- * @description Patient app: the invitation code, the date of birth on file and a password (B.5.13).
+ * @description Patient app, step 1: the invitation code and the date of birth on file (no password).
  * @type object
  */
 export type PatientActivate = {
@@ -27,9 +27,4 @@ export type PatientActivate = {
    * @type string
    */
   code: string;
-  /**
-   * @description New password, or the current one
-   * @type string
-   */
-  password: string;
 }

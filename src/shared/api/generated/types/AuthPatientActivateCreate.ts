@@ -8,8 +8,8 @@ import type { ErrorEnvelope } from './ErrorEnvelope'
 import type { PatientActivate } from './PatientActivate'
 
 /**
- * @description `status` tells the frontend the next screen:
- * authenticated -> done; mfa_required -> 2FA code screen; mfa_setup_required -> 2FA setup.
+ * @description `status` tells the frontend the next screen: authenticated -> done; mfa_required -> 2FA
+ * code screen; mfa_setup_required -> 2FA setup; password_setup_required -> create password.
  * @type object
  */
 export type AuthPatientActivateCreateStatus200 = AuthResult
@@ -30,7 +30,7 @@ export type AuthPatientActivateCreateStatus200 = AuthResult
 export type AuthPatientActivateCreateStatusDefault = ErrorEnvelope
 
 /**
- * @description Patient app: the invitation code, the date of birth on file and a password (B.5.13).
+ * @description Patient app, step 1: the invitation code and the date of birth on file (no password).
  * @type object
  */
 export type AuthPatientActivateCreateBody = PatientActivate

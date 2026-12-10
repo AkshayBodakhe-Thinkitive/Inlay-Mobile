@@ -8,8 +8,9 @@ import type { AuthPatientActivateCreateOptions, AuthPatientActivateCreateRespons
 import { client, unwrapResult } from '../.kubb/client'
 
 /**
- * @description Any wrong part (code, date of birth, current password) is the same 400 invalid_code.
- * @summary Patient app: activate account
+ * @description Step 1. Any wrong part (email, code, date of birth) is the same 400 invalid_code. A new
+ * person gets password_setup_required + activation_token; an existing login is signed in.
+ * @summary Patient app: verify the invitation
  * {@link /api/v1/auth/patient/activate/}
  */
 export function authPatientActivateCreate<ThrowOnError extends boolean = true>(options: Options<AuthPatientActivateCreateOptions, ThrowOnError>): Promise<UnwrappedResult<AuthPatientActivateCreateResponses, ThrowOnError>> {
