@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
+import { logOut } from '@/features/auth/services/authService';
 import { clearQueryCache } from '@/shared/api/queryClient';
 import { SessionProvider } from '@/shared/context/SessionContext';
-import { clearSession, loadSession, saveSession } from '@/shared/services/sessionStore';
+import { loadSession, saveSession } from '@/shared/services/sessionStore';
 
 import AppNavigator from './AppNavigator';
 import AuthNavigator from './AuthNavigator';
@@ -10,24 +11,30 @@ import OnboardingNavigator from './OnboardingNavigator';
 
 type Session = 'signedOut' | 'onboarding' | 'ready';
 
-// Placeholder until the auth store exists: swap this state for the real session.
-// Mock mode sends every sign-in through onboarding; a real isNewPatient flag replaces that.
+// Activation leads into first-time setup; a sign-in goes straight to Home.
+// TODO: send a returning patient who never finished setup back into it, once the backend says so.
 // TEMPORARY: the step is saved (sessionStore), so a relaunch stays signed in until Log out.
 export default function RootNavigator() {
-  const [session, setSession] = useState<Session>(() => loadSession() ?? 'signedOut');
+  const [saved] = useState(loadSession);
+  const [session, setSession] = useState<Session>(
+    saved === 'onboarding' || saved === 'ready' ? saved : 'signedOut',
+  );
+  // Anyone signed in here before (saved anything) gets Sign in, not Activate, when signed out.
+  const [returning, setReturning] = useState(saved !== null);
   // Finishing setup is the patient's first arrival on Home, so the welcome video shows then.
   // TODO: remember that it was seen once there is somewhere to store it ("closed for good").
   const [welcome, setWelcome] = useState(false);
 
   const go = (next: Session) => {
-    if (next === 'signedOut') clearSession();
-    else saveSession(next);
+    saveSession(next === 'signedOut' ? 'returning' : next);
     setSession(next);
   };
 
   const signOut = () => {
+    void logOut(); // forgets the tokens, then ends the session on the server (never throws)
     clearQueryCache();
     setWelcome(false);
+    setReturning(true);
     go('signedOut');
   };
 
@@ -48,5 +55,10 @@ export default function RootNavigator() {
       />
     );
   }
-  return <AuthNavigator onSignIn={() => go('onboarding')} />;
+  return (
+    <AuthNavigator
+      returning={returning}
+      onSignedIn={(firstTime) => go(firstTime ? 'onboarding' : 'ready')}
+    />
+  );
 }

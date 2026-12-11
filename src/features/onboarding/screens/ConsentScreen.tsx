@@ -5,6 +5,7 @@ import type { OnboardingScreenProps } from "@/navigation/types";
 import { IconFlask, IconLock } from "@/shared/components/Icons/Icons";
 import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
+import { usePatientDetails } from "@/shared/hooks/usePatient";
 
 import ConsentCheck from "../components/ConsentCheck/ConsentCheck";
 import DetailRow from "../components/DetailRow/DetailRow";
@@ -14,7 +15,6 @@ import OnboardingScreen from "../components/OnboardingScreen/OnboardingScreen";
 import ShieldArt from "../components/ShieldArt/ShieldArt";
 import { DOC_TITLES } from "../constants";
 import { useConsent } from "../hooks/useConsent";
-import { MOCK_PROFILE } from "../mock/onboardingMocks";
 import { getLegalDoc } from "../services/onboardingService";
 import type { LegalDocKey } from "../types";
 
@@ -25,6 +25,7 @@ export default function ConsentScreen({
 }: OnboardingScreenProps<"Consent">) {
   const form = useConsent(() => navigation.navigate("ConnectRecords"));
   const [open, setOpen] = useState<Open>(null);
+  const practice = usePatientDetails().data?.practiceName;
 
   const docKey = open && open !== "records" ? open : null;
   const loadDoc = useCallback(
@@ -55,7 +56,7 @@ export default function ConsentScreen({
           icon={IconLock}
           label="Who sees them"
           strongLabel
-          value={`You and ${MOCK_PROFILE.clinicName}`}
+          value={`You and ${practice ?? "your clinic"}`}
         />
         <DetailRow
           divider

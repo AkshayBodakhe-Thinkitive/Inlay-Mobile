@@ -3,30 +3,31 @@ import { StyleSheet, View } from 'react-native';
 
 import AuthScreen from '../components/AuthScreen/AuthScreen';
 import Button from '@/shared/components/Button/Button';
-import FormError from '@/shared/components/FormError/FormError';
 import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import type { AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import type { AuthScreenProps } from '@/navigation/types';
 
 import { useSetPassword } from '../hooks/useSetPassword';
 
-export default function SetPasswordScreen({ navigation, route }: AuthScreenProps<'SetPassword'>) {
-  const confirmRef = useRef<AppTextInputRef>(null);
-  const { email } = route.params;
+type Props = AuthScreenProps<'SetPassword'> & { onSignIn: () => void };
 
-  // The account is now active but signed out: the patient signs in once with the new
-  // password. Reset the stack so Back never returns here or to the code.
-  const form = useSetPassword(() =>
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Login', params: { created: true, email } }],
-    }),
-  );
+export default function SetPasswordScreen({ navigation, route, onSignIn }: Props) {
+  const confirmRef = useRef<AppTextInputRef>(null);
+  const { email, activationToken } = route.params;
+
+  // Setting the password activates the account and signs the patient in, straight on to
+  // first-time setup. If the backend asks for a 2FA code first, that comes in between.
+  const form = useSetPassword(activationToken, {
+    onSignedIn: onSignIn,
+    onCode: (mfaToken) => navigation.navigate('TwoFactor', { mfaToken, email, firstTime: true }),
+  });
 
   return (
-    <AuthScreen title="Create your password">
+    <AuthScreen
+      title="Create your password"
+      error={form.errors.form}
+      onErrorHide={form.clearFormError}>
       <View style={styles.stack}>
-        <FormError message={form.errors.form} />
         <PasswordInput
           label="New password"
           required

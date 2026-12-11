@@ -9,9 +9,18 @@
     "ios": {
       "bundleIdentifier": "com.akshay-expo3107.Inlay",
       "appleTeamId": "64G8U6DVL7",
+      "supportsTablet": true,
       "icon": {
         "light": "./assets/images/icon-light.png",
         "dark": "./assets/images/icon.png"
+      },
+      "infoPlist": {
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       }
     },
     "android": {
@@ -42,7 +51,8 @@
             "extraProguardRules": "# expo-gl: Expo creates GLView by reflection (its constructor), and the native code looks up GLContext.flush() by name. R8 removes both otherwise, and the app crashes when the AI orb draws.\n-keep class expo.modules.gl.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }"
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "reactCompiler": true

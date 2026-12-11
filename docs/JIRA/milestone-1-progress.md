@@ -2,7 +2,7 @@
 
 Tracks the development of every Milestone 1 story, one row each. The story list and full user-story text are in [milestone-1-mobile-tickets.md](milestone-1-mobile-tickets.md).
 
-Last updated: 2026-12-09.
+Last updated: 2026-12-10.
 
 ## How to read it
 
@@ -16,12 +16,12 @@ Last updated: 2026-12-09.
 
 | | Done | Of |
 |---|---|---|
-| Static UI | **21** | 31 |
+| Static UI | **22** | 31 |
 | BE integration | **0** | 31 |
 
 | Area | Static UI | BE integration |
 |---|---|---|
-| Getting in | 4 / 9 | 0 / 9 |
+| Getting in | 5 / 9 | 0 / 9 |
 | Consent | 2 / 2 | 0 / 2 |
 | First-time setup | 3 / 4 | 0 / 4 |
 | Devices | 0 / 2 | 0 / 2 |
@@ -35,13 +35,13 @@ Last updated: 2026-12-09.
 |---|---|---|---|---|---|---|
 | INLAY-368 | Register via invite | INLAY-382 | ⬜ | ⬜ |  | The entry screen is Activate account (INLAY-370). Opening the app from the invite link (a deep link) isn't built. |
 | INLAY-369 | Invitation Email | INLAY-384 | ⬜ | ⬜ |  | The email is sent by the backend. There's no screen in the app for it. |
-| INLAY-370 | Activate Account | INLAY-386 | ✅ | ⬜ | `auth/screens/ActivateAccountScreen` | Email, date of birth and 6-digit code. Checks against mock data only. |
+| INLAY-370 | Activate Account | INLAY-386 | ✅ | ⬜ | `auth/screens/ActivateAccountScreen` | Email, date of birth and 6-digit code. Wired to AUTH-01 (`/api/v1/auth/patient/activate/`) behind `EXPO_PUBLIC_USE_MOCK_AUTH`; wrong details checked against the real backend. Still to test: a real invitation end to end. An invitation for an existing login opens Sign in. |
 | INLAY-371 | Download App | INLAY-388 | ⬜ | ⬜ |  | The store links live in the invitation email. There's no in-app screen. |
-| INLAY-372 | Identity verification | INLAY-390 | ✅ | ⬜ | `onboarding/screens/AboutYouScreen` | "Is this you?" confirms the patient's details. Activate account also checks email, date of birth and code. |
-| INLAY-374 | Create Password | INLAY-394 | ✅ | ⬜ | `auth/screens/SetPasswordScreen` | Enter and confirm, with show/hide. |
-| INLAY-373 | 2FA / login | INLAY-392 | ⬜ | ⬜ | `auth/screens/LoginScreen` | Email and password sign-in is built. The 2FA code step and Face ID sign-in are not (the Face ID button does nothing, behind a flag). |
-| INLAY-377 | Forgot Password | INLAY-400 | ⬜ | ⬜ |  | The "Forgot password?" link is on the sign-in screen behind a flag but does nothing. There are no reset screens. |
-| INLAY-378 | Log Out | INLAY-402 | ✅ | ⬜ | `profile/components/LogOutDialog` | Profile → **Log out** asks "Are you sure you want to log out?", then ends the saved session, clears cached data and returns to the start. AUTH-09 isn't called yet: the app has no tokens to revoke. The dialog says the email and password are needed again, not the design's OTP, because 2FA isn't built. |
+| INLAY-372 | Identity verification | INLAY-390 | ✅ | ⬜ | `onboarding/screens/AboutYouScreen` | "Is this you?" confirms the patient's details. Activate account also checks email, date of birth and code. **APIs wired:** the details come from `GET /api/v1/patient/me/` (ONB-02) and **Continue** calls `POST /api/v1/patient/me/confirmation/` (ONB-03), through the shared `usePatientDetails` (also used by the Home greeting, Profile and the consent screen). The app sends `Tenant-Name` (the practice from sign-in). Tested in mock mode; the real backend refuses without a token (`400 tenant_header_missing` without the header). **Left:** test with a real signed-in patient, then mark BE ✅. Curls in `docs/BE_docs/api-curls.md`. |
+| INLAY-374 | Create Password | INLAY-394 | ✅ | ⬜ | `auth/screens/SetPasswordScreen` | Enter and confirm, with show/hide. Wired to AUTH-02 (`/api/v1/auth/patient/activate/password/`) with the activation token; a server password rule shows under the field, an expired step says to go back. Setting the password signs the patient in and goes straight to first-time setup ("Is this you?"), with no Sign in step; a 2FA code comes first if the backend asks. Still to test with a real invitation. |
+| INLAY-373 | 2FA / login | INLAY-392 | ⬜ | ⬜ | `auth/screens/LoginScreen`, `TwoFactorScreen` | Email and password sign-in (AUTH-03) and the 2FA code screen "Check your email" (AUTH-04, Resend code AUTH-05 after 30 s) are built and wired; tokens go to the Keychain / Keystore (`expo-secure-store`) and the 2FA device token skips the code for 7 days. Sign in → 2FA → Home (setup is only reached through activation). The 2FA screen has no design yet: it follows Activate. Wrong password checked against the real backend. Left: Face ID (the Sign in button was removed until it's built; Profile's switch is behind a flag), token refresh (AUTH-06), and a real end-to-end test. TEMPORARY for dev/testing: a long press on the Sign in title opens Activate (remove before release). |
+| INLAY-377 | Forgot Password | INLAY-400 | ✅ | ⬜ | `auth/screens/ForgotPasswordScreen`, `ResetPasswordScreen` | Sign in → **Forgot password?** (no longer behind a flag) → email → **Send code** (AUTH-07) → code + new password + confirm, with **Resend code** after 30 s → **Reset password** (AUTH-08) → Sign in with the email filled in and "Password changed". Not designed yet: built like the other sign-in screens. Tested against the real backend: AUTH-07 answers 202 and a wrong code shows the backend's error. Still to test: a real reset end to end. Curls in `docs/BE_docs/api-curls.md`. |
+| INLAY-378 | Log Out | INLAY-402 | ✅ | ⬜ | `profile/components/LogOutDialog` | Profile → **Log out** asks "Are you sure you want to log out?", then forgets the stored tokens, ends the session on the server (AUTH-09, when auth isn't mocked), clears cached data and opens Sign in. The device remembers someone signed in before, so later launches open Sign in, not Activate. The dialog says the email and password are needed again, not the design's OTP, because 2FA isn't built. |
 
 ## Consent
 
@@ -92,8 +92,8 @@ Last updated: 2026-12-09.
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
 | INLAY-482 | Change password | INLAY-487 | ✅ | ⬜ | `profile/components/ChangePasswordSheet`, `auth/hooks/useChangePassword` | Profile → **Change password** sheet: current, new and confirm, with the activation rules; a wrong current password is refused (AUTH-10, mocked). Closes with "Password changed". |
-| INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ | `profile/screens/ProfileScreen`, `AccessScreen` | Profile (opened from the photo on Home) and Access are built: the patient card, membership, devices row, security, Access with the connected record systems, and **Download my record** (ME-01, ME-03, ME-04, mocked). The story also names goals and payment: those are member pages, not in the Milestone 1 design, so they aren't built. The Face ID switch only remembers its state while the page is open. The photo shows initials until ME-01 sends one. |
-| INLAY-484 | Your Doctor & Practice | INLAY-491 | ✅ | ⬜ | `profile/screens/ProfileScreen` | Profile → **Your doctor and practice**: the physician and the practice, with **Call** dialling the practice (ME-02, mocked). |
+| INLAY-483 | Profile & connections | INLAY-489 | ⬜ | ⬜ | `profile/screens/ProfileScreen`, `AccessScreen` | Profile (opened from the photo on Home) and Access are built: the patient card, membership, devices row, security, Access with the connected record systems, and **Download my record** (ME-01, ME-03, ME-04, mocked). The story also names goals and payment: those are member pages, not in the Milestone 1 design, so they aren't built. The Face ID switch only remembers its state while the page is open. The photo shows initials until ME-01 sends one. **APIs wired:** the name and email on the Profile card come from `GET /api/v1/patient/me/` (ONB-02), and the Home greeting and initials too (Home no longer shows a stock photo). Membership, sharing, photo, connections and the export (ME-01, ME-03, ME-04, CON-01) have no backend API yet and stay mocked. |
+| INLAY-484 | Your Doctor & Practice | INLAY-491 | ✅ | ⬜ | `profile/screens/ProfileScreen` | Profile → **Your doctor and practice**: the physician and the practice, with **Call** dialling the practice. **API wired:** `GET /api/v1/patient/care-team/` (ME-02), also used for the "call us" line when a medicine's side effect is reported (it used a hard-coded practice before). Tested in mock mode. **Left:** test with a real signed-in patient, then mark BE ✅. |
 
 ## Milestone 2: To do
 

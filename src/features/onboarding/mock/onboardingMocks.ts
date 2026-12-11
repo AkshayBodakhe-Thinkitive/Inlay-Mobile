@@ -1,22 +1,9 @@
 import type {
   LegalDoc,
   LegalDocKey,
-  PatientProfile,
   RecordSource,
   RecordSummary,
 } from '../types';
-
-// Sample patient from the app spec. Used until the clinic-records API exists.
-export const MOCK_PROFILE: PatientProfile = {
-  fullName: 'Olivia Bennett',
-  preferredName: 'Liv',
-  sex: 'Female',
-  dateOfBirth: '03/14/1981',
-  phone: '(619) 555-0143',
-  email: 'olivia.bennett@example.com',
-  addressLines: ['2140 Coast Boulevard, Apt 3', 'Del Mar, CA 92014'],
-  clinicName: 'Harborview Longevity Clinic',
-};
 
 export const MOCK_RECORD_TYPES = [
   'Visits',

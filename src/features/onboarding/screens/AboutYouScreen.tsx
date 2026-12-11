@@ -11,12 +11,13 @@ import {
 } from "@/shared/components/Icons/Icons";
 import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
+import { formatPhone } from "@/shared/utils/phone";
 
 import DetailRow from "../components/DetailRow/DetailRow";
 import InfoCard from "../components/InfoCard/InfoCard";
 import OnboardingScreen from "../components/OnboardingScreen/OnboardingScreen";
 import { useAboutYou } from "../hooks/useAboutYou";
-import { ageFrom, initials, longDate } from "../utils/age";
+import { initials, longDate } from "../utils/age";
 
 export default function AboutYouScreen({
   navigation,
@@ -46,8 +47,15 @@ export default function AboutYouScreen({
               <View style={styles.identityText}>
                 <Text style={styles.name}>{profile.fullName}</Text>
                 <Text style={styles.meta}>
-                  Goes by {profile.preferredName} • {profile.sex} •{" "}
-                  {ageFrom(profile.dateOfBirth)} years
+                  {[
+                    profile.preferredName
+                      ? `Goes by ${profile.preferredName}`
+                      : undefined,
+                    profile.sex,
+                    `${profile.age} years`,
+                  ]
+                    .filter(Boolean)
+                    .join(" • ")}
                 </Text>
               </View>
               <View style={styles.tag}>
@@ -69,7 +77,9 @@ export default function AboutYouScreen({
               divider
               icon={IconPhone}
               label="Mobile phone"
-              value={profile.phone}
+              value={
+                profile.mobilePhone ? formatPhone(profile.mobilePhone) : "Not on file"
+              }
             />
             <DetailRow
               emphasis
@@ -83,7 +93,11 @@ export default function AboutYouScreen({
               divider
               icon={IconPin}
               label="Home address"
-              value={profile.addressLines}
+              value={
+                profile.addressLines.length
+                  ? profile.addressLines
+                  : "Not on file"
+              }
             />
           </InfoCard>
 
@@ -92,7 +106,7 @@ export default function AboutYouScreen({
             <DetailRow
               icon={IconClinic}
               label="Shares your record with you"
-              value={profile.clinicName}
+              value={profile.practiceName}
               emphasis
             />
           </InfoCard>

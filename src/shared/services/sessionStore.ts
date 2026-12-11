@@ -7,14 +7,18 @@ import { File, Paths } from 'expo-file-system';
  * returns tokens. The web build uses sessionStore.web.ts.
  */
 
-/** A signed-in patient's step. Signed out is the absence of a saved session. */
-export type SavedSession = 'onboarding' | 'ready';
+/**
+ * A signed-in patient's step, or `returning`: signed out, but someone has signed in on this
+ * device before, so the app opens at Sign in instead of Activate. Nothing saved = a new install.
+ */
+export type SavedSession = 'returning' | 'onboarding' | 'ready';
 
 const file = () => new File(Paths.document, 'session.json');
 
-const isSaved = (v: unknown): v is SavedSession => v === 'onboarding' || v === 'ready';
+const isSaved = (v: unknown): v is SavedSession =>
+  v === 'returning' || v === 'onboarding' || v === 'ready';
 
-/** The saved step, or null when signed out or the file can't be read. */
+/** The saved step, or null on a new install or when the file can't be read. */
 export function loadSession(): SavedSession | null {
   try {
     const f = file();

@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconBellOutline } from '@/shared/components/Icons/Icons';
@@ -6,10 +6,11 @@ import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
 
-const PHOTO = require('../../../../../assets/images/patient-avatar.jpg');
-
 type Props = {
+  /** The name to greet by. */
   name: string;
+  /** Shown in the circle until the patient has a photo (no photo API yet). */
+  initials: string;
   unread: number;
   onProfile?: () => void;
   onNotifications?: () => void;
@@ -21,8 +22,8 @@ export function greetingFor(now: Date = new Date()) {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-/** The white bar on top of Home: the patient's photo, a greeting by the hour, and the bell. */
-export default function HomeHeader({ name, unread, onProfile, onNotifications }: Props) {
+/** The white bar on top of Home: the patient's initials, a greeting by the hour, and the bell. */
+export default function HomeHeader({ name, initials, unread, onProfile, onNotifications }: Props) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -34,11 +35,11 @@ export default function HomeHeader({ name, unread, onProfile, onNotifications }:
           accessibilityLabel="Your profile"
           hitSlop={4}
           style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}>
-          <Image source={PHOTO} style={styles.photo} accessibilityIgnoresInvertColors />
+          <Text style={styles.initials}>{initials}</Text>
         </Pressable>
         <View style={styles.names}>
           <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
-            {`${greetingFor()}, ${name}`}
+            {name ? `${greetingFor()}, ${name}` : greetingFor()}
           </Text>
           <Text style={Type.label}>Here’s what’s important today.</Text>
         </View>
@@ -85,8 +86,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.rule,
     backgroundColor: Colors.primaryTint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  photo: { width: '100%', height: '100%' },
+  initials: { fontFamily: FontFamily.semibold, fontSize: 15, lineHeight: 20, color: Colors.inkPrimary },
   // minWidth 0 lets a longer greeting wrap instead of pushing the bell off.
   names: { flex: 1, minWidth: 0, gap: 2 },
   name: { ...Type.section, color: Colors.content },

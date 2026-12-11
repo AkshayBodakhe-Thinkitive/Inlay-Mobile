@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useCareTeam, usePatientDetails } from '@/shared/hooks/usePatient';
 
 import {
-  getCareTeam,
   getConnections,
   getMe,
   getSharing,
@@ -13,16 +13,9 @@ import {
 
 const KEYS = {
   me: QUERY_ROOTS.me,
-  careTeam: [...QUERY_ROOTS.me, 'care-team'],
   connections: [...QUERY_ROOTS.me, 'connections'],
   sharing: [...QUERY_ROOTS.me, 'consent'],
 } as const;
-
-/** "+18585550100" → "(858) 555-0100". Anything that isn't a US number is shown as given. */
-export function formatPhone(e164: string) {
-  const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164);
-  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : e164;
-}
 
 /** "2026-11-23T10:20:00Z" → "Nov 23" this year, "Nov 23, 2025" before it. */
 export function shortDate(iso: string, now = new Date()) {
@@ -36,13 +29,15 @@ export function shortDate(iso: string, now = new Date()) {
 
 /** Everything Profile shows: who the patient is, their doctor and practice, and what's connected. */
 export function useProfile() {
+  const details = usePatientDetails();
   const me = useQuery({ queryKey: KEYS.me, queryFn: getMe });
-  const careTeam = useQuery({ queryKey: KEYS.careTeam, queryFn: getCareTeam });
+  const careTeam = useCareTeam();
   const connections = useQuery({ queryKey: KEYS.connections, queryFn: getConnections });
   const c = connections.data;
   return {
-    loading: me.isPending,
-    failed: me.isError,
+    loading: details.isPending || me.isPending,
+    failed: details.isError || me.isError,
+    details: details.data,
     me: me.data,
     careTeam: careTeam.data,
     /** Undefined until it has loaded. */

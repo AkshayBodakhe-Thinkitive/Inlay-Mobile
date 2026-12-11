@@ -6,6 +6,12 @@ export const Space = {
   stack: 4,
 } as const;
 
+/** Widths that keep the layout phone-shaped on a tablet or the web. */
+export const Width = {
+  /** The content column: pages, setup screens and sheets centre at this width plus their padding. */
+  column: 420,
+} as const;
+
 export const Radius = {
   /** Text fields and form error boxes. */
   touch: 12,

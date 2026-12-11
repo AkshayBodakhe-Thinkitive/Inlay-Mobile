@@ -1,14 +1,3 @@
-export type PatientProfile = {
-  fullName: string;
-  preferredName: string;
-  sex: string;
-  dateOfBirth: string; // MM/DD/YYYY
-  phone: string;
-  email: string;
-  addressLines: string[];
-  clinicName: string;
-};
-
 export type LegalDocKey = 'authorization' | 'privacy' | 'terms' | 'labRequest' | 'messaging';
 
 export type LegalDoc = { key: LegalDocKey; title: string; body: string };

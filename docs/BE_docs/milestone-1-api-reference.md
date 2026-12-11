@@ -84,19 +84,19 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | ID | Method | Path | What it does | Stories (INLAY-) |
 |---|---|---|---|---|
 | [INV-01](#inv-01--post-apiinternalinvitations) | POST | `/api/internal/invitations` | Invite a patient (backend only) | 368, 369, 371 |
-| [AUTH-01](#auth-01--post-apiauthactivate) | POST | `/api/auth/activate` | Verify the invitation code | 370, 372 |
-| [AUTH-02](#auth-02--post-apiauthpassword) | POST | `/api/auth/password` | Set the password and activate the account | 374 |
-| [AUTH-03](#auth-03--post-apiauthsign-in) | POST | `/api/auth/sign-in` | Sign in | 373 |
-| [AUTH-04](#auth-04--post-apiauth2faverify) | POST | `/api/auth/2fa/verify` | Verify the 2FA code | 373 |
-| [AUTH-05](#auth-05--post-apiauth2faresend) | POST | `/api/auth/2fa/resend` | Send a new 2FA code | 373 |
+| [AUTH-01](#auth-01--post-apiv1authpatientactivate) | POST | `/api/v1/auth/patient/activate/` | Verify the invitation code | 370, 372 |
+| [AUTH-02](#auth-02--post-apiv1authpatientactivatepassword) | POST | `/api/v1/auth/patient/activate/password/` | Set the password and activate the account | 374 |
+| [AUTH-03](#auth-03--post-apiv1authpatientsign-in) | POST | `/api/v1/auth/patient/sign-in/` | Sign in | 373 |
+| [AUTH-04](#auth-04--post-apiv1authtwo-factorverify) | POST | `/api/v1/auth/two-factor/verify/` | Verify the 2FA code | 373 |
+| [AUTH-05](#auth-05--post-apiv1authtwo-factorcode) | POST | `/api/v1/auth/two-factor/code/` | Send a new 2FA code | 373 |
 | [AUTH-06](#auth-06--post-apiauthtokenrefresh) | POST | `/api/auth/token/refresh` | Refresh the session | 373 |
-| [AUTH-07](#auth-07--post-apiauthpasswordforgot) | POST | `/api/auth/password/forgot` | Start a password reset | 377 |
-| [AUTH-08](#auth-08--post-apiauthpasswordreset) | POST | `/api/auth/password/reset` | Set a new password with the reset code | 377 |
-| [AUTH-09](#auth-09--post-apiauthsign-out) | POST | `/api/auth/sign-out` | Log out | 378 |
+| [AUTH-07](#auth-07--post-apiv1authforgot-password) | POST | `/api/v1/auth/forgot-password/` | Start a password reset | 377 |
+| [AUTH-08](#auth-08--post-apiv1authreset-password) | POST | `/api/v1/auth/reset-password/` | Set a new password with the reset code | 377 |
+| [AUTH-09](#auth-09--post-apiv1authlogout) | POST | `/api/v1/auth/logout/` | Log out | 378 |
 | [AUTH-10](#auth-10--post-apimepassword) | POST | `/api/me/password` | Change password | 482 |
 | [ONB-01](#onb-01--get-apionboardingstate) | GET | `/api/onboarding/state` | Where setup left off | 375 |
-| [ONB-02](#onb-02--get-apionboardingprofile) | GET | `/api/onboarding/profile` | The details the clinic holds | 372, 375 |
-| [ONB-03](#onb-03--post-apionboardingprofileconfirm) | POST | `/api/onboarding/profile/confirm` | Confirm "Is this you?" | 372, 375 |
+| [ONB-02](#onb-02--get-apiv1patientme) | GET | `/api/v1/patient/me/` | The patient's details | 372, 375 |
+| [ONB-03](#onb-03--post-apiv1patientmeconfirmation) | POST | `/api/v1/patient/me/confirmation/` | Confirm "Is this you?" | 372, 375 |
 | [ONB-04](#onb-04--get-apilegalkey) | GET | `/api/legal/{key}` | A legal document | 379, 410 |
 | [ONB-05](#onb-05--get-apionboardingrecord-types) | GET | `/api/onboarding/record-types` | What we collect | 379 |
 | [ONB-06](#onb-06--post-apionboardingconsent) | POST | `/api/onboarding/consent` | Sign the records consent | 379, 380 |
@@ -109,8 +109,8 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | [ONB-13](#onb-13--post-apionboardingcomplete) | POST | `/api/onboarding/complete` | Finish setup | 376, 671 |
 | [CON-01](#con-01--get-apimeconsent) | GET | `/api/me/consent` | Sharing status | 380, 483 |
 | [CON-02](#con-02--post-apimeconsentwithdraw) | POST | `/api/me/consent/withdraw` | Withdraw consent | 380 |
-| [ME-01](#me-01--get-apime) | GET | `/api/me` | The signed-in patient | 422, 423, 483 |
-| [ME-02](#me-02--get-apimecare-team) | GET | `/api/me/care-team` | Doctor and practice | 484 |
+| [ME-01](#me-01--get-apime) | GET | `/api/me` | The patient's account state | 422, 423, 483 |
+| [ME-02](#me-02--get-apiv1patientcare-team) | GET | `/api/v1/patient/care-team/` | Doctor and practice | 484 |
 | [ME-03](#me-03--get-apimeconnections) | GET | `/api/me/connections` | Connected sources | 483 |
 | [ME-04](#me-04--post-apimerecord-export) | POST | `/api/me/record-export` | Download my record | 483 |
 | [HOME-01](#home-01--get-apihome) | GET | `/api/home` | Home dashboard | 422, 427, 428, 429 |
@@ -231,7 +231,7 @@ The practice invites a patient. The backend creates a one-time activation code a
 - **Button link:** a universal link that opens the app when installed (`inlay://activate?email=<email>`), otherwise a page that points to the stores.
 - The email must not contain any health detail.
 
-### AUTH-01 · POST `/api/auth/activate`
+### AUTH-01 · POST `/api/v1/auth/patient/activate/`
 
 **Verify the invitation code**
 
@@ -239,7 +239,7 @@ The practice invites a patient. The backend creates a one-time activation code a
 - **Auth:** None (public)
 - **Screens:** Activate your account
 
-Checks the email, date of birth and the 6-digit code from the invitation. On success it returns a short-lived activation token that the next step (set password) must send back.
+Step 1 of activation. Checks the email, date of birth and the 6-digit code from the invitation. A new patient gets `password_setup_required` and an activation token for the next step; an invitation for a login that already exists signs it in instead.
 
 **Used for:** Activate your account: the **Verify code** button (also fired when the sixth digit is typed).
 
@@ -248,44 +248,45 @@ Checks the email, date of birth and the 6-digit code from the invitation. On suc
 ```json
 {
   "email": "olivia.bennett@example.com",
-  "dateOfBirth": "1981-03-14",
+  "date_of_birth": "1981-03-14",
   "code": "123456"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| email | string | yes | Trimmed, case-insensitive. |
-| dateOfBirth | string (YYYY-MM-DD) | yes | Must match the clinic's record. The app shows MM/DD/YYYY and converts. |
+| email | string | yes | Trimmed by the app. |
+| date_of_birth | string (YYYY-MM-DD) | yes | Must match the clinic's record. The app shows MM/DD/YYYY and converts. |
 | code | string | yes | Exactly 6 digits. |
 
 **Response `200`**
 
 ```json
 {
-  "activationToken": "act_3b9e...",
-  "expiresAt": "2026-12-04T10:15:00Z"
+  "status": "password_setup_required",
+  "activation_token": "act_3b9e..."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| activationToken | string | Single use. Valid for 15 minutes. Sent to AUTH-02. |
-| expiresAt | string (ISO 8601) | When the token stops working. |
+| status | string | `password_setup_required` for a new patient. Anything else means the login already exists: the app opens Sign in. |
+| activation_token | string | Sent to AUTH-02 with the new password. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | ACTIVATION_FAILED | Code does not match, date of birth does not match, or the code was already used or has expired. Use one code for all of these so nobody can probe which part was wrong. |
-| 429 | TOO_MANY_ATTEMPTS | Lock the invitation for 15 minutes after 5 wrong tries. Send `Retry-After`. |
+| 400 | invalid_code | Any wrong part (email, code, date of birth), or a used or expired code. One code for all, so nobody can probe which part was wrong. |
+| 409 | patient_in_other_practice | The invitation is for another practice. |
+| 429 | throttled | Too many requests. |
 
 **Notes**
 
-- **Changed from the app today:** the app currently expects no response body and sends the date as MM/DD/YYYY. It will be updated to read `activationToken` and send ISO dates.
-- Going back from Create password cancels the token, so the code must be entered again.
+- Every error uses the envelope `{ status, code, detail, errors, request_id }`.
+- Going back from Create password drops the token, so the code must be entered again.
 
-### AUTH-02 · POST `/api/auth/password`
+### AUTH-02 · POST `/api/v1/auth/patient/activate/password/`
 
 **Set the password and activate the account**
 
@@ -293,7 +294,7 @@ Checks the email, date of birth and the 6-digit code from the invitation. On suc
 - **Auth:** Activation token in the body
 - **Screens:** Create your password
 
-Saves the patient's first password and activates the account.
+Step 2 of activation. Saves the patient's first password, which activates the account and signs it in.
 
 **Used for:** Create your password: the **Set password** button.
 
@@ -301,31 +302,40 @@ Saves the patient's first password and activates the account.
 
 ```json
 {
-  "activationToken": "act_3b9e...",
+  "activation_token": "act_3b9e...",
   "password": "Correct-horse-battery-9!"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| activationToken | string | yes | From AUTH-01. |
-| password | string | yes | At least 12 characters, with upper and lower case letters, a number and a symbol. Never logged. |
+| activation_token | string | yes | From AUTH-01. |
+| password | string | yes | Confirm password is checked only in the app. Never logged. |
 
-**Response `204`:** no body.
+**Response `200`**
+
+```json
+{
+  "status": "authenticated",
+  "access": "eyJhbGciOi...",
+  "refresh": "eyJhbGciOi..."
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| (AuthResult) |  | Same shape as AUTH-03. `authenticated`: the app keeps the tokens and opens first-time setup. `mfa_required`: the 2FA screen (AUTH-04) first, then setup. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | WEAK_PASSWORD | Rules not met. Return the rules in `error.fields.password`. |
-| 401 | ACTIVATION_TOKEN_INVALID | Token expired, already used or unknown. The app sends the patient back to Activate. |
+| 400 | validation_error | Password rules not met: the message is in `errors[]` with `field: "password"`, shown under the field. |
+| 401 | session_expired / too_many_attempts | Token expired or the invite can no longer be used. The patient starts again at AUTH-01. |
+| 409 | patient_in_other_practice |  |
+| 429 | throttled |  |
 
-**Notes**
-
-- The patient is **not** signed in by this call. The app opens Sign in with the email filled in.
-- **Changed from the app today:** the app currently posts only `{ password }`. It will send the activation token too.
-
-### AUTH-03 · POST `/api/auth/sign-in`
+### AUTH-03 · POST `/api/v1/auth/patient/sign-in/`
 
 **Sign in**
 
@@ -333,7 +343,7 @@ Saves the patient's first password and activates the account.
 - **Auth:** None (public)
 - **Screens:** Sign in (Welcome back)
 
-Checks email and password. Returns tokens, or asks for a 2FA code first.
+Checks email and password. Returns the next step: an emailed 2FA code, or tokens when this phone is trusted.
 
 **Used for:** Sign in (Welcome back): the **Sign in** button.
 
@@ -343,8 +353,8 @@ Checks email and password. Returns tokens, or asks for a 2FA code first.
 {
   "email": "olivia.bennett@example.com",
   "password": "Correct-horse-battery-9!",
-  "deviceId": "6F1C2A9E-...",
-  "deviceName": "iPhone 16"
+  "remember_me": true,
+  "device_token": "dt_51a..."
 }
 ```
 
@@ -352,53 +362,41 @@ Checks email and password. Returns tokens, or asks for a 2FA code first.
 |---|---|---|---|
 | email | string | yes |  |
 | password | string | yes |  |
-| deviceId | string | yes | A stable id the app generates once per install. Lets the backend remember a trusted device and tie a refresh token to a phone. |
-| deviceName | string | no | For the patient's own list of signed-in devices. |
+| remember_me | boolean | no | The app always sends `true`: a phone stays signed in until Log out. |
+| device_token | string | no | From an earlier AUTH-04 on this phone. Skips 2FA for 7 days. |
+| organization_id | string | no | Only signs in at that practice. The app doesn't send it. |
 
 **Response `200`**
 
 ```json
 {
-  "status": "authenticated",
-  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-  "refreshToken": "rt_9f2c1d...",
-  "expiresIn": 900,
-  "tokenType": "Bearer",
-  "patient": {
-    "id": "pat_01HV8Y",
-    "firstName": "Olivia",
-    "preferredName": "Liv",
-    "email": "olivia.bennett@example.com"
-  },
-  "onboardingStep": "about"
+  "status": "mfa_required",
+  "mfa_token": "mfa_81c...",
+  "two_factor_method": "email"
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| status | "authenticated" \| "2fa_required" | When `2fa_required`, the body is the challenge instead of tokens (see below). |
-| accessToken | string | Short-lived (15 minutes). Sent as `Authorization: Bearer`. |
-| refreshToken | string | Long-lived, rotating, one per device. Stored by the app in secure storage. |
-| expiresIn | number | Seconds until the access token expires. |
-| patient | object | id, firstName, preferredName, email. |
-| onboardingStep | string | `about`, `consent`, `connect`, `contact`, `yourWhy`, `life`, `records` or `done`. The app opens that step, or Home when `done`. |
+| status | "authenticated" \| "mfa_required" \| "mfa_setup_required" | `mfa_required`: a code was emailed, go to AUTH-04. `authenticated`: tokens are in the body. `mfa_setup_required` is the staff authenticator setup; the app shows "Contact your practice". |
+| mfa_token | string | With `mfa_required`. Sent to AUTH-04 and AUTH-05. |
+| two_factor_method | "email" \| "totp" | Patients get `email`. |
+| access / refresh | string | With `authenticated`. Kept in the Keychain / Keystore; `access` is sent as `Authorization: Bearer`. |
+| user | object | id, email, scope, organization_id, role, practice_name, membership_id. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 401 | INVALID_CREDENTIALS | Wrong email or password. Same response for an unknown email. |
-| 423 | ACCOUNT_LOCKED | Too many failed tries. Include `unlocksAt`. |
-| 403 | NOT_ACTIVATED | The patient was invited but never set a password. |
-| 429 | RATE_LIMITED |  |
+| 401 | invalid_credentials | Wrong email or password. Same response for an unknown email. |
+| 403 | account_deactivated / patient_inactive / patient_app_disabled | The app says the account isn't active. |
+| 429 | throttled |  |
 
 **Notes**
 
-- **2FA variant:** when a code is needed the response is `{ "status": "2fa_required", "challengeId": "chl_81c", "channel": "sms", "maskedDestination": "+1 ••• ••• 0143", "expiresIn": 300 }` and the patient continues with AUTH-04.
-- **Open question:** is 2FA always on, or only on a new device? See the open questions in the API reference.
-- **Changed from the app today:** the app currently expects an empty success. It will store the tokens and attach them to every call.
+- **Open question:** the response doesn't say whether the patient finished first-time setup. The app opens setup only after activation (AUTH-02); a sign-in goes to Home, so a patient who quit setup half way never returns to it.
 
-### AUTH-04 · POST `/api/auth/2fa/verify`
+### AUTH-04 · POST `/api/v1/auth/two-factor/verify/`
 
 **Verify the 2FA code**
 
@@ -408,56 +406,47 @@ Checks email and password. Returns tokens, or asks for a 2FA code first.
 
 Completes a sign-in that asked for a 2FA code.
 
-**Used for:** The 2FA code screen (not designed yet): the **Verify** button.
+**Used for:** The 2FA screen (Check your email): the **Verify** button, also fired when the sixth digit is typed.
 
 **Request body**
 
 ```json
 {
-  "challengeId": "chl_81c",
-  "code": "482913",
-  "trustDevice": true
+  "mfa_token": "mfa_81c...",
+  "code": "482913"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| challengeId | string | yes | From AUTH-03. |
+| mfa_token | string | yes | From AUTH-03. |
 | code | string | yes | 6 digits. |
-| trustDevice | boolean | no | Skip 2FA on this device for 30 days. |
 
 **Response `200`**
 
 ```json
 {
   "status": "authenticated",
-  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-  "refreshToken": "rt_9f2c1d...",
-  "expiresIn": 900,
-  "tokenType": "Bearer",
-  "patient": {
-    "id": "pat_01HV8Y",
-    "firstName": "Olivia",
-    "preferredName": "Liv",
-    "email": "olivia.bennett@example.com"
-  },
-  "onboardingStep": "about"
+  "access": "eyJhbGciOi...",
+  "refresh": "eyJhbGciOi...",
+  "device_token": "dt_51a..."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| (same as AUTH-03) |  | Tokens, patient and onboardingStep. |
+| access / refresh | string | Kept in the Keychain / Keystore. |
+| device_token | string | Kept on the phone (even after Log out) and sent with the next AUTH-03 to skip 2FA for 7 days. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | INVALID_CODE | Wrong code. Include `attemptsLeft`. |
-| 410 | CHALLENGE_EXPIRED | The code timed out. The patient asks for a new one. |
-| 429 | TOO_MANY_ATTEMPTS |  |
+| 400 | invalid_code | Wrong code. The code box is cleared. |
+| 401 | session_expired / too_many_attempts | The step expired. The patient goes back to Sign in. |
+| 429 | throttled |  |
 
-### AUTH-05 · POST `/api/auth/2fa/resend`
+### AUTH-05 · POST `/api/v1/auth/two-factor/code/`
 
 **Send a new 2FA code**
 
@@ -465,41 +454,40 @@ Completes a sign-in that asked for a 2FA code.
 - **Auth:** Challenge id in the body
 - **Screens:** 2FA code
 
-Sends another code for the same challenge.
+Emails another code for the same sign-in.
 
-**Used for:** The 2FA code screen: the **Send a new code** link.
+**Used for:** The 2FA screen: **Resend code**, available 30 seconds after the last code.
 
 **Request body**
 
 ```json
 {
-  "challengeId": "chl_81c"
+  "mfa_token": "mfa_81c..."
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| challengeId | string | yes | From AUTH-03. |
+| mfa_token | string | yes | From AUTH-03. |
 
-**Response `200`**
+**Response `202`**
 
 ```json
 {
-  "challengeId": "chl_81c",
-  "expiresIn": 300,
-  "resendAvailableIn": 30
+  "detail": "If allowed, a new code was sent."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| resendAvailableIn | number | Seconds before the next resend is allowed. |
+| detail | string | The same 202 whether or not an email went out (cooldown, daily cap). |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 429 | RATE_LIMITED | Resent too soon. |
+| 401 | session_expired | The step expired. The patient goes back to Sign in. |
+| 429 | throttled |  |
 
 ### AUTH-06 · POST `/api/auth/token/refresh`
 
@@ -553,7 +541,7 @@ Swaps a refresh token for a new access token. Also the call behind **Sign in wit
 - **Idle timeout:** the spec signs a patient out after 15 minutes with no taps. The app enforces it on the phone; the backend should also expire the session after 15 minutes without an authenticated call.
 - **Face ID** needs no other endpoint: it only unlocks the stored refresh token on the phone.
 
-### AUTH-07 · POST `/api/auth/password/forgot`
+### AUTH-07 · POST `/api/v1/auth/forgot-password/`
 
 **Start a password reset**
 
@@ -561,9 +549,9 @@ Swaps a refresh token for a new access token. Also the call behind **Sign in wit
 - **Auth:** None (public)
 - **Screens:** Forgot and reset password
 
-Emails a reset code to the patient. Always answers the same, so it can't be used to find out which emails have an account.
+Emails a 6-digit reset code. Always answers the same, so it can't be used to find out which emails have an account.
 
-**Used for:** Forgot password screen (not designed yet): the **Send reset code** button.
+**Used for:** Forgot your password?: the **Send code** button. Also **Resend code** on Set a new password (every 30 seconds).
 
 **Request body**
 
@@ -575,22 +563,25 @@ Emails a reset code to the patient. Always answers the same, so it can't be used
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| email | string | yes |  |
+| email | string | yes | Trimmed by the app. |
+| organization_id | string | no | Left out: blank means the patient app. |
 
-**Response `202`:** no body.
+**Response `202`**
+
+```json
+{
+  "detail": "If the account exists, a reset code has been sent to the email."
+}
+```
+
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 429 | RATE_LIMITED | Max 5 requests an hour per email and per IP. |
+| 429 | throttled | Too many requests. |
 
-**Notes**
-
-- The email carries a 6-digit code (valid 30 minutes, single use) and no health detail.
-- **Open question:** a code or a link? This contract assumes a code, so the patient stays in the app.
-
-### AUTH-08 · POST `/api/auth/password/reset`
+### AUTH-08 · POST `/api/v1/auth/reset-password/`
 
 **Set a new password with the reset code**
 
@@ -598,9 +589,9 @@ Emails a reset code to the patient. Always answers the same, so it can't be used
 - **Auth:** None (public)
 - **Screens:** Forgot and reset password
 
-Checks the reset code and sets the new password. Signs the patient out everywhere.
+Checks the reset code and sets the new password.
 
-**Used for:** Reset password screen (not designed yet): the **Reset password** button.
+**Used for:** Set a new password: the **Reset password** button. Then Sign in, with the email filled in and "Password changed".
 
 **Request body**
 
@@ -608,39 +599,44 @@ Checks the reset code and sets the new password. Signs the patient out everywher
 {
   "email": "olivia.bennett@example.com",
   "code": "604218",
-  "newPassword": "A-new-Passphrase-42!"
+  "new_password": "A-new-Passphrase-42!"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | email | string | yes |  |
-| code | string | yes | 6 digits. |
-| newPassword | string | yes | Same rules as AUTH-02. |
+| code | string | yes | 6 digits, from the email. |
+| new_password | string | yes | Confirm password is checked only in the app. |
+| organization_id | string | no | Left out: blank means the patient app. |
 
-**Response `204`:** no body.
+**Response `200`**
+
+```json
+{
+  "detail": "Password reset."
+}
+```
+
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | INVALID_CODE | Wrong, used or expired code. |
-| 422 | WEAK_PASSWORD |  |
-| 429 | TOO_MANY_ATTEMPTS |  |
+| 400 | invalid_code | Wrong, used or expired code. The app clears the code box and shows the detail. |
+| 400 | validation_error | Password rules not met, in `errors[]` with `field: "new_password"`, shown under the field. |
+| 401 |  | Expired step. |
+| 429 | throttled |  |
 
-**Notes**
-
-- All refresh tokens for the account are revoked. The app then opens Sign in.
-
-### AUTH-09 · POST `/api/auth/sign-out`
+### AUTH-09 · POST `/api/v1/auth/logout/`
 
 **Log out**
 
 - **Stories:** INLAY-378
-- **Auth:** Bearer access token
+- **Auth:** Refresh token in the body
 - **Screens:** Profile
 
-Ends the session: revokes this device's refresh token and removes its push token.
+Ends the session on the server. The refresh token proves the session, so an expired access token can still log out.
 
 **Used for:** Profile: the red **Log out** row, after the patient confirms "Are you sure you want to log out?".
 
@@ -648,21 +644,19 @@ Ends the session: revokes this device's refresh token and removes its push token
 
 ```json
 {
-  "refreshToken": "rt_9f2c1d...",
-  "deviceId": "6F1C2A9E-..."
+  "refresh": "eyJhbGciOi..."
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| refreshToken | string | yes |  |
-| deviceId | string | yes |  |
+| refresh | string | yes | This session's refresh token. |
 
 **Response `204`:** no body.
 
 **Notes**
 
-- The app clears its stored tokens even if this call fails, so a log out never gets stuck offline.
+- The app clears its stored tokens first and makes this call after, so a log out never gets stuck offline. The 2FA device token stays on the phone.
 
 ### AUTH-10 · POST `/api/me/password`
 
@@ -738,91 +732,103 @@ Tells the app which setup step to open, so a patient who quit part-way reopens w
 
 - The step advances on the server when the matching call succeeds (ONB-03, ONB-06, ONB-08/ONB-09, ONB-12, ONB-13). The app never sets it directly.
 
-### ONB-02 · GET `/api/onboarding/profile`
+### ONB-02 · GET `/api/v1/patient/me/`
 
-**The details the clinic holds**
+**The patient's details**
 
 - **Stories:** INLAY-372, INLAY-375
-- **Auth:** Bearer access token
-- **Screens:** Is this you?
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Is this you?, Connect your health records (consent), Home, Profile
 
-The patient's details from the clinic's records, for the "Is this you?" screen. Read-only.
+The details the patient's clinic holds. Read-only. The app loads it once after sign-in and every screen that shows the patient uses it.
 
-**Used for:** Is this you?: the identity card (name, preferred name, sex, age), the **From your clinic** tag, **Your details** (date of birth, mobile phone, email, home address) and **Your clinic**.
+**Used for:** Is this you?: the identity card (name, preferred name, sex, age), the **From your clinic** tag, **Your details** (date of birth, mobile phone, email, home address) and **Your clinic**. Also the Home greeting and initials, the Profile card (name, email) and "You and <practice>" on the consent screen.
 
 **Response `200`**
 
 ```json
 {
-  "patientId": "pat_01HV8Y",
-  "fullName": "Olivia Bennett",
-  "preferredName": "Liv",
-  "sex": "Female",
-  "dateOfBirth": "1981-03-14",
-  "phone": "(619) 555-0143",
+  "first_name": "Olivia",
+  "middle_name": "",
+  "last_name": "Bennett",
+  "preferred_name": "Liv",
+  "sex_at_birth": "female",
+  "date_of_birth": "1981-03-14",
+  "age": 45,
+  "mobile_phone": "+16195550143",
   "email": "olivia.bennett@example.com",
   "address": {
-    "line1": "2140 Coast Boulevard, Apt 3",
+    "line1": "2140 Coast Boulevard",
+    "line2": "Apt 3",
     "city": "Del Mar",
     "state": "CA",
-    "postalCode": "92014"
+    "zip_code": "92014"
   },
-  "clinic": {
-    "id": "prac_harborview",
+  "practice": {
     "name": "Harborview Longevity Clinic"
-  }
+  },
+  "details_confirmed_at": null
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| fullName | string | Legal name. |
-| preferredName | string | "Goes by …". May be empty. |
-| sex | string | As recorded by the clinic. |
-| dateOfBirth | string (YYYY-MM-DD) | The app works out the age. |
-| phone / email | string | Mobile phone and email on file. |
-| address | object | line1, line2 (optional), city, state, postalCode. The app shows line1, then city, state and postal code. |
-| clinic | object | The clinic that shares the record with the patient. |
+| first_name / middle_name / last_name | string | The app shows them joined as the full name. Middle name may be missing. |
+| preferred_name | string | "Goes by …" and the Home greeting. May be empty: the app then greets by first name. |
+| sex_at_birth | "female" \| "male" \| "unknown" | Shown as Female, Male or Unknown. |
+| date_of_birth | string (YYYY-MM-DD) | Shown as "March 14, 1981". |
+| age | integer | Shown as "45 years". |
+| mobile_phone | string (E.164) | Shown as (619) 555-0143. May be missing: "Not on file". |
+| email | string | The login email. |
+| address | object | line1, line2, city, state, zip_code. The app shows line1, line2, then "City, ST zip", leaving out blank parts. |
+| practice.name | string | The clinic that shares the record with the patient. |
+| details_confirmed_at | string (ISO) \| null | When the patient confirmed "Is this you?". Not used by the app yet. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 404 | PROFILE_NOT_FOUND | No clinic record matched the patient. |
+| 400 | tenant_header_missing | No Tenant-Name header. The app always sends it. |
+| 401 |  | Missing or expired token. |
 
 **Notes**
 
-- No way to correct the details in the app (spec). **Changed from the app today:** the app's mock returns `addressLines` and `clinicName`; it will map this shape.
+- No way to correct the details in the app (spec).
+- The app adds `Tenant-Name` itself: the generated client sends only the token. Sign-in saves the practice; an older session looks it up once from `GET /api/v1/user/profile/` (`practice.organization_id`).
 
-### ONB-03 · POST `/api/onboarding/profile/confirm`
+### ONB-03 · POST `/api/v1/patient/me/confirmation/`
 
 **Confirm "Is this you?"**
 
 - **Stories:** INLAY-372, INLAY-375
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Is this you?
 
 Records that the patient confirmed the details are theirs.
 
-**Used for:** Is this you?: the **Continue** button (shows a busy state while saving).
+**Used for:** Is this you?: the **Continue** button (shows a busy state while saving), then the consent screen.
 
-**Request body**
+**Request body:** none.
+
+**Response `200`**
 
 ```json
 {
-  "confirmed": true
+  "details_confirmed_at": "2026-12-10T09:30:00Z"
 }
 ```
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| confirmed | boolean | yes | Always `true`. |
 
-**Response `204`:** no body.
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 400 | tenant_header_missing |  |
+| 401 |  | Missing or expired token. |
 
 **Notes**
 
-- Advances `onboarding.step` to `consent`.
+- Request body: none.
 
 ### ONB-04 · GET `/api/legal/{key}`
 
@@ -1431,25 +1437,21 @@ Stops collecting the patient's records. What is already collected stays, and the
 
 ### ME-01 · GET `/api/me`
 
-**The signed-in patient**
+**The patient's account state**
 
 - **Stories:** INLAY-422, INLAY-423, INLAY-483
 - **Auth:** Bearer access token
 - **Screens:** Home, Profile
 
-Who the patient is: the name and photo for the header, and the account state that decides which tabs and offers the app shows.
+The account state that decides which tabs and offers the app shows, and the patient's photo. **Not in the backend yet.** The name and email now come from ONB-02 (`GET /api/v1/patient/me/`).
 
-**Used for:** Home header (name, photo), the bottom tab bar (the Plan tab reads "Plan" or an upgrade offer by membership), and Profile (name, photo, email).
+**Used for:** Home header (photo), the bottom tab bar (the Plan tab reads "Plan" or an upgrade offer by membership), and Profile (photo, membership, sharing).
 
 **Response `200`**
 
 ```json
 {
   "id": "pat_01HV8Y",
-  "firstName": "Olivia",
-  "lastName": "Bennett",
-  "preferredName": "Liv",
-  "email": "olivia.bennett@example.com",
   "photoUrl": "https://cdn.inlay.example.com/p/pat_01HV8Y.jpg",
   "membership": {
     "status": "free"
@@ -1462,8 +1464,7 @@ Who the patient is: the name and photo for the header, and the account state tha
 
 | Field | Type | Notes |
 |---|---|---|
-| preferredName | string | Used in the greeting ("Good evening, Liv"). Falls back to firstName. |
-| photoUrl | string \| null | The app shows initials when null. |
+| photoUrl | string \| null | The app shows initials when null (Home and Profile show initials today). |
 | membership.status | "free" \| "active" \| "paused" \| "cancelled" | Free patients see the upgrade offer; a paused member does not. |
 | sharing.enabled | boolean | Drives the "sharing turned off" banner. |
 
@@ -1471,37 +1472,47 @@ Who the patient is: the name and photo for the header, and the account state tha
 
 - The app calls it once after sign-in and caches it.
 
-### ME-02 · GET `/api/me/care-team`
+### ME-02 · GET `/api/v1/patient/care-team/`
 
 **Doctor and practice**
 
 - **Stories:** INLAY-484
-- **Auth:** Bearer access token
-- **Screens:** Profile
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Record, Your medicines, Medicine details, Profile
 
-The patient's physician and practice.
+The patient's physician, practice, and the phone of the location they're seen at.
 
-**Used for:** Profile: **Your doctor and practice**, with a **Call** button for the practice phone.
+**Used for:** Profile: **Your doctor and practice**, with a **Call** button for the practice phone. Also the "call us" line when a medicine's side effect is reported (Record, Your medicines, Medicine details).
 
 **Response `200`**
 
 ```json
 {
   "physician": {
-    "name": "Dr. Maya Patel",
-    "photoUrl": null
+    "name": "Maya Patel, MD",
+    "role": "Physician"
   },
   "practice": {
-    "name": "Harborview Longevity Clinic",
-    "phone": "+16195550100",
-    "address": "2140 Coast Boulevard, Del Mar, CA 92014"
+    "name": "Harborview Longevity Clinic"
+  },
+  "location": {
+    "name": "Harborview Del Mar",
+    "phone": "+16195550100"
   }
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| practice.phone | string (E.164) | Dialed by the Call button. |
+| physician.name / role | string | Shown as the name, then "<role>, <practice>". |
+| location.phone | string (E.164) | Shown as (619) 555-0100 and dialed by the Call button. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 400 | tenant_header_missing |  |
+| 401 |  | Missing or expired token. |
 
 ### ME-03 · GET `/api/me/connections`
 

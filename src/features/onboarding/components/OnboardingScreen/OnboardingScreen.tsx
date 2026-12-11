@@ -7,7 +7,7 @@ import FormError from "@/shared/components/FormError/FormError";
 import { IconBack } from "@/shared/components/Icons/Icons";
 import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
-import { Space } from "@/shared/constants/layout";
+import { Space, Width } from "@/shared/constants/layout";
 
 // The design's side margin on setup screens (the auth screens use the wider Space.gutter).
 const GUTTER = 16;
@@ -67,13 +67,15 @@ export default function OnboardingScreen({
         <View style={styles.body}>{children}</View>
       </ScrollView>
       <View style={styles.footer}>
-        <FormError message={error} />
-        <Button
-          title={footerTitle}
-          onPress={onFooterPress}
-          loading={footerLoading}
-          disabled={footerDisabled}
-        />
+        <View style={styles.footerInner}>
+          <FormError message={error} />
+          <Button
+            title={footerTitle}
+            onPress={onFooterPress}
+            loading={footerLoading}
+            disabled={footerDisabled}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -82,8 +84,12 @@ export default function OnboardingScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.surface },
   fill: { flex: 1 },
+  // On a tablet the content stays a phone-width column in the middle.
   scroll: {
     flexGrow: 1,
+    width: "100%",
+    maxWidth: Width.column + GUTTER * 2,
+    alignSelf: "center",
     paddingHorizontal: GUTTER,
     paddingTop: 16,
     paddingBottom: 24,
@@ -115,8 +121,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   body: { gap: Space.section },
+  footerInner: { gap: 12, width: "100%", maxWidth: Width.column, alignSelf: "center" },
   footer: {
-    gap: 12,
     paddingHorizontal: GUTTER,
     paddingTop: 16,
     paddingBottom: 12,

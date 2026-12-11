@@ -1,36 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useConfirmDetails, usePatientDetails } from '@/shared/hooks/usePatient';
 
-import { confirmProfile, getPatientProfile } from '../services/onboardingService';
-import type { PatientProfile } from '../types';
-
+/** "Is this you?": the details the clinic holds, and Continue. */
 export function useAboutYou(onConfirmed: () => void) {
-  const [profile, setProfile] = useState<PatientProfile>();
-  const [formError, setFormError] = useState<string>();
-  const [saving, setSaving] = useState(false);
+  const details = usePatientDetails();
+  const confirmation = useConfirmDetails();
 
-  useEffect(() => {
-    let active = true;
-    getPatientProfile()
-      .then((p) => active && setProfile(p))
-      .catch(() => active && setFormError('We couldn’t load your details. Please try again.'));
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function confirm() {
-    if (saving || !profile) return;
-    setSaving(true);
-    setFormError(undefined);
-    try {
-      await confirmProfile();
-      onConfirmed();
-    } catch {
-      setFormError('Something went wrong. Please try again.');
-    } finally {
-      setSaving(false);
-    }
+  function confirm() {
+    if (confirmation.isPending || !details.data) return;
+    confirmation.mutate(undefined, { onSuccess: onConfirmed });
   }
 
-  return { profile, formError, saving, confirm };
+  const formError = details.isError
+    ? 'We couldn’t load your details. Please try again.'
+    : confirmation.isError
+      ? 'Something went wrong. Please try again.'
+      : undefined;
+
+  return { profile: details.data, formError, saving: confirmation.isPending, confirm };
 }

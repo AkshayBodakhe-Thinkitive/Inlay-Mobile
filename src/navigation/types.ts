@@ -4,8 +4,15 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
   Activate: undefined;
-  SetPassword: { email: string };
-  Login: { created?: boolean; email?: string } | undefined;
+  /** activationToken: from the verified invitation, sent with the new password. */
+  SetPassword: { email: string; activationToken: string };
+  /** passwordChangedAt: set by Reset password, to show "Password changed" once. */
+  Login: { created?: boolean; email?: string; passwordChangedAt?: number } | undefined;
+  ForgotPassword: { email?: string } | undefined;
+  /** email: where the reset code went. */
+  ResetPassword: { email: string };
+  /** mfaToken: from sign-in, sent with the emailed code. firstTime: reached from activation. */
+  TwoFactor: { mfaToken: string; email: string; firstTime?: boolean };
 };
 
 export type OnboardingStackParamList = {

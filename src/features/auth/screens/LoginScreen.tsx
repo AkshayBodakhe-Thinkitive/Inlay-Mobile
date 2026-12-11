@@ -1,32 +1,43 @@
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import AuthScreen from '../components/AuthScreen/AuthScreen';
 import Button from '@/shared/components/Button/Button';
-import Divider from '@/shared/components/Divider/Divider';
-import FormError from '@/shared/components/FormError/FormError';
-import { IconFaceId, IconMail } from '@/shared/components/Icons/Icons';
+import { IconMail } from '@/shared/components/Icons/Icons';
 import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import TextButton from '@/shared/components/TextButton/TextButton';
 import TextInput, { type AppTextInputRef } from '@/shared/components/TextInput/TextInput';
-import { ENABLE_FACE_ID_SIGN_IN, ENABLE_FORGOT_PASSWORD } from '@/shared/config/env';
 import type { AuthScreenProps } from '@/navigation/types';
 
 import { useSignIn } from '../hooks/useSignIn';
 
 type Props = AuthScreenProps<'Login'> & { onSignIn: () => void };
 
-export default function LoginScreen({ route, onSignIn }: Props) {
+export default function LoginScreen({ navigation, route, onSignIn }: Props) {
   const passwordRef = useRef<AppTextInputRef>(null);
-  // Straight after creating a password the email is filled in and Face ID is left out:
-  // Face ID can only be turned on in settings, once signed in.
+  // Opened from Activate for an account that's already active: the email is filled in.
   const created = route.params?.created === true;
-  const form = useSignIn(route.params?.email ?? '', onSignIn);
+  // Back from Reset password: say so once ("Password changed"), until the toast has shown.
+  const changedAt = route.params?.passwordChangedAt;
+  const [noticeShownFor, setNoticeShownFor] = useState<number>();
+  const notice = changedAt !== undefined && changedAt !== noticeShownFor ? PASSWORD_CHANGED : undefined;
+  const clearNotice = useCallback(() => setNoticeShownFor(changedAt), [changedAt]);
+  const form = useSignIn(route.params?.email ?? '', {
+    onSignedIn: onSignIn,
+    onCode: (mfaToken, email) => navigation.navigate('TwoFactor', { mfaToken, email }),
+  });
 
   return (
-    <AuthScreen title={created ? 'Sign in' : 'Welcome back'}>
+    <AuthScreen
+      title={created ? 'Sign in' : 'Welcome back'}
+      error={form.formError}
+      onErrorHide={form.clearFormError}
+      notice={notice}
+      onNoticeHide={clearNotice}
+      // TEMPORARY, dev and testing only: a long press on the title opens Activate, since a
+      // signed-out device otherwise always starts here. Remove before release.
+      onTitleLongPress={() => navigation.navigate('Activate')}>
       <View style={styles.stack}>
-        <FormError message={form.formError} />
         <TextInput
           label="Email"
           icon={IconMail}
@@ -58,33 +69,25 @@ export default function LoginScreen({ route, onSignIn }: Props) {
           onSubmitEditing={form.submit}
           testID="sign-in-password"
         />
-        {ENABLE_FORGOT_PASSWORD ? (
-          <View style={styles.forgot}>
-            <TextButton title="Forgot password?" onPress={() => {}} />
-          </View>
-        ) : null}
+        <View style={styles.forgot}>
+          <TextButton
+            title="Forgot password?"
+            onPress={() => navigation.navigate('ForgotPassword', { email: form.email.trim() || undefined })}
+            testID="sign-in-forgot"
+          />
+        </View>
         <Button
           title="Sign in"
           onPress={form.submit}
           loading={form.loading}
           testID="sign-in-submit"
         />
-        {!created && ENABLE_FACE_ID_SIGN_IN ? (
-          <>
-            <Divider />
-            {/* Face ID sign-in has no flow behind it yet. */}
-            <Button
-              title="Sign in with Face ID"
-              variant="outline"
-              icon={IconFaceId}
-              onPress={() => {}}
-            />
-          </>
-        ) : null}
       </View>
     </AuthScreen>
   );
 }
+
+const PASSWORD_CHANGED = 'Password changed. Sign in with your new password.';
 
 const styles = StyleSheet.create({
   stack: { gap: 20 },

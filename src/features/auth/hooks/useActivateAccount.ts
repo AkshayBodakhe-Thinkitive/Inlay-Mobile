@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { activateAccount } from '../services/authService';
-import { ActivationError } from '../types';
+import { AuthError, type ActivationResult } from '../types';
 import { validateActivation, type ActivationFieldErrors } from '../utils/validation';
 
-export function useActivateAccount(onSuccess: (email: string) => void) {
+/** `onSuccess` gets where the verified invitation leads, with the email as typed. */
+export function useActivateAccount(onSuccess: (result: ActivationResult, email: string) => void) {
   const [email, setEmail] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [code, setCode] = useState('');
   const [fieldErrors, setFieldErrors] = useState<ActivationFieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [loading, setLoading] = useState(false);
+
+  const clearFormError = useCallback(() => setFormError(undefined), []);
 
   async function submit(codeOverride?: string) {
     if (loading) return;
@@ -22,12 +25,12 @@ export function useActivateAccount(onSuccess: (email: string) => void) {
 
     setLoading(true);
     try {
-      await activateAccount(fields);
-      onSuccess(email.trim());
+      const result = await activateAccount(fields);
+      onSuccess(result, email.trim());
     } catch (e) {
       setCode('');
       setFormError(
-        e instanceof ActivationError ? e.message : 'Something went wrong. Please try again.',
+        e instanceof AuthError ? e.message : 'Something went wrong. Please try again.',
       );
     } finally {
       setLoading(false);
@@ -40,6 +43,7 @@ export function useActivateAccount(onSuccess: (email: string) => void) {
     code,
     fieldErrors,
     formError,
+    clearFormError,
     loading,
     setEmail,
     setDateOfBirth,

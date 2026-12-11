@@ -10,6 +10,7 @@ import PageGround from '@/shared/components/PageGround/PageGround';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import Section from '@/shared/components/Section/Section';
 import { Colors } from '@/shared/constants/colors';
+import { greetingName, patientInitials, usePatientDetails } from '@/shared/hooks/usePatient';
 
 import BiologicalAgeCard from '../components/BiologicalAgeCard/BiologicalAgeCard';
 import HeroBanner, { SparkleGlyph } from '../components/HeroBanner/HeroBanner';
@@ -27,6 +28,7 @@ const rise = (at: number) => Math.min(at, 5) * 40;
 
 export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
   const { data, error } = useHome();
+  const { data: patient } = usePatientDetails();
   const clearance = useTabBarClearance();
   const [allTrends, setAllTrends] = useState(false);
 
@@ -41,7 +43,8 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
       {/* Dark icons on the white header. */}
       <StatusBar style="dark" />
       <HomeHeader
-        name={data?.patient.preferredName ?? ''}
+        name={greetingName(patient)}
+        initials={patientInitials(patient)}
         unread={data?.patient.unreadCount ?? 0}
         onProfile={() => navigation.navigate('Profile')}
         onNotifications={() => navigation.navigate('Notifications')}

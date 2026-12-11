@@ -35,13 +35,12 @@ Configuration comes from `EXPO_PUBLIC_*` variables, read in one place: [src/shar
 
 > Every `EXPO_PUBLIC_` value is built into the app and readable by anyone. Never put secrets, API keys or tokens in them.
 
-| Key | Default (`.env.example`) | What it does | Profiles where it's on |
-|---|---|---|---|
-| `EXPO_PUBLIC_DEFAULT_ENV` | `dev` | Environment a fresh install starts on: `dev`, `qa`, `uat` or `production`. Unknown values mean `dev`. | development=`dev`, qa=`qa`, uat=`uat`, production=`production` |
-| `EXPO_PUBLIC_API_BASE_URL_DEV` / `_QA` / `_UAT` / `_PROD` | placeholder URLs | API base URL per environment. Trailing slash is stripped. Placeholders: replace with real hosts. | all |
-| `EXPO_PUBLIC_USE_MOCK` | `true` | Services return sample data and never call the network. | development |
-| `EXPO_PUBLIC_ENABLE_FORGOT_PASSWORD` | `false` | Shows "Forgot password?" on Sign in. | development |
-| `EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN` | `false` | Shows "Sign in with Face ID" on Sign in. | development |
+| Key                                                       | Default (`.env.example`) | What it does                                                                                          | Profiles where it's on                                         |
+| --------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `EXPO_PUBLIC_DEFAULT_ENV`                                 | `dev`                    | Environment a fresh install starts on: `dev`, `qa`, `uat` or `production`. Unknown values mean `dev`. | development=`dev`, qa=`qa`, uat=`uat`, production=`production` |
+| `EXPO_PUBLIC_API_BASE_URL_DEV` / `_QA` / `_UAT` / `_PROD` | placeholder URLs         | API base URL per environment. Trailing slash is stripped. Placeholders: replace with real hosts.      | all                                                            |
+| `EXPO_PUBLIC_USE_MOCK`                                    | `true`                   | Services return sample data and never call the network.                                               | development                                                    |
+| `EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN`                      | `false`                  | Shows "Sign in with Face ID" on Sign in.                                                              | development                                                    |
 
 Only the exact value `true` turns a flag on; a missing or misspelled value is off.
 
@@ -84,3 +83,5 @@ Join our community of developers creating universal apps.
 ## npm run ios:device
 
 ## npm run android:device
+
+## yarn generate:api

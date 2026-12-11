@@ -4,7 +4,6 @@ import { delay } from '@/shared/utils/delay';
 
 import {
   MOCK_LEGAL_DOCS,
-  MOCK_PROFILE,
   MOCK_RECORD_SUMMARY,
   MOCK_RECORD_TYPES,
   MOCK_SOURCES,
@@ -13,7 +12,6 @@ import type {
   ContactChoices,
   LegalDoc,
   LegalDocKey,
-  PatientProfile,
   RecordSource,
   RecordSourceId,
   RecordSummary,
@@ -24,24 +22,7 @@ import type {
  * against the API schema before turning mock mode off.
  */
 
-/** The details the clinic already holds for the signed-in patient. */
-export async function getPatientProfile(): Promise<PatientProfile> {
-  if (USE_MOCK) {
-    await delay(300);
-    return MOCK_PROFILE;
-  }
-  const { data } = await apiClient.get<PatientProfile>('/api/onboarding/profile');
-  return data;
-}
-
-/** Records that the patient confirmed the details are theirs. */
-export async function confirmProfile() {
-  if (USE_MOCK) {
-    await delay(600);
-    return;
-  }
-  await apiClient.post('/api/onboarding/profile/confirm');
-}
+// "Is this you?" (the patient's details and confirming them) is in shared/services/patientService.
 
 /** Every kind of record Inlay collects (shown by "See all"). */
 export async function getRecordTypes(): Promise<string[]> {

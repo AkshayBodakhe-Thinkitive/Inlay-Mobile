@@ -7,6 +7,7 @@ import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
 
+import { usePractice } from '../../hooks/usePractice';
 import type { Medicine, MedicineAnswer } from '../../types';
 import { shortDate } from '../../utils/dates';
 import { mainList } from '../../utils/medicines';
@@ -20,9 +21,6 @@ const SHELVES: { value: Shelf; label: string }[] = [
   { value: 'past', label: 'Past' },
 ];
 
-/** The practice, for the "call us" line when a side effect is reported. */
-const PRACTICE = { name: 'Harborview', phone: '(619) 555-0100' };
-
 type Props = {
   items: Medicine[];
   /** Ids that needed an answer when the list opened. Fixed, so answering never moves a card away. */
@@ -35,6 +33,8 @@ type Props = {
 
 /** Every medicine and supplement, on Action needed / Active / Past chips. */
 export default function MedicinesView({ items, needs, onAnswer, onOpen, onAddSupplement }: Props) {
+  // The practice, for the "call us" line when a side effect is reported.
+  const practice = usePractice();
   const current = items.filter((m) => !m.ended);
   const past = items.filter((m) => m.ended);
   const action = current.filter((m) => needs.includes(m.id));
@@ -51,7 +51,7 @@ export default function MedicinesView({ items, needs, onAnswer, onOpen, onAddSup
 
       {shelf === 'action'
         ? action.map((m) => (
-            <MedicineCard key={m.id} medicine={m} saved={m.answer} onAnswer={(a) => onAnswer(m.id, a)} practice={PRACTICE} />
+            <MedicineCard key={m.id} medicine={m} saved={m.answer} onAnswer={(a) => onAnswer(m.id, a)} practice={practice} />
           ))
         : null}
 
@@ -64,7 +64,7 @@ export default function MedicinesView({ items, needs, onAnswer, onOpen, onAddSup
               saved={m.answer}
               onAnswer={(a) => onAnswer(m.id, a)}
               onOpen={() => onOpen(m)}
-              practice={PRACTICE}
+              practice={practice}
             />
           ))}
         </Group>

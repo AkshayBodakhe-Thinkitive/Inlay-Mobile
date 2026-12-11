@@ -6,7 +6,6 @@ import Button from '@/shared/components/Button/Button';
 import CodeInput from '../components/CodeInput/CodeInput';
 import DatePicker from '@/shared/components/DatePicker/DatePicker';
 import FooterLink from '../components/FooterLink/FooterLink';
-import FormError from '@/shared/components/FormError/FormError';
 import { IconMail } from '@/shared/components/Icons/Icons';
 import TextInput, { type AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import { FontFamily } from '@/shared/constants/FontConstants';
@@ -18,11 +17,18 @@ export default function ActivateAccountScreen({ navigation }: AuthScreenProps<'A
   const dobRef = useRef<AppTextInputRef>(null);
 
   // Going back from Create password cancels the accepted code, so it must be entered again.
-  const form = useActivateAccount((email) => navigation.navigate('SetPassword', { email }));
+  // An invitation for a login that already exists goes to Sign in instead.
+  const form = useActivateAccount((result, email) =>
+    result.next === 'createPassword'
+      ? navigation.navigate('SetPassword', { email, activationToken: result.activationToken })
+      : navigation.navigate('Login', { created: true, email }),
+  );
 
   return (
     <AuthScreen
       title="Activate your account"
+      error={form.formError}
+      onErrorHide={form.clearFormError}
       description={
         <>
           Enter your email, date of birth and the{' '}
@@ -30,7 +36,6 @@ export default function ActivateAccountScreen({ navigation }: AuthScreenProps<'A
         </>
       }>
       <View style={styles.stack}>
-        <FormError message={form.formError} />
         <TextInput
           label="Email address"
           icon={IconMail}

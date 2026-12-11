@@ -24,6 +24,7 @@ import { ENABLE_FACE_ID_SIGN_IN } from '@/shared/config/env';
 import { Colors } from '@/shared/constants/colors';
 import { Type } from '@/shared/constants/typography';
 import { useSignOut } from '@/shared/context/SessionContext';
+import { formatPhone } from '@/shared/utils/phone';
 
 import ChangePasswordSheet from '../components/ChangePasswordSheet/ChangePasswordSheet';
 import DevicesSheet from '../components/DevicesSheet/DevicesSheet';
@@ -31,7 +32,7 @@ import LogOutDialog from '../components/LogOutDialog/LogOutDialog';
 import MembershipCard from '../components/MembershipCard/MembershipCard';
 import PersonCard from '../components/PersonCard/PersonCard';
 import SettingsRow from '../components/SettingsRow/SettingsRow';
-import { formatPhone, useProfile, useRecordExport } from '../hooks/useProfile';
+import { useProfile, useRecordExport } from '../hooks/useProfile';
 
 type Open = 'devices' | 'password' | 'logOut' | null;
 
@@ -40,7 +41,7 @@ type Open = 'devices' | 'password' | 'logOut' | null;
  * practice, membership, devices, security, privacy, and logging out.
  */
 export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profile'>) {
-  const { loading, failed, me, careTeam, connectedCount, devices } = useProfile();
+  const { loading, failed, details, me, careTeam, connectedCount, devices } = useProfile();
   const signOut = useSignOut();
   const recordExport = useRecordExport();
   const [open, setOpen] = useState<Open>(null);
@@ -69,11 +70,11 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
       <PageScreen title="Profile" onBack={navigation.goBack}>
         {loading ? (
           <PageMessage>Loading…</PageMessage>
-        ) : failed || !me ? (
+        ) : failed || !me || !details ? (
           <PageMessage>We couldn’t load your profile.</PageMessage>
         ) : (
           <>
-            <PersonCard name={`${me.firstName} ${me.lastName}`} email={me.email} photoUrl={me.photoUrl} />
+            <PersonCard name={details.fullName} email={details.email} photoUrl={me.photoUrl} />
 
             {careTeam ? (
               <Section title="Your doctor and practice">
@@ -81,17 +82,17 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
                   <SettingsRow
                     icon={<IconStethoscope size={16} color={Colors.primary} />}
                     title={careTeam.physician.name}
-                    meta={`Physician, ${careTeam.practice.name}`}
+                    meta={`${careTeam.physician.role}, ${careTeam.practiceName}`}
                   />
                   <SettingsRow
                     icon={<IconClinic size={16} color={Colors.primary} />}
-                    title={careTeam.practice.name}
-                    meta={formatPhone(careTeam.practice.phone)}
+                    title={careTeam.practiceName}
+                    meta={formatPhone(careTeam.location.phone)}
                     right={
                       <SmallAction
                         label="Call"
-                        onPress={() => void Linking.openURL(`tel:${careTeam.practice.phone}`)}
-                        accessibilityLabel={`Call ${careTeam.practice.name}, ${formatPhone(careTeam.practice.phone)}`}
+                        onPress={() => void Linking.openURL(`tel:${careTeam.location.phone}`)}
+                        accessibilityLabel={`Call ${careTeam.practiceName}, ${formatPhone(careTeam.location.phone)}`}
                       />
                     }
                   />

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   Image,
   KeyboardAvoidingView,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,16 +14,42 @@ import {
 } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
+import Toast from "@/shared/components/Toast/Toast";
 import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
 import { Radius, Space } from "@/shared/constants/layout";
 
 const MARK = require("../../../../../assets/images/logo-mark-white.png");
 
-type Props = { title: string; description?: ReactNode; children: ReactNode };
+type Props = {
+  title: string;
+  description?: ReactNode;
+  /** A hidden long press on the title. Dev and testing shortcuts only: no patient-facing action. */
+  onTitleLongPress?: () => void;
+  /** A refusal from the server, shown as a red toast at the top, clear of the keyboard. */
+  error?: string;
+  /** Called once the error has been shown long enough: clear `error` here. Keep it stable. */
+  onErrorHide?: () => void;
+  /** A confirmation ("Password changed"), shown as a dark toast in the same place. */
+  notice?: string;
+  /** Called once the notice has been shown long enough: clear `notice` here. Keep it stable. */
+  onNoticeHide?: () => void;
+  children: ReactNode;
+};
+
+const noop = () => {};
 
 /** Sign-in style screen: logo and title on a teal band, the form on a white sheet rising over it. */
-export default function AuthScreen({ title, description, children }: Props) {
+export default function AuthScreen({
+  title,
+  description,
+  onTitleLongPress,
+  error,
+  onErrorHide = noop,
+  notice,
+  onNoticeHide = noop,
+  children,
+}: Props) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -45,9 +72,15 @@ export default function AuthScreen({ title, description, children }: Props) {
                 accessibilityRole="image"
                 accessibilityLabel="Inlay Health"
               />
-              <Text style={styles.title} accessibilityRole="header">
-                {title}
-              </Text>
+              <Pressable
+                onLongPress={onTitleLongPress}
+                disabled={!onTitleLongPress}
+                delayLongPress={800}
+                accessible={false}>
+                <Text style={styles.title} accessibilityRole="header">
+                  {title}
+                </Text>
+              </Pressable>
               {description ? (
                 <Text style={styles.description}>{description}</Text>
               ) : null}
@@ -58,6 +91,8 @@ export default function AuthScreen({ title, description, children }: Props) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Toast message={notice} onHide={onNoticeHide} placement="top" />
+      <Toast message={error} onHide={onErrorHide} tone="error" placement="top" />
     </SafeAreaView>
   );
 }

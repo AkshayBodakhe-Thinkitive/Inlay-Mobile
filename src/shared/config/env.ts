@@ -33,18 +33,23 @@ export const API_BASE_URL_PROD = process.env.EXPO_PUBLIC_API_BASE_URL_PROD;
  */
 export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
 
+/**
+ * Mock mode for sign-in (activate, create password, sign in, 2FA, forgot password) and for the
+ * patient's own details (who they are, their doctor and practice), so these can run against the
+ * real backend while every other feature stays on sample data. The details share the switch
+ * because they need a real sign-in. When the key is missing it follows USE_MOCK. Only the auth
+ * and patient services read it. Remove it together with USE_MOCK.
+ */
+export const USE_MOCK_AUTH =
+  process.env.EXPO_PUBLIC_USE_MOCK_AUTH === undefined
+    ? USE_MOCK
+    : process.env.EXPO_PUBLIC_USE_MOCK_AUTH === 'true';
+
 /* ----------------------------------- feature flags ---------------------------------- */
 
 /**
- * Shows the "Forgot password?" link on Sign in. A flag because the reset flow doesn't exist
- * yet, so the link would do nothing. Checked only at the link on the Sign in screen.
- * Remove when password reset ships and the link is always shown.
- */
-export const ENABLE_FORGOT_PASSWORD = process.env.EXPO_PUBLIC_ENABLE_FORGOT_PASSWORD === 'true';
-
-/**
- * Shows the "Sign in with Face ID" button (and the "or" divider above it) on Sign in. A flag
- * because Face ID sign-in doesn't exist yet. Checked only at the button on the Sign in screen.
- * Remove when Face ID sign-in ships and the button is always shown.
+ * Shows the "Face ID to open the app" switch on Profile. A flag because Face ID doesn't exist
+ * yet (the switch only remembers its state). Checked only at that row on the Profile screen.
+ * Remove when Face ID ships and the switch is always shown.
  */
 export const ENABLE_FACE_ID_SIGN_IN = process.env.EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN === 'true';

@@ -2,24 +2,16 @@
 
 export type MembershipStatus = 'free' | 'active' | 'paused' | 'cancelled';
 
-/** ME-01: the signed-in patient. */
+/**
+ * ME-01: the patient's account state. Their name and email come from the patient's details
+ * (usePatientDetails); this is what the backend doesn't send yet.
+ */
 export type Me = {
   id: string;
-  firstName: string;
-  lastName: string;
-  preferredName: string;
-  email: string;
   /** Initials show when there is none. */
   photoUrl: string | null;
   membership: { status: MembershipStatus };
   sharing: { enabled: boolean };
-};
-
-/** ME-02: the patient's physician and practice. */
-export type CareTeam = {
-  physician: { name: string; photoUrl: string | null };
-  /** `phone` is E.164: "+16195550100". */
-  practice: { name: string; phone: string; address: string };
 };
 
 /** One record system the patient's record is read from. */

@@ -10,6 +10,7 @@ import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
 
+import { usePractice } from '../../hooks/usePractice';
 import type { Medicine, MedicineAnswer } from '../../types';
 import { WHY_STOPPED } from '../ConfirmControl/ConfirmControl';
 import RadioRows from '../RadioRows/RadioRows';
@@ -24,8 +25,6 @@ const NOW: { value: Now; label: string }[] = [
 ];
 
 type Why = (typeof WHY_STOPPED)[number]['value'];
-
-const PRACTICE = { name: 'Harborview', phone: '(619) 555-0100' };
 
 type Props = {
   medicine: Medicine;
@@ -43,6 +42,7 @@ export default function UpdateSheet({ medicine: m, visible, onClose, onSave }: P
   const [why, setWhy] = useState<Why>();
   const [how, setHow] = useState('');
   const [note, setNote] = useState('');
+  const practice = usePractice();
   const [saving, setSaving] = useState(false);
 
   const answer: MedicineAnswer | undefined =
@@ -96,10 +96,10 @@ export default function UpdateSheet({ medicine: m, visible, onClose, onSave }: P
         <TextInput label="What made you stop?" value={note} onChangeText={setNote} returnKeyType="done" onSubmitEditing={save} />
       ) : null}
 
-      {now === 'stopped' && why === 'side_effect' ? (
-        <Pressable onPress={() => Linking.openURL(`tel:${PRACTICE.phone}`)} style={styles.banner} accessibilityRole="button">
+      {now === 'stopped' && why === 'side_effect' && practice ? (
+        <Pressable onPress={() => Linking.openURL(`tel:${practice.phone}`)} style={styles.banner} accessibilityRole="button">
           <IconPhone size={16} color={Colors.primary} />
-          <Text style={styles.bannerText}>{`If you have symptoms now, call ${PRACTICE.name} at ${PRACTICE.phone}.`}</Text>
+          <Text style={styles.bannerText}>{`If you have symptoms now, call ${practice.name} at ${practice.phone}.`}</Text>
           <Text style={styles.call}>Call</Text>
         </Pressable>
       ) : null}

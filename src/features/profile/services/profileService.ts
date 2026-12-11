@@ -2,31 +2,22 @@ import { apiClient } from '@/shared/api/client';
 import { USE_MOCK } from '@/shared/config/env';
 import { delay } from '@/shared/utils/delay';
 
-import { MOCK_CARE_TEAM, MOCK_CONNECTIONS, MOCK_ME, mockSharing } from '../mock/profileMocks';
-import type { CareTeam, Connections, Me, RecordExport, Sharing } from '../types';
+import { MOCK_CONNECTIONS, MOCK_ME, mockSharing } from '../mock/profileMocks';
+import type { Connections, Me, RecordExport, Sharing } from '../types';
 
 /*
  * Each function checks USE_MOCK first. Paths and shapes follow the Milestone 1 contract
  * (docs/BE_docs/milestone-1-api-reference.md, "Account and profile" and "Consent and sharing").
+ * The patient's name, email, doctor and practice are real: see shared/services/patientService.
  */
 
-/** ME-01: who the patient is. */
+/** ME-01: the account state (photo, membership, sharing). Not in the backend yet. */
 export async function getMe(): Promise<Me> {
   if (USE_MOCK) {
     await delay(300);
     return { ...MOCK_ME, sharing: { enabled: mockSharing.enabled } };
   }
   const { data } = await apiClient.get<Me>('/api/me');
-  return data;
-}
-
-/** ME-02: the patient's physician and practice. */
-export async function getCareTeam(): Promise<CareTeam> {
-  if (USE_MOCK) {
-    await delay(300);
-    return MOCK_CARE_TEAM;
-  }
-  const { data } = await apiClient.get<CareTeam>('/api/me/care-team');
   return data;
 }
 

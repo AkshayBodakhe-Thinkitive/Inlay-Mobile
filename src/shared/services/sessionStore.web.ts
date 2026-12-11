@@ -3,11 +3,12 @@
  * expo-file-system has no web support. Replace with the real auth store.
  */
 
-export type SavedSession = 'onboarding' | 'ready';
+export type SavedSession = 'returning' | 'onboarding' | 'ready';
 
 const KEY = 'inlay.session';
 
-const isSaved = (v: unknown): v is SavedSession => v === 'onboarding' || v === 'ready';
+const isSaved = (v: unknown): v is SavedSession =>
+  v === 'returning' || v === 'onboarding' || v === 'ready';
 
 export function loadSession(): SavedSession | null {
   try {

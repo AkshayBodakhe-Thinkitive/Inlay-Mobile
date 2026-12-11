@@ -1,15 +1,24 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { signIn } from '../services/authService';
-import { InvalidCredentialsError } from '../types';
+import { AuthError } from '../types';
 import { validateSignIn, type SignInFieldErrors } from '../utils/validation';
 
-export function useSignIn(initialEmail: string, onSuccess: () => void) {
+type Handlers = {
+  /** Signed in without a code (this phone is trusted). */
+  onSignedIn: () => void;
+  /** A code was emailed: open the 2FA screen with this token. */
+  onCode: (mfaToken: string, email: string) => void;
+};
+
+export function useSignIn(initialEmail: string, { onSignedIn, onCode }: Handlers) {
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<SignInFieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [loading, setLoading] = useState(false);
+
+  const clearFormError = useCallback(() => setFormError(undefined), []);
 
   async function submit() {
     if (loading) return;
@@ -20,16 +29,29 @@ export function useSignIn(initialEmail: string, onSuccess: () => void) {
 
     setLoading(true);
     try {
-      await signIn(email, password);
-      onSuccess();
+      const result = await signIn(email, password);
+      if (result.next === 'code') {
+        setPassword(''); // Back from the code screen shouldn't keep the password on screen.
+        onCode(result.mfaToken, email.trim());
+      } else {
+        onSignedIn();
+      }
     } catch (e) {
-      setFormError(
-        e instanceof InvalidCredentialsError ? e.message : 'Something went wrong. Please try again.',
-      );
+      setFormError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
   }
 
-  return { email, password, fieldErrors, formError, loading, setEmail, setPassword, submit };
+  return {
+    email,
+    password,
+    fieldErrors,
+    formError,
+    clearFormError,
+    loading,
+    setEmail,
+    setPassword,
+    submit,
+  };
 }

@@ -18,3 +18,9 @@ export function isValidDate(text: string): boolean {
     date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   return real && year >= 1900 && date <= new Date();
 }
+
+/** MM/DD/YYYY (as typed) to YYYY-MM-DD (as the API takes dates). Expects a valid date. */
+export function toIsoDate(text: string): string {
+  const [month, day, year] = text.split('/');
+  return `${year}-${month}-${day}`;
+}

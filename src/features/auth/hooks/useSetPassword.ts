@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { setPassword as savePassword } from '../services/authService';
+import { AuthError, PasswordRejectedError } from '../types';
 import { confirmError, newPasswordError } from '../utils/validation';
 
-export function useSetPassword(onSuccess: () => void) {
+type Handlers = {
+  /** The password is set and the patient is signed in. */
+  onSignedIn: () => void;
+  /** The backend wants a 2FA code first: open the 2FA screen with this token. */
+  onCode: (mfaToken: string) => void;
+};
+
+/** Create password: `activationToken` comes from the verified invitation. */
+export function useSetPassword(activationToken: string, { onSignedIn, onCode }: Handlers) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<{ password?: string; confirm?: string; form?: string }>({});
   const [loading, setLoading] = useState(false);
+
+  const clearFormError = useCallback(
+    () => setErrors(({ form: _form, ...fields }) => fields),
+    [],
+  );
 
   async function submit() {
     if (loading) return;
@@ -20,14 +34,17 @@ export function useSetPassword(onSuccess: () => void) {
 
     setLoading(true);
     try {
-      await savePassword(password);
-      onSuccess();
-    } catch {
-      setErrors({ form: 'Something went wrong. Please try again.' });
+      const result = await savePassword(activationToken, password);
+      if (result.next === 'code') onCode(result.mfaToken);
+      else onSignedIn();
+    } catch (e) {
+      if (e instanceof PasswordRejectedError) setErrors({ password: e.message });
+      else if (e instanceof AuthError) setErrors({ form: e.message });
+      else setErrors({ form: 'Something went wrong. Please try again.' });
     } finally {
       setLoading(false);
     }
   }
 
-  return { password, confirm, errors, loading, setPassword, setConfirm, submit };
+  return { password, confirm, errors, clearFormError, loading, setPassword, setConfirm, submit };
 }

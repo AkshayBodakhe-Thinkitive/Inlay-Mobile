@@ -62,6 +62,8 @@ The backend contract and its status live in `docs/BE_docs/`: [milestone-1-api-re
 - When every API of a story is `"integrated"`, also mark the story's **BE integration** column ✅ in the progress file.
 - If the request or response shape changes, edit the contract in `docs/BE_docs/_source/` (`contract_*.py`, `screens_data.py`) and regenerate with `PYTHONDONTWRITEBYTECODE=1 python3 docs/BE_docs/_source/build.py`. Don't hand-edit the generated reference or the HTML's contract data. Regenerating keeps the statuses.
 - Add a new API or screen there too, so the backend team and the tracker stay in step with the app.
+- **Every API integration updates the milestone progress in the same change**, even when the story isn't finished: the story's Notes in [docs/JIRA/milestone-1-progress.md](docs/JIRA/milestone-1-progress.md) say which APIs are wired, what was tested against the real backend, and what is left.
+- **Every API wired to the real backend gets a copy-paste curl** in [docs/BE_docs/api-curls.md](docs/BE_docs/api-curls.md) (Postman: Import → Raw text), in the same change: the request with `{{baseUrl}}` and placeholder values, the success response, and the error codes. Never put real patient data or tokens in it. Update the file when a request changes, and the base URL there when the dev backend moves.
 
 ## Definition of Done
 

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
-import { Radius } from '@/shared/constants/layout';
+import { Radius, Width } from '@/shared/constants/layout';
 
 type Props = {
   visible: boolean;
@@ -77,7 +77,11 @@ export default function DocSheet({ visible, title, onClose, load, lines }: Props
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: Colors.scrim },
+  // Full width on a phone; a centred column on a tablet.
   sheet: {
+    width: '100%',
+    maxWidth: Width.column + 48,
+    alignSelf: 'center',
     maxHeight: '75%',
     backgroundColor: Colors.background,
     borderTopLeftRadius: Radius.sheet,
