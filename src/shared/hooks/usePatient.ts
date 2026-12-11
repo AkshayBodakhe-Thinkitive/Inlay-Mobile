@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
 import {
@@ -13,14 +13,33 @@ const KEYS = {
   careTeam: [...QUERY_ROOTS.me, 'care-team'],
 } as const;
 
+/**
+ * The patient's own account data stays cached until Log out (clearQueryCache), in memory only:
+ * it's never dropped when no screen shows it, and it's reloaded in the background when older than
+ * five minutes. Profile and Home show it at once.
+ */
+export const ACCOUNT_CACHE = { gcTime: Infinity, staleTime: 5 * 60_000 } as const;
+
+export const patientDetailsQuery = queryOptions({
+  queryKey: KEYS.details,
+  queryFn: getPatientDetails,
+  ...ACCOUNT_CACHE,
+});
+
+export const careTeamQuery = queryOptions({
+  queryKey: KEYS.careTeam,
+  queryFn: getCareTeam,
+  ...ACCOUNT_CACHE,
+});
+
 /** Who the signed-in patient is. Loaded once and shared by every screen that shows it. */
 export function usePatientDetails() {
-  return useQuery({ queryKey: KEYS.details, queryFn: getPatientDetails });
+  return useQuery(patientDetailsQuery);
 }
 
 /** The patient's doctor and practice. */
 export function useCareTeam() {
-  return useQuery({ queryKey: KEYS.careTeam, queryFn: getCareTeam });
+  return useQuery(careTeamQuery);
 }
 
 /** "Is this you?" → Continue. Refreshes the details so they carry the confirmation. */

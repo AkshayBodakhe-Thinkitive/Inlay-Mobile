@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import { answerMedication, getMedication, getMedications } from '../services/medicationService';
 import type { MedicineAnswer } from '../types';
@@ -31,14 +33,17 @@ function useAnswerMedication() {
 }
 
 export function useMedications() {
-  const { data: items, isPending, isError } = useQuery({
+  const query = useQuery({
     queryKey: medicationKeys.list,
     queryFn: getMedications,
   });
+  const load = useLoadState(query);
+  const items = query.data;
   const save = useAnswerMedication();
   // Medicines answered on this screen keep their place in "Action needed", so a card the patient
   // answers stays where it is instead of jumping to another chip.
   const [answeredHere, setAnsweredHere] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState<string>();
 
   const needs = (items ?? [])
     .filter((m) => differs(m) && (!m.answer || answeredHere.includes(m.id)))
@@ -47,23 +52,29 @@ export function useMedications() {
   const answer = useCallback(
     async (id: string, a: MedicineAnswer) => {
       setAnsweredHere((ids) => (ids.includes(id) ? ids : [...ids, id]));
-      await save({ id, answer: a });
+      setSaveError(undefined);
+      try {
+        await save({ id, answer: a });
+      } catch (e) {
+        setSaveError(problemMessage(e, 'We couldn’t save your answer. Please try again.'));
+      }
     },
     [save],
   );
 
-  return { items, needs, loading: isPending, failed: isError, answer };
+  return { items, needs, ...load, answer, saveError };
 }
 
 export function useMedication(id: string) {
-  const { data, isPending, isError } = useQuery({
+  const query = useQuery({
     queryKey: medicationKeys.one(id),
     // TanStack Query won't cache undefined (an unknown id), so store null.
     queryFn: async () => (await getMedication(id)) ?? null,
   });
+  const load = useLoadState(query);
   const save = useAnswerMedication();
 
   const answer = useCallback((a: MedicineAnswer) => save({ id, answer: a }).then(() => {}), [id, save]);
 
-  return { item: data ?? undefined, loading: isPending, failed: isError, answer };
+  return { item: query.data ?? undefined, ...load, answer };
 }

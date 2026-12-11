@@ -2,9 +2,11 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { AppStackScreenProps } from '@/navigation/types';
+import { problemMessage } from '@/shared/api/problem';
 import BottomSheet from '@/shared/components/BottomSheet/BottomSheet';
 import Button from '@/shared/components/Button/Button';
 import { IconClinic, IconWatch } from '@/shared/components/Icons/Icons';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import PageScreen from '@/shared/components/PageScreen/PageScreen';
 import RowCard from '@/shared/components/RowCard/RowCard';
@@ -24,7 +26,7 @@ import { shortDate, useAccess, useWithdrawSharing } from '../hooks/useProfile';
  * consent); what's already collected stays. Nothing is disconnected one by one.
  */
 export default function AccessScreen({ navigation }: AppStackScreenProps<'Access'>) {
-  const { loading, failed, sharing, records, devices } = useAccess();
+  const { loading, failed, sharing, records, devices, problem, retry, refresh } = useAccess();
   const withdraw = useWithdrawSharing();
   const [asking, setAsking] = useState(false);
   const [toast, setToast] = useState<string>();
@@ -39,19 +41,19 @@ export default function AccessScreen({ navigation }: AppStackScreenProps<'Access
         setAsking(false);
         setToast('Sharing turned off');
       },
-      onError: () => {
+      onError: (e) => {
         setAsking(false);
-        setToast('We couldn’t stop sharing. Please try again.');
+        setToast(problemMessage(e, 'We couldn’t stop sharing. Please try again.'));
       },
     });
 
   return (
     <View style={styles.fill}>
-      <PageScreen title="Access" onBack={navigation.goBack}>
+      <PageScreen title="Access" onBack={navigation.goBack} onRefresh={refresh}>
         {loading ? (
           <PageMessage>Loading…</PageMessage>
         ) : failed || !sharing ? (
-          <PageMessage>We couldn’t load your sharing settings.</PageMessage>
+          <LoadProblem problem={problem} fallback="We couldn’t load your sharing settings." onRetry={retry} />
         ) : sharing.enabled ? (
           <>
             <Section title="Sharing your records">

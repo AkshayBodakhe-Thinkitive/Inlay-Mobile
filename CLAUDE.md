@@ -28,6 +28,7 @@ Expo (SDK 58) + React Native 0.88 + TypeScript app using React Navigation 7. Cre
 - Read `process.env` only in `src/shared/config/env.ts`; only services check `USE_MOCK`; feature flags (`ENABLE_*`) are checked at entry points only. See README.
 - `shared/` never imports from `features/`; screens call hooks → services, never axios directly.
 - Server data is loaded with TanStack Query: hooks call `useQuery`/`useMutation` with the **service function** as `queryFn`/`mutationFn` (so mock mode keeps working). Build query keys under `QUERY_ROOTS` in `src/shared/api/queryKeys.ts`, and invalidate the affected roots after a write. Don't use the Kubb-generated API code from hooks or screens: only services call it. Never persist the query cache to disk (health data), and call `clearQueryCache()` on sign-out.
+- Offline and server errors: hooks spread `useLoadState(query)` (gives `loading`, `failed`, `problem`, `retry`), and a screen shows `<LoadProblem problem fallback onRetry />` where its data would be, never "Loading…" forever. A failed save shows `problemMessage(error, fallback)` ("You're offline…", "Can't reach the server…", or the fallback). Writes are never queued. `ConnectionGate` (App.tsx) covers the app with "No internet connection" when nothing has loaded, and shows the offline bar otherwise.
 - Platform-specific files use suffixes: `.web.tsx`, `.ios.tsx`, `.android.tsx`.
 - Take colors and fonts from `src/shared/constants`, not hard-coded values.
 - Do not hand-edit `ios/` or `android/` (they are generated; configure via `app.json` / config plugins).

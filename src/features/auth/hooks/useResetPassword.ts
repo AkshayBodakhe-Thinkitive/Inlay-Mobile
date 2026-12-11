@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { requestPasswordReset, resetPassword } from '../services/authService';
 import { AuthError, CodeError, PasswordRejectedError } from '../types';
 import { confirmError, newPasswordError } from '../utils/validation';
@@ -42,7 +44,7 @@ export function useResetPassword(email: string, onDone: () => void) {
       if (e instanceof PasswordRejectedError) setErrors({ password: e.message });
       else {
         if (e instanceof CodeError) setCode('');
-        setFormError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
+        setFormError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));
       }
     } finally {
       setLoading(false);
@@ -59,7 +61,7 @@ export function useResetPassword(email: string, onDone: () => void) {
       setNotice('We sent a new code. It can take a minute to arrive.');
       cooldown.restart();
     } catch (e) {
-      setFormError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
+      setFormError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       setResending(false);
     }

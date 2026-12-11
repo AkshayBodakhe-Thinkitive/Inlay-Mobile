@@ -20,7 +20,7 @@ type Props = {
 };
 
 /** Where the latest result sits: status and direction badges, the value, when and where it was taken, the change in words and the range bar. */
-export default function ReadoutCard({ biomarker: b, doctor = 'Dr. Patel', practice }: Props) {
+export default function ReadoutCard({ biomarker: b, doctor = 'Your doctor', practice }: Props) {
   const latest = latestOf(b);
   const zone = b.zones?.find((z) => z.below === undefined || latest.value < z.below) ?? b.zones?.[b.zones.length - 1];
   const takeaway = takeawayOf(b);

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { signContactConsent } from '../services/onboardingService';
 import type { ContactChoices } from '../types';
 
@@ -18,8 +20,8 @@ export function useContactConsent(onSigned: () => void) {
     try {
       await signContactConsent(choices);
       onSigned();
-    } catch {
-      setFormError('Something went wrong. Please try again.');
+    } catch (e) {
+      setFormError(problemMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       setSaving(false);
     }

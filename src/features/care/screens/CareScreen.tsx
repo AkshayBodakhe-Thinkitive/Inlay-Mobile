@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import PageGround from '@/shared/components/PageGround/PageGround';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import Section from '@/shared/components/Section/Section';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import CategoryRow from '../components/CategoryRow/CategoryRow';
 import { useCareCatalog } from '../hooks/useCareCatalog';
@@ -20,7 +22,8 @@ import { useCareCatalog } from '../hooks/useCareCatalog';
 export default function CareScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const { loading, failed, categories } = useCareCatalog();
+  const { loading, failed, categories, problem, retry, refresh } = useCareCatalog();
+  const refreshControl = usePullToRefresh(refresh);
 
   // TODO: open the category's items list (INLAY-603) once it exists.
   const openCategory = () => {};
@@ -38,11 +41,12 @@ export default function CareScreen() {
         <PageGround />
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: clearance + 32 }]}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}>
           {loading ? (
             <PageMessage>Loading…</PageMessage>
           ) : failed ? (
-            <PageMessage>We couldn’t load the catalog.</PageMessage>
+            <LoadProblem problem={problem} fallback="We couldn’t load the catalog." onRetry={retry} />
           ) : categories.length === 0 ? (
             <PageMessage>Nothing to browse yet</PageMessage>
           ) : (

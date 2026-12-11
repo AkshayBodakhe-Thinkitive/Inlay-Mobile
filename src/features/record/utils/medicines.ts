@@ -1,14 +1,13 @@
 import type { Medicine, MedicineOrigin, SavedAnswer } from '../types';
 
-/** Whose list a line comes from, as a card names it. */
-export const LIST_NAME: Record<MedicineOrigin, string> = {
-  doctor: 'Dr. Patel’s list',
-  hospital: 'Scripps Memorial',
-  you: 'Told by you',
-};
+// TODO: the hospital's name comes with the record API; it's the mock's for now.
+/** Whose list a line comes from, as a card names it: "Dr. Patel’s list". */
+export const listName = (origin: MedicineOrigin, doctor: string) =>
+  origin === 'doctor' ? `${doctor}’s list` : origin === 'hospital' ? 'Scripps Memorial' : 'Told by you';
 
 /** Who a line comes from, at the end of a row: "10 mg when needed, Dr. Patel". */
-const FROM: Record<MedicineOrigin, string> = { doctor: 'Dr. Patel', hospital: 'Scripps Memorial', you: 'told by you' };
+const fromName = (origin: MedicineOrigin, doctor: string) =>
+  origin === 'doctor' ? doctor : origin === 'hospital' ? 'Scripps Memorial' : 'told by you';
 
 /** The doctor's list is the true one: anything only elsewhere, or with a different dose, is a difference the doctor settles. */
 export function differs(m: Medicine): boolean {
@@ -23,9 +22,9 @@ export function differs(m: Medicine): boolean {
 export const mainList = (m: Medicine) => m.lists.find((l) => l.origin === 'doctor') ?? m.lists[0];
 
 /** "20 mg once a day, Dr. Patel". */
-export const lineOf = (m: Medicine) => {
+export const lineOf = (m: Medicine, doctor: string) => {
   const line = mainList(m);
-  return `${line.dose}, ${FROM[line.origin]}`;
+  return `${line.dose}, ${fromName(line.origin, doctor)}`;
 };
 
 /** The patient's answer in their own words, for "You said". */

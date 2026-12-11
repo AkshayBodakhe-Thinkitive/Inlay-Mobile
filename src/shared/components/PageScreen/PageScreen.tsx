@@ -6,6 +6,7 @@ import { IconBack } from '@/shared/components/Icons/Icons';
 import PageGround from '@/shared/components/PageGround/PageGround';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 type Props = {
   title: string;
@@ -14,13 +15,18 @@ type Props = {
   action?: { label: string; onPress: () => void };
   /** Pinned under the page, e.g. the "Ask about …" button. */
   footer?: ReactNode;
+  /** Pull to refresh: reloads what the page shows. Leave out on a page with nothing to reload. */
+  onRefresh?: () => Promise<unknown>;
   /** Items 20 apart (the default), or none when the page lays itself out. */
   children: ReactNode;
 };
 
+const noRefresh = () => Promise.resolve();
+
 /** A page opened over the tabs: a white header with a back caret and the title, content on the page gradient. */
-export default function PageScreen({ title, onBack, action, footer, children }: Props) {
+export default function PageScreen({ title, onBack, action, footer, onRefresh, children }: Props) {
   const insets = useSafeAreaInsets();
+  const refreshControl = usePullToRefresh(onRefresh ?? noRefresh);
 
   return (
     <View style={styles.screen}>
@@ -55,7 +61,8 @@ export default function PageScreen({ title, onBack, action, footer, children }: 
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: footer ? 24 : insets.bottom + 24 }]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? refreshControl : undefined}>
           {children}
         </ScrollView>
       </View>

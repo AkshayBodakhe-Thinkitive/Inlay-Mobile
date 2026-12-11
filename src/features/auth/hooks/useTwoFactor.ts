@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { resendCode, verifyCode } from '../services/authService';
 import { AuthError, StepExpiredError } from '../types';
 import { useCooldown } from './useCooldown';
@@ -24,7 +26,7 @@ export function useTwoFactor(mfaToken: string, onDone: () => void) {
 
   function fail(e: unknown) {
     if (e instanceof StepExpiredError) setExpired(true);
-    setError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
+    setError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));
   }
 
   async function submit(codeOverride?: string) {

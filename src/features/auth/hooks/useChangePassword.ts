@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { changePassword } from '../services/authService';
 import { ChangePasswordError } from '../types';
 import { confirmError, newPasswordError } from '../utils/validation';
@@ -43,7 +45,7 @@ export function useChangePassword(onDone: () => void) {
       setErrors(
         e instanceof ChangePasswordError
           ? { [e.field]: e.message }
-          : { form: 'Something went wrong. Please try again.' },
+          : { form: problemMessage(e, 'Something went wrong. Please try again.') },
       );
     } finally {
       setLoading(false);

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { create } from 'axios';
 
 import { getBaseUrl } from '@/shared/config/environments';
@@ -59,4 +60,10 @@ apiClient.interceptors.request.use(async (config) => {
     if (tenant) config.headers.set('Tenant-Name', tenant);
   }
   return config;
+});
+
+// Any answer from the server proves the phone is online, whatever the network events said.
+apiClient.interceptors.response.use((response) => {
+  if (!onlineManager.isOnline()) onlineManager.setOnline(true);
+  return response;
 });

@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { setPassword as savePassword } from '../services/authService';
 import { AuthError, PasswordRejectedError } from '../types';
 import { confirmError, newPasswordError } from '../utils/validation';
@@ -40,7 +42,7 @@ export function useSetPassword(activationToken: string, { onSignedIn, onCode }: 
     } catch (e) {
       if (e instanceof PasswordRejectedError) setErrors({ password: e.message });
       else if (e instanceof AuthError) setErrors({ form: e.message });
-      else setErrors({ form: 'Something went wrong. Please try again.' });
+      else setErrors({ form: problemMessage(e, 'Something went wrong. Please try again.') });
     } finally {
       setLoading(false);
     }

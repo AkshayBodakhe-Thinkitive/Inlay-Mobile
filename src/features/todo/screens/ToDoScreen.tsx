@@ -7,9 +7,11 @@ import type { AppScreenProps } from '@/navigation/types';
 import ChipRow from '@/shared/components/ChipRow/ChipRow';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import PageGround from '@/shared/components/PageGround/PageGround';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import ToDoCard from '../components/ToDoCard/ToDoCard';
 import ToDoRow from '../components/ToDoRow/ToDoRow';
@@ -26,7 +28,8 @@ type Show = 'all' | 'overdue' | 'upcoming' | 'completed';
 export default function ToDoScreen({ navigation }: AppScreenProps<'ToDo'>) {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const { loading, failed, groups, openCount, urgent } = useToDo();
+  const { loading, failed, groups, openCount, urgent, problem, retry, refresh } = useToDo();
+  const refreshControl = usePullToRefresh(refresh);
   const [show, setShow] = useState<Show>('all');
 
   const upcomingCount = groups.coming.length + groups.booked.length;
@@ -81,11 +84,12 @@ export default function ToDoScreen({ navigation }: AppScreenProps<'ToDo'>) {
         <PageGround />
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: clearance + 32 }]}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}>
           {loading ? (
             <PageMessage>Loading…</PageMessage>
           ) : failed ? (
-            <PageMessage>We couldn’t load your to-dos.</PageMessage>
+            <LoadProblem problem={problem} fallback="We couldn’t load your to-dos." onRetry={retry} />
           ) : (
             <>
               {/* The chips only show when there is something open or done. */}

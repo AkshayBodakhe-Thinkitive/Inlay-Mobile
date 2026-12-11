@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { requestPasswordReset } from '../services/authService';
 import { AuthError } from '../types';
 import { emailError } from '../utils/validation';
@@ -25,7 +27,7 @@ export function useForgotPassword(initialEmail: string, onSent: (email: string) 
       await requestPasswordReset(email);
       onSent(email.trim());
     } catch (e) {
-      setFormError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
+      setFormError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       setLoading(false);
     }

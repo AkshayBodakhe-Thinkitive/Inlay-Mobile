@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { problemMessage } from '@/shared/api/problem';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Radius, Width } from '@/shared/constants/layout';
@@ -21,14 +22,16 @@ export default function DocSheet({ visible, title, onClose, load, lines }: Props
   const insets = useSafeAreaInsets();
   // The result remembers which loader produced it, so a new document shows the spinner
   // again without resetting state inside the effect.
-  const [result, setResult] = useState<{ source: typeof load; body?: string; failed?: boolean }>();
+  const [result, setResult] = useState<{ source: typeof load; body?: string; failed?: string }>();
 
   useEffect(() => {
     if (!visible || !load) return;
     let active = true;
     load()
       .then((body) => active && setResult({ source: load, body }))
-      .catch(() => active && setResult({ source: load, failed: true }));
+      .catch((e: unknown) =>
+        active && setResult({ source: load, failed: problemMessage(e, 'We couldn’t load this. Please try again.') }),
+      );
     return () => {
       active = false;
     };
@@ -58,7 +61,7 @@ export default function DocSheet({ visible, title, onClose, load, lines }: Props
               ))}
             </View>
           ) : failed ? (
-            <Text style={styles.body}>We couldn’t load this. Please try again.</Text>
+            <Text style={styles.body}>{failed}</Text>
           ) : body === undefined ? (
             <ActivityIndicator color={Colors.primary} />
           ) : (

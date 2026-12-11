@@ -1,6 +1,7 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import {
   getBiomarker,
@@ -30,36 +31,47 @@ const orNull =
   async () =>
     (await load()) ?? null;
 
-/** The shape the record screens read: data, loading until the first answer, failed. */
-function result<T>(q: UseQueryResult<T>) {
+/** The shape the record screens read: data, loading until the first answer, failed and why. */
+function useResult<T>(q: UseQueryResult<T>) {
   const data: NonNullable<T> | undefined = q.data ?? undefined;
-  return { data, loading: q.isPending, failed: q.isError };
+  return { data, ...useLoadState(q) };
 }
 
 export function useBiomarkers() {
-  return result(useQuery({ queryKey: recordKeys.biomarkers, queryFn: getBiomarkers }));
+  return useResult(useQuery({ queryKey: recordKeys.biomarkers, queryFn: getBiomarkers }));
 }
 
 export function useBiomarker(id: string) {
-  return result(
+  return useResult(
     useQuery({ queryKey: recordKeys.biomarker(id), queryFn: orNull(() => getBiomarker(id)) }),
   );
 }
 
 export function useReport(id: string) {
-  return result(useQuery({ queryKey: recordKeys.report(id), queryFn: orNull(() => getReport(id)) }));
+  return useResult(useQuery({ queryKey: recordKeys.report(id), queryFn: orNull(() => getReport(id)) }));
 }
 
 export function useRecordItems(kind: RecordKind) {
-  return result(useQuery({ queryKey: recordKeys.items(kind), queryFn: () => getRecordItems(kind) }));
+  return useResult(useQuery({ queryKey: recordKeys.items(kind), queryFn: () => getRecordItems(kind) }));
 }
 
 export function useRecordItem(id: string) {
-  return result(
+  return useResult(
     useQuery({ queryKey: recordKeys.item(id), queryFn: orNull(() => getRecordItem(id)) }),
   );
 }
 
 export function useRecordCategories() {
-  return result(useQuery({ queryKey: recordKeys.categories, queryFn: getRecordCategories }));
+  return useResult(useQuery({ queryKey: recordKeys.categories, queryFn: getRecordCategories }));
 }
+
+/** Pull to refresh on the Record tab: every part of the record, medicines included. */
+export function useRefreshRecord() {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: QUERY_ROOTS.record }),
+      client.invalidateQueries({ queryKey: QUERY_ROOTS.medications }),
+    ]);
+}
+

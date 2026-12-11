@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import LaunchScreen from "@/features/splash/screens/LaunchScreen";
 import { queryClient } from "@/shared/api/queryClient";
+import ConnectionGate from "@/shared/components/ConnectionGate/ConnectionGate";
 import RootNavigator from "@/navigation/RootNavigator";
 
 SplashScreen.preventAutoHideAsync();
@@ -39,9 +40,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <View style={{ flex: 1 }}>
-          <NavigationContainer>
-            <RootNavigator />
-          </NavigationContainer>
+          <ConnectionGate>
+            <NavigationContainer>
+              <RootNavigator />
+            </NavigationContainer>
+          </ConnectionGate>
           {!launched ? <LaunchScreen ready={ready} onDone={endLaunch} /> : null}
         </View>
         {/* Dark icons on the white launch screen, light on the teal sign-in header. */}

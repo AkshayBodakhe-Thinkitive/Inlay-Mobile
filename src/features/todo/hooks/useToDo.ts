@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import { getToDo } from '../services/todoService';
 import type { ToDoItem } from '../types';
@@ -10,7 +11,9 @@ export const isUrgent = (item: ToDoItem) => !!item.overdue || item.kind === 'med
 
 /** The To do list, split into its cards. */
 export function useToDo() {
-  const { data, isPending, isError } = useQuery({ queryKey: QUERY_ROOTS.todo, queryFn: getToDo });
+  const query = useQuery({ queryKey: QUERY_ROOTS.todo, queryFn: getToDo });
+  const load = useLoadState(query);
+  const data = query.data;
   const items = data?.items ?? [];
   const of = (group: ToDoItem['group']) => items.filter((i) => i.group === group);
   const groups = {
@@ -22,8 +25,7 @@ export function useToDo() {
   };
   const open = [...groups.needs, ...groups.coming, ...groups.visit, ...groups.booked];
   return {
-    loading: isPending,
-    failed: isError,
+    ...load,
     groups,
     openCount: open.length,
     urgent: open.filter(isUrgent),

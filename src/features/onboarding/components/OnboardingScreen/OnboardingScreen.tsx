@@ -8,6 +8,7 @@ import { IconBack } from "@/shared/components/Icons/Icons";
 import { Colors } from "@/shared/constants/colors";
 import { FontFamily } from "@/shared/constants/FontConstants";
 import { Space, Width } from "@/shared/constants/layout";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 
 // The design's side margin on setup screens (the auth screens use the wider Space.gutter).
 const GUTTER = 16;
@@ -25,8 +26,12 @@ type Props = {
   footerDisabled?: boolean;
   /** Shown above the button, e.g. "Tick the box to agree first." */
   error?: string;
+  /** Pull to refresh: reloads what the screen shows. Leave out on a screen with nothing to reload. */
+  onRefresh?: () => Promise<unknown>;
   children: ReactNode;
 };
+
+const noRefresh = () => Promise.resolve();
 
 /** Setup screen: scrolling content on a soft background with a fixed footer button. */
 export default function OnboardingScreen({
@@ -38,14 +43,17 @@ export default function OnboardingScreen({
   footerLoading,
   footerDisabled,
   error,
+  onRefresh,
   children,
 }: Props) {
+  const refreshControl = usePullToRefresh(onRefresh ?? noRefresh);
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <ScrollView
         style={styles.fill}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
+        refreshControl={onRefresh ? refreshControl : undefined}
       >
         {onBack ? (
           <Pressable

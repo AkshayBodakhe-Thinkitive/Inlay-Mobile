@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { signIn } from '../services/authService';
 import { AuthError } from '../types';
 import { validateSignIn, type SignInFieldErrors } from '../utils/validation';
@@ -37,7 +39,7 @@ export function useSignIn(initialEmail: string, { onSignedIn, onCode }: Handlers
         onSignedIn();
       }
     } catch (e) {
-      setFormError(e instanceof AuthError ? e.message : 'Something went wrong. Please try again.');
+      setFormError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       setLoading(false);
     }

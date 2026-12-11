@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import type { OnboardingScreenProps } from "@/navigation/types";
-import FormError from "@/shared/components/FormError/FormError";
+import LoadProblem from "@/shared/components/LoadProblem/LoadProblem";
 import {
   IconCalendar,
   IconClinic,
@@ -22,7 +22,7 @@ import { initials, longDate } from "../utils/age";
 export default function AboutYouScreen({
   navigation,
 }: OnboardingScreenProps<"AboutYou">) {
-  const { profile, formError, saving, confirm } = useAboutYou(() =>
+  const { profile, load, formError, saving, confirm } = useAboutYou(() =>
     navigation.navigate("Consent"),
   );
 
@@ -34,6 +34,7 @@ export default function AboutYouScreen({
       onFooterPress={confirm}
       footerLoading={saving}
       error={profile ? formError : undefined}
+      onRefresh={load.refresh}
     >
       {profile ? (
         <>
@@ -111,9 +112,13 @@ export default function AboutYouScreen({
             />
           </InfoCard>
         </>
-      ) : (
-        <FormError message={formError} />
-      )}
+      ) : load.failed ? (
+        <LoadProblem
+          problem={load.problem}
+          fallback="We couldn’t load your details."
+          onRetry={load.retry}
+        />
+      ) : null}
     </OnboardingScreen>
   );
 }

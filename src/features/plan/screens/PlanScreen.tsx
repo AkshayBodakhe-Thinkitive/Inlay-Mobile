@@ -7,11 +7,13 @@ import Button from '@/shared/components/Button/Button';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import { IconBack } from '@/shared/components/Icons/Icons';
 import PageGround from '@/shared/components/PageGround/PageGround';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import BenefitCard from '../components/BenefitCard/BenefitCard';
 import QuestionRow from '../components/QuestionRow/QuestionRow';
@@ -27,7 +29,8 @@ import type { QuestionnaireId } from '../types';
 export default function PlanScreen({ navigation }: AppScreenProps<'Plan'>) {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const { loading, failed, questionnaires, pastPlans, questionsOpen, next } = usePlanOffer();
+  const { loading, failed, questionnaires, pastPlans, questionsOpen, next, problem, retry, refresh } = usePlanOffer();
+  const refreshControl = usePullToRefresh(refresh);
 
   // TODO: open the flourishing and sleep questions, and Nine opportunities, once they exist.
   const start = (_id: QuestionnaireId) => {};
@@ -58,11 +61,14 @@ export default function PlanScreen({ navigation }: AppScreenProps<'Plan'>) {
 
       <View style={styles.fill}>
         <PageGround />
-        <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.body}
+          showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}>
           {loading ? (
             <PageMessage>Loading…</PageMessage>
           ) : failed ? (
-            <PageMessage>We couldn’t load your plan.</PageMessage>
+            <LoadProblem problem={problem} fallback="We couldn’t load your plan." onRetry={retry} />
           ) : (
             <>
               {questionsOpen ? (

@@ -1,10 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import { getHome } from '../services/homeService';
 
 export function useHome() {
-  const { data, isError } = useQuery({ queryKey: QUERY_ROOTS.home, queryFn: getHome });
-  return { data, error: isError ? 'We couldn’t load your record. Please try again.' : undefined };
+  const client = useQueryClient();
+  const query = useQuery({ queryKey: QUERY_ROOTS.home, queryFn: getHome });
+  return {
+    data: query.data,
+    ...useLoadState(query),
+    /** Pull to refresh: Home, and the patient's account (name, and what Profile shows). */
+    refresh: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: QUERY_ROOTS.home }),
+        client.invalidateQueries({ queryKey: QUERY_ROOTS.me }),
+      ]),
+  };
 }

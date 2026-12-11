@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import type { AppStackScreenProps } from '@/navigation/types';
 import Button from '@/shared/components/Button/Button';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import PageScreen from '@/shared/components/PageScreen/PageScreen';
 import Tag from '@/shared/components/Tag/Tag';
@@ -11,12 +12,14 @@ import FactsCard from '../components/FactsCard/FactsCard';
 import UpdateSheet from '../components/UpdateSheet/UpdateSheet';
 import { useMedication } from '../hooks/useMedicines';
 import { fullDate, shortDate } from '../utils/dates';
-import { LIST_NAME, mainList, saidOf } from '../utils/medicines';
+import { useDoctor } from '../hooks/usePractice';
+import { listName, mainList, saidOf } from '../utils/medicines';
 
 /** One medicine: what it is, the dose, who listed it and what other lists say. A current one lets the patient update what they take. */
 export default function MedicineScreen({ route, navigation }: AppStackScreenProps<'Medicine'>) {
-  const { item: m, loading, answer } = useMedication(route.params.id);
+  const { item: m, loading, answer, problem, retry, refresh } = useMedication(route.params.id);
   const [updating, setUpdating] = useState(false);
+  const doctor = useDoctor();
 
   const rows = m
     ? (() => {
@@ -24,9 +27,9 @@ export default function MedicineScreen({ route, navigation }: AppStackScreenProp
         return [
           { label: 'Medication', value: m.name },
           { label: 'Dose', value: line.dose },
-          { label: 'Listed by', value: LIST_NAME[line.origin] },
+          { label: 'Listed by', value: listName(line.origin, doctor) },
           { label: 'Date', value: line.date },
-          ...m.lists.filter((l) => l !== line).map((l) => ({ label: LIST_NAME[l.origin], value: `${l.dose}, ${shortDate(l.date)}` })),
+          ...m.lists.filter((l) => l !== line).map((l) => ({ label: listName(l.origin, doctor), value: `${l.dose}, ${shortDate(l.date)}` })),
           ...(m.answer
             ? [
                 { label: 'You said', value: saidOf(m.answer) },
@@ -39,11 +42,11 @@ export default function MedicineScreen({ route, navigation }: AppStackScreenProp
     : [];
 
   return (
-    <PageScreen title={m?.name ?? ''} onBack={navigation.goBack}>
+    <PageScreen title={m?.name ?? ''} onBack={navigation.goBack} onRefresh={refresh}>
       {loading ? (
         <PageMessage>Loading…</PageMessage>
       ) : !m ? (
-        <PageMessage>We couldn’t find that medicine.</PageMessage>
+        <LoadProblem problem={problem} fallback="We couldn’t find that medicine." onRetry={retry} />
       ) : (
         <>
           <View style={{ flexDirection: 'row' }}>

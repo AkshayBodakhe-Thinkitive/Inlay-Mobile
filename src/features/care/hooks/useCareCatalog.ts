@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import { getCareCatalog } from '../services/careService';
 
@@ -9,9 +10,9 @@ export const formatPrice = (dollars: number) => `$${dollars.toLocaleString('en-U
 
 /** The Care tab's categories. */
 export function useCareCatalog() {
-  const { data, isPending, isError } = useQuery({
+  const query = useQuery({
     queryKey: [...QUERY_ROOTS.care, 'categories'],
     queryFn: getCareCatalog,
   });
-  return { loading: isPending, failed: isError, categories: data?.categories ?? [] };
+  return { ...useLoadState(query), categories: query.data?.categories ?? [] };
 }

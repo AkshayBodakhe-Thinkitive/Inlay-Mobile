@@ -4,13 +4,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { AppScreenProps } from '@/navigation/types';
 import Appear from '@/shared/components/Appear/Appear';
-import FormError from '@/shared/components/FormError/FormError';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import PageGround from '@/shared/components/PageGround/PageGround';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import Section from '@/shared/components/Section/Section';
 import { Colors } from '@/shared/constants/colors';
 import { greetingName, patientInitials, usePatientDetails } from '@/shared/hooks/usePatient';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import BiologicalAgeCard from '../components/BiologicalAgeCard/BiologicalAgeCard';
 import HeroBanner, { SparkleGlyph } from '../components/HeroBanner/HeroBanner';
@@ -18,6 +19,8 @@ import HomeHeader from '../components/HomeHeader/HomeHeader';
 import RecordRow from '../components/RecordRow/RecordRow';
 import TrendGrid from '../components/TrendGrid/TrendGrid';
 import UpgradeBanner from '../components/UpgradeBanner/UpgradeBanner';
+import { usePrefetchProfile } from '@/features/profile/hooks/useProfile';
+
 import { useHome } from '../hooks/useHome';
 
 /** Tiles shown before "See all". */
@@ -27,7 +30,10 @@ const TREND_TILES = 4;
 const rise = (at: number) => Math.min(at, 5) * 40;
 
 export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
-  const { data, error } = useHome();
+  const { data, failed, problem, retry, refresh } = useHome();
+  const refreshControl = usePullToRefresh(refresh);
+  // Profile's data loads here, so Profile opens without loading.
+  usePrefetchProfile();
   const { data: patient } = usePatientDetails();
   const clearance = useTabBarClearance();
   const [allTrends, setAllTrends] = useState(false);
@@ -53,8 +59,11 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
         <PageGround />
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: clearance + 32 }]}
-          showsVerticalScrollIndicator={false}>
-          {error ? <FormError message={error} /> : null}
+          showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}>
+          {failed && !data ? (
+            <LoadProblem problem={problem} fallback="We couldn’t load your record." onRetry={retry} />
+          ) : null}
           {data ? (
             <>
               <Appear delay={rise(0)} lift={8}>

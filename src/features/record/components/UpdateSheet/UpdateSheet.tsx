@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { problemMessage } from '@/shared/api/problem';
 import BottomSheet from '@/shared/components/BottomSheet/BottomSheet';
 import Button from '@/shared/components/Button/Button';
+import FormError from '@/shared/components/FormError/FormError';
 import { IconPhone } from '@/shared/components/Icons/Icons';
 import Tag from '@/shared/components/Tag/Tag';
 import TextInput from '@/shared/components/TextInput/TextInput';
@@ -10,7 +12,7 @@ import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
 
-import { usePractice } from '../../hooks/usePractice';
+import { useDoctor, usePractice } from '../../hooks/usePractice';
 import type { Medicine, MedicineAnswer } from '../../types';
 import { WHY_STOPPED } from '../ConfirmControl/ConfirmControl';
 import RadioRows from '../RadioRows/RadioRows';
@@ -43,6 +45,8 @@ export default function UpdateSheet({ medicine: m, visible, onClose, onSave }: P
   const [how, setHow] = useState('');
   const [note, setNote] = useState('');
   const practice = usePractice();
+  const doctor = useDoctor();
+  const [saveError, setSaveError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
   const answer: MedicineAnswer | undefined =
@@ -61,9 +65,12 @@ export default function UpdateSheet({ medicine: m, visible, onClose, onSave }: P
   const save = async () => {
     if (!answer || saving) return;
     setSaving(true);
+    setSaveError(undefined);
     try {
       await onSave(answer);
       onClose();
+    } catch (e) {
+      setSaveError(problemMessage(e, 'We couldn’t save that. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -105,8 +112,9 @@ export default function UpdateSheet({ medicine: m, visible, onClose, onSave }: P
       ) : null}
 
       <View style={styles.foot}>
+        <FormError message={saveError} />
         <Button title="Save" onPress={save} loading={saving} disabled={!answer} />
-        <Text style={[Type.label, styles.centered]}>Dr. Patel will see this.</Text>
+        <Text style={[Type.label, styles.centered]}>{`${doctor} will see this.`}</Text>
       </View>
     </BottomSheet>
   );

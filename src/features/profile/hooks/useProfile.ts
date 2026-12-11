@@ -1,7 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  usePrefetchQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
-import { useCareTeam, usePatientDetails } from '@/shared/hooks/usePatient';
+import { useLoadState } from '@/shared/hooks/useLoadState';
+import {
+  ACCOUNT_CACHE,
+  careTeamQuery,
+  patientDetailsQuery,
+  useCareTeam,
+  usePatientDetails,
+} from '@/shared/hooks/usePatient';
 
 import {
   getConnections,
@@ -17,6 +30,23 @@ const KEYS = {
   sharing: [...QUERY_ROOTS.me, 'consent'],
 } as const;
 
+// Account data: cached until Log out, like the patient's details (ACCOUNT_CACHE).
+const meQuery = queryOptions({ queryKey: KEYS.me, queryFn: getMe, ...ACCOUNT_CACHE });
+const connectionsQuery = queryOptions({
+  queryKey: KEYS.connections,
+  queryFn: getConnections,
+  ...ACCOUNT_CACHE,
+});
+const sharingQuery = queryOptions({ queryKey: KEYS.sharing, queryFn: getSharing, ...ACCOUNT_CACHE });
+
+/** Loads everything Profile shows ahead of time (called on Home), so Profile opens without loading. */
+export function usePrefetchProfile() {
+  usePrefetchQuery(patientDetailsQuery);
+  usePrefetchQuery(careTeamQuery);
+  usePrefetchQuery(meQuery);
+  usePrefetchQuery(connectionsQuery);
+}
+
 /** "2026-11-23T10:20:00Z" → "Nov 23" this year, "Nov 23, 2025" before it. */
 export function shortDate(iso: string, now = new Date()) {
   const d = new Date(iso);
@@ -30,13 +60,15 @@ export function shortDate(iso: string, now = new Date()) {
 /** Everything Profile shows: who the patient is, their doctor and practice, and what's connected. */
 export function useProfile() {
   const details = usePatientDetails();
-  const me = useQuery({ queryKey: KEYS.me, queryFn: getMe });
+  const me = useQuery(meQuery);
   const careTeam = useCareTeam();
-  const connections = useQuery({ queryKey: KEYS.connections, queryFn: getConnections });
+  const connections = useQuery(connectionsQuery);
   const c = connections.data;
+  const load = useLoadState(details, me);
   return {
-    loading: details.isPending || me.isPending,
-    failed: details.isError || me.isError,
+    ...load,
+    /** Pull to refresh: everything on the page, the doctor and connections included. */
+    refresh: () => Promise.all([load.refresh(), careTeam.refetch(), connections.refetch()]),
     details: details.data,
     me: me.data,
     careTeam: careTeam.data,
@@ -48,11 +80,12 @@ export function useProfile() {
 
 /** Access: the sharing permission and the record systems connected. */
 export function useAccess() {
-  const sharing = useQuery({ queryKey: KEYS.sharing, queryFn: getSharing });
-  const connections = useQuery({ queryKey: KEYS.connections, queryFn: getConnections });
+  const sharing = useQuery(sharingQuery);
+  const connections = useQuery(connectionsQuery);
+  const load = useLoadState(sharing);
   return {
-    loading: sharing.isPending,
-    failed: sharing.isError,
+    ...load,
+    refresh: () => Promise.all([load.refresh(), connections.refetch()]),
     sharing: sharing.data,
     records: connections.data?.records ?? [],
     devices: connections.data?.devices ?? [],

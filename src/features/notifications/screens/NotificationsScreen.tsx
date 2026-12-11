@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import type { AppStackScreenProps } from '@/navigation/types';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import PageScreen from '@/shared/components/PageScreen/PageScreen';
 import { Colors } from '@/shared/constants/colors';
@@ -20,7 +21,7 @@ const BELL = require('../../../../assets/images/art-bell.png');
  */
 export default function NotificationsScreen({ navigation }: AppStackScreenProps<'Notifications'>) {
   const now = new Date();
-  const { loading, failed, groups, empty, unreadCount } = useNotifications(now);
+  const { loading, failed, groups, empty, unreadCount, problem, retry, refresh } = useNotifications(now);
   const { markRead, markAllRead } = useMarkRead();
 
   // An appointment has no page of its own yet, so it opens the To do list where it's listed.
@@ -38,12 +39,12 @@ export default function NotificationsScreen({ navigation }: AppStackScreenProps<
   return (
     <PageScreen
       title="Notifications"
-      onBack={navigation.goBack}
+      onBack={navigation.goBack} onRefresh={refresh}
       action={unreadCount > 0 ? { label: 'Mark all read', onPress: markAllRead } : undefined}>
       {loading ? (
         <PageMessage>Loading…</PageMessage>
       ) : failed ? (
-        <PageMessage>We couldn’t load your notifications.</PageMessage>
+        <LoadProblem problem={problem} fallback="We couldn’t load your notifications." onRetry={retry} />
       ) : empty ? (
         <View style={styles.empty}>
           <Image source={BELL} style={styles.bell} accessibilityIgnoresInvertColors />

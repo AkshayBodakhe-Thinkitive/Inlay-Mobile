@@ -7,7 +7,8 @@ import { Type } from '@/shared/constants/typography';
 
 import type { Medicine, MedicineAnswer, SavedAnswer } from '../../types';
 import { shortDate } from '../../utils/dates';
-import { LIST_NAME, lineOf } from '../../utils/medicines';
+import { useDoctor } from '../../hooks/usePractice';
+import { lineOf, listName } from '../../utils/medicines';
 import ConfirmControl from '../ConfirmControl/ConfirmControl';
 
 /** The pill on its round teal tile. */
@@ -29,6 +30,7 @@ type CardProps = {
 /** One medicine whose lists differ: each list's line side by side, then the question to say what they take. */
 export function MedicineCard({ medicine: m, saved, onAnswer, practice }: CardProps) {
   const onDoctorList = m.lists.some((l) => l.origin === 'doctor');
+  const doctor = useDoctor();
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -52,12 +54,12 @@ export function MedicineCard({ medicine: m, saved, onAnswer, practice }: CardPro
             key={`${l.origin}-${l.dose}`}
             style={styles.source}
             accessible
-            accessibilityLabel={`${l.dose}, ${LIST_NAME[l.origin]}, ${shortDate(l.date)}`}>
+            accessibilityLabel={`${l.dose}, ${listName(l.origin, doctor)}, ${shortDate(l.date)}`}>
             <PageGround />
             <Text style={[Type.title, { color: Colors.detail }]} numberOfLines={1}>
               {l.dose}
             </Text>
-            <Text style={Type.label} numberOfLines={1}>{`${LIST_NAME[l.origin]}, ${shortDate(l.date)}`}</Text>
+            <Text style={Type.label} numberOfLines={1}>{`${listName(l.origin, doctor)}, ${shortDate(l.date)}`}</Text>
           </View>
         ))}
       </View>
@@ -68,7 +70,7 @@ export function MedicineCard({ medicine: m, saved, onAnswer, practice }: CardPro
         saved={saved}
         onAnswer={onAnswer}
         practice={practice}
-        ask={onDoctorList ? 'Do you take it as Dr. Patel lists it?' : 'Do you take it as listed?'}
+        ask={onDoctorList ? `Do you take it as ${doctor} lists it?` : 'Do you take it as listed?'}
       />
     </View>
   );
@@ -84,17 +86,18 @@ type RowProps = {
 
 /** A medicine or supplement on the Active list: its line (opening its page), then the control to confirm it. */
 export function MedicineRow({ medicine: m, saved, onAnswer, onOpen, practice }: RowProps) {
+  const doctor = useDoctor();
   return (
     <View style={styles.agree}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${m.name}, ${lineOf(m)}`}
+        accessibilityLabel={`${m.name}, ${lineOf(m, doctor)}`}
         style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
         <PillTile />
         <View style={styles.words}>
           <Text style={[Type.title, { color: Colors.detail }]}>{m.name}</Text>
-          <Text style={Type.label}>{lineOf(m)}</Text>
+          <Text style={Type.label}>{lineOf(m, doctor)}</Text>
         </View>
         <IconChevronRight size={16} color={Colors.chevron} />
       </Pressable>

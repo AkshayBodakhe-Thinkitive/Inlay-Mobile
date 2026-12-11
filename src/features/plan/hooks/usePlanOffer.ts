@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import { getPlanOffer } from '../services/planService';
 import type { PlanQuestionnaire } from '../types';
@@ -16,15 +17,16 @@ export const questionnaireMeta = (q: PlanQuestionnaire) =>
  * and once none is left it reads "See what we found".
  */
 export function usePlanOffer() {
-  const { data, isPending, isError } = useQuery({
+  const query = useQuery({
     queryKey: [...QUERY_ROOTS.plan, 'offer'],
     queryFn: getPlanOffer,
   });
+  const load = useLoadState(query);
+  const data = query.data;
   const questionnaires = data?.questionnaires ?? [];
   const next = questionnaires.find((q) => !q.done);
   return {
-    loading: isPending,
-    failed: isError,
+    ...load,
     questionnaires,
     pastPlans: data?.pastPlans ?? [],
     /** Any questionnaire still open: the "First, answer these" card shows. */

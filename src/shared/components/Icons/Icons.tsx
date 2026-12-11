@@ -53,6 +53,7 @@ import {
   TestTube01Icon,
   ViewIcon,
   ViewOffSlashIcon,
+  WifiDisconnected02Icon,
 } from '@hugeicons/core-free-icons';
 
 import HugeIcon, { type IconSvgObject } from '@/shared/components/HugeIcon/HugeIcon';
@@ -232,4 +233,7 @@ export const IconDownload = ({ size = 16, color }: IconProps) => (
 );
 export const IconLogout = ({ size = 16, color }: IconProps) => (
   <HugeIcon icon={Logout03Icon} size={size} color={color} />
+);
+export const IconWifiOff = ({ size = 20, color }: IconProps) => (
+  <HugeIcon icon={WifiDisconnected02Icon} size={size} color={color} />
 );

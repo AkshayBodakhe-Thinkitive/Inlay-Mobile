@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { AppStackScreenProps } from '@/navigation/types';
+import { problemMessage } from '@/shared/api/problem';
 import {
   IconClinic,
   IconDownload,
@@ -12,6 +13,7 @@ import {
   IconStethoscope,
   IconWatch,
 } from '@/shared/components/Icons/Icons';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import PageScreen from '@/shared/components/PageScreen/PageScreen';
 import RowCard from '@/shared/components/RowCard/RowCard';
@@ -41,7 +43,7 @@ type Open = 'devices' | 'password' | 'logOut' | null;
  * practice, membership, devices, security, privacy, and logging out.
  */
 export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profile'>) {
-  const { loading, failed, details, me, careTeam, connectedCount, devices } = useProfile();
+  const { loading, details, me, careTeam, connectedCount, devices, problem, retry, refresh } = useProfile();
   const signOut = useSignOut();
   const recordExport = useRecordExport();
   const [open, setOpen] = useState<Open>(null);
@@ -59,7 +61,7 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
   const download = () =>
     recordExport.mutate(undefined, {
       onSuccess: (r) => setToast(`We’ll email a copy to ${r.emailTo}.`),
-      onError: () => setToast('We couldn’t start the download. Please try again.'),
+      onError: (e) => setToast(problemMessage(e, 'We couldn’t start the download. Please try again.')),
     });
 
   const free = !me || me.membership.status === 'free' || me.membership.status === 'cancelled';
@@ -67,11 +69,14 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
 
   return (
     <View style={styles.fill}>
-      <PageScreen title="Profile" onBack={navigation.goBack}>
-        {loading ? (
-          <PageMessage>Loading…</PageMessage>
-        ) : failed || !me || !details ? (
-          <PageMessage>We couldn’t load your profile.</PageMessage>
+      <PageScreen title="Profile" onBack={navigation.goBack} onRefresh={refresh}>
+        {/* Cached until Log out and loaded from Home, so this is shown whenever it's there. */}
+        {!me || !details ? (
+          loading ? (
+            <PageMessage>Loading…</PageMessage>
+          ) : (
+            <LoadProblem problem={problem} fallback="We couldn’t load your profile." onRetry={retry} />
+          )
         ) : (
           <>
             <PersonCard name={details.fullName} email={details.email} photoUrl={me.photoUrl} />
@@ -162,18 +167,19 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
                 />
               </RowCard>
             </Section>
-
-            <Pressable
-              onPress={() => setOpen('logOut')}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.logOut, pressed && styles.pressed]}>
-              <View style={styles.logOutTile}>
-                <IconLogout size={16} color={Colors.highIcon} />
-              </View>
-              <Text style={[Type.title, styles.logOutText]}>Log out</Text>
-            </Pressable>
           </>
         )}
+
+        {/* Always there, even while loading or when the profile couldn't load. */}
+        <Pressable
+          onPress={() => setOpen('logOut')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.logOut, pressed && styles.pressed]}>
+          <View style={styles.logOutTile}>
+            <IconLogout size={16} color={Colors.highIcon} />
+          </View>
+          <Text style={[Type.title, styles.logOutText]}>Log out</Text>
+        </Pressable>
       </PageScreen>
 
       <DevicesSheet visible={open === 'devices'} onClose={close} onSeePlan={seePlan} />

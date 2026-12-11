@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { AppStackScreenProps } from '@/navigation/types';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import PageScreen from '@/shared/components/PageScreen/PageScreen';
 import Section from '@/shared/components/Section/Section';
@@ -14,15 +15,15 @@ import { REPORT_IMAGES } from '../utils/reportImages';
 
 /** One imaging report written up for the patient: where and when it was done, what it says in plain words, and its images. */
 export default function ReportScreen({ route, navigation }: AppStackScreenProps<'Report'>) {
-  const { data: report, loading } = useReport(route.params.id);
+  const { data: report, loading, problem, retry, refresh } = useReport(route.params.id);
   const images = report ? (REPORT_IMAGES[report.id] ?? []) : [];
 
   return (
-    <PageScreen title={report?.title ?? ''} onBack={navigation.goBack}>
+    <PageScreen title={report?.title ?? ''} onBack={navigation.goBack} onRefresh={refresh}>
       {loading ? (
         <PageMessage>Loading…</PageMessage>
       ) : !report ? (
-        <PageMessage>We couldn’t find that report.</PageMessage>
+        <LoadProblem problem={problem} fallback="We couldn’t find that report." onRetry={retry} />
       ) : (
         <>
           <FactsCard

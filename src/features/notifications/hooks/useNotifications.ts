@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { QUERY_ROOTS } from '@/shared/api/queryKeys';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
 import {
   getNotifications,
@@ -15,15 +16,16 @@ const GROUPS: DayGroup[] = ['today', 'yesterday', 'earlier'];
 
 /** The feed, grouped by day (Today, Yesterday, Earlier), with its unread count. */
 export function useNotifications(now = new Date()) {
-  const { data, isPending, isError } = useQuery({ queryKey: KEY, queryFn: getNotifications });
+  const query = useQuery({ queryKey: KEY, queryFn: getNotifications });
+  const load = useLoadState(query);
+  const data = query.data;
   const items = data?.items ?? [];
   const groups = GROUPS.map((group) => ({
     group,
     items: items.filter((n) => dayGroupOf(new Date(n.createdAt), now) === group),
   })).filter((g) => g.items.length > 0);
   return {
-    loading: isPending,
-    failed: isError,
+    ...load,
     groups,
     empty: !!data && items.length === 0,
     unreadCount: data?.unreadCount ?? 0,

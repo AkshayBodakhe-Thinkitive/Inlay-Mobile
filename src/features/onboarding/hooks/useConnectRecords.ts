@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { connectSource, getRecordSources } from '../services/onboardingService';
 import type { RecordSource, RecordSourceId } from '../types';
 
@@ -13,7 +15,7 @@ export function useConnectRecords() {
     let active = true;
     getRecordSources()
       .then((list) => active && setSources(list))
-      .catch(() => active && setError('We couldn’t load the record systems. Please try again.'));
+      .catch((e: unknown) => active && setError(problemMessage(e, 'We couldn’t load the record systems. Please try again.')));
     return () => {
       active = false;
     };
@@ -29,8 +31,8 @@ export function useConnectRecords() {
       const linked = { ...source, syncedAt };
       setSources((list) => list.map((s) => (s.id === id ? linked : s)));
       setJustConnected(linked);
-    } catch {
-      setError('We couldn’t connect that system. Please try again.');
+    } catch (e) {
+      setError(problemMessage(e, 'We couldn’t connect that system. Please try again.'));
     } finally {
       setConnecting(undefined);
     }

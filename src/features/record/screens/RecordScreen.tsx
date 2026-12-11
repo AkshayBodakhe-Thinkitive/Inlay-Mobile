@@ -8,17 +8,20 @@ import ChipRow from '@/shared/components/ChipRow/ChipRow';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
 import { IconPlus } from '@/shared/components/Icons/Icons';
 import PageGround from '@/shared/components/PageGround/PageGround';
+import FormError from '@/shared/components/FormError/FormError';
+import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
 import PageMessage from '@/shared/components/PageMessage/PageMessage';
 import RowCard from '@/shared/components/RowCard/RowCard';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import { Type } from '@/shared/constants/typography';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import MedicinesView from '../components/MedicinesView/MedicinesView';
 import RecordItemRow from '../components/RecordItemRow/RecordItemRow';
 import ResultRow from '../components/ResultRow/ResultRow';
 import { useMedications } from '../hooks/useMedicines';
-import { useBiomarkers, useRecordCategories, useRecordItems } from '../hooks/useRecord';
+import { useBiomarkers, useRecordCategories, useRecordItems, useRefreshRecord } from '../hooks/useRecord';
 import type { RecordCategory } from '../services/recordService';
 import type { RecordKind } from '../types';
 
@@ -39,6 +42,7 @@ export default function RecordScreen({ navigation }: AppScreenProps<'Record'>) {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const { data: categories } = useRecordCategories();
+  const refreshControl = usePullToRefresh(useRefreshRecord());
   const [category, setCategory] = useState<Category>('biomarkers');
 
   return (
@@ -72,7 +76,8 @@ export default function RecordScreen({ navigation }: AppScreenProps<'Record'>) {
         <ScrollView
           contentContainerStyle={[styles.body, { paddingBottom: clearance + 32 }]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          refreshControl={refreshControl}>
           {category === 'biomarkers' ? (
             <Biomarkers navigation={navigation} />
           ) : category === 'medicines' ? (
@@ -88,10 +93,10 @@ export default function RecordScreen({ navigation }: AppScreenProps<'Record'>) {
 
 /** "Biomarkers and results": body-system chips to narrow it, then every result, out of range first. */
 function Biomarkers({ navigation }: { navigation: Navigation }) {
-  const { data, loading } = useBiomarkers();
+  const { data, loading, problem, retry } = useBiomarkers();
   const [system, setSystem] = useState('all');
   if (loading) return <PageMessage>Loading…</PageMessage>;
-  if (!data) return <PageMessage>We couldn’t load your results.</PageMessage>;
+  if (!data) return <LoadProblem problem={problem} fallback="We couldn’t load your results." onRetry={retry} />;
 
   // Only the body systems the record holds, in order.
   const systems = data.groups.filter((g) => data.items.some((b) => b.group === g.key));
@@ -114,7 +119,7 @@ function Biomarkers({ navigation }: { navigation: Navigation }) {
 }
 
 function Medicines({ navigation }: { navigation: Navigation }) {
-  const { items, needs, loading, answer } = useMedications();
+  const { items, needs, loading, answer, saveError, problem, retry } = useMedications();
   return (
     <View style={styles.section}>
       <Text style={Type.section} accessibilityRole="header">
@@ -123,21 +128,24 @@ function Medicines({ navigation }: { navigation: Navigation }) {
       {loading ? (
         <PageMessage>Loading…</PageMessage>
       ) : !items ? (
-        <PageMessage>We couldn’t load your medicines.</PageMessage>
+        <LoadProblem problem={problem} fallback="We couldn’t load your medicines." onRetry={retry} />
       ) : (
-        <MedicinesView
-          items={items}
-          needs={needs}
-          onAnswer={(id, a) => void answer(id, a)}
-          onOpen={(m) => navigation.navigate('Medicine', { id: m.id })}
-        />
+        <>
+          <FormError message={saveError} />
+          <MedicinesView
+            items={items}
+            needs={needs}
+            onAnswer={(id, a) => void answer(id, a)}
+            onOpen={(m) => navigation.navigate('Medicine', { id: m.id })}
+          />
+        </>
       )}
     </View>
   );
 }
 
 function Items({ kind, navigation }: { kind: RecordKind; navigation: Navigation }) {
-  const { data: items, loading } = useRecordItems(kind);
+  const { data: items, loading, failed, problem, retry } = useRecordItems(kind);
   return (
     <View style={styles.section}>
       <Text style={Type.section} accessibilityRole="header">
@@ -145,6 +153,8 @@ function Items({ kind, navigation }: { kind: RecordKind; navigation: Navigation 
       </Text>
       {loading ? (
         <PageMessage>Loading…</PageMessage>
+      ) : failed ? (
+        <LoadProblem problem={problem} fallback="We couldn’t load this list." onRetry={retry} />
       ) : !items?.length ? (
         <PageMessage>Nothing here yet.</PageMessage>
       ) : (

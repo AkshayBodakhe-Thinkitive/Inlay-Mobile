@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { activateAccount } from '../services/authService';
 import { AuthError, type ActivationResult } from '../types';
 import { validateActivation, type ActivationFieldErrors } from '../utils/validation';
@@ -30,7 +32,7 @@ export function useActivateAccount(onSuccess: (result: ActivationResult, email: 
     } catch (e) {
       setCode('');
       setFormError(
-        e instanceof AuthError ? e.message : 'Something went wrong. Please try again.',
+        e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'),
       );
     } finally {
       setLoading(false);

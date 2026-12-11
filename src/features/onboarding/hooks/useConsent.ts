@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { problemMessage } from '@/shared/api/problem';
+
 import { getRecordTypes, signRecordsConsent } from '../services/onboardingService';
 
 export function useConsent(onSigned: () => void) {
@@ -39,8 +41,8 @@ export function useConsent(onSigned: () => void) {
     try {
       await signRecordsConsent();
       onSigned();
-    } catch {
-      setFormError('Something went wrong. Please try again.');
+    } catch (e) {
+      setFormError(problemMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       setSaving(false);
     }
