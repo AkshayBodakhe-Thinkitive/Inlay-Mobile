@@ -19,7 +19,7 @@ const FOLDER = require('../../../../assets/images/record-folder.png');
 type Props = OnboardingScreenProps<'BuildRecord'> & { onDone: () => void };
 
 /** Last step of setup: the record builds, then shows what was found. Finishing opens Home. */
-export default function BuildRecordScreen({ onDone }: Props) {
+export default function BuildRecordScreen({ navigation, route, onDone }: Props) {
   const [summary, setSummary] = useState<RecordSummary>();
 
   useEffect(() => {
@@ -32,19 +32,38 @@ export default function BuildRecordScreen({ onDone }: Props) {
     };
   }, []);
 
-  return summary ? <Build summary={summary} onDone={onDone} /> : <View style={styles.blank} />;
+  return summary ? (
+    <Build
+      summary={summary}
+      asked={!!route.params?.asked}
+      onAsk={() => navigation.navigate('WhatMattersMost')}
+      onDone={onDone}
+    />
+  ) : (
+    <View style={styles.blank} />
+  );
 }
 
-function Build({ summary, onDone }: { summary: RecordSummary; onDone: () => void }) {
+type BuildProps = {
+  summary: RecordSummary;
+  /** What Matters Most has been answered. */
+  asked: boolean;
+  onAsk: () => void;
+  onDone: () => void;
+};
+
+function Build({ summary, asked, onAsk, onDone }: BuildProps) {
   const build = useBuildRecord(summary);
   const { done, stage } = build;
+  // Before the questions: "Continue while it builds" opens them. After them: wait for the record.
+  const waiting = !done && asked;
 
   return (
     // No back button: leaving would restart the build.
     <OnboardingScreen
-      footerTitle={done ? 'See what my record does' : 'Continue while it builds'}
-      // TODO: while it builds this should open "What Matters Most"; Home for now.
-      onFooterPress={onDone}>
+      footerTitle={done || asked ? 'See what my record does' : 'Continue while it builds'}
+      footerLoading={waiting}
+      onFooterPress={done ? onDone : asked ? () => {} : onAsk}>
       <View style={styles.head}>
         <View style={styles.art}>
           {done ? (

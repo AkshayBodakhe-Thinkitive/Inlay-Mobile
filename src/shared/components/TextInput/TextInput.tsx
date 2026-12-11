@@ -1,5 +1,6 @@
 import { useState, type ComponentRef, type ComponentType, type ReactNode, type Ref } from 'react';
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput as RNTextInput,
@@ -20,6 +21,10 @@ export type AppTextInputProps = TextInputProps & {
   error?: string;
   /** Drawn inside the box on the left; teal while focused, red on error. */
   icon?: ComponentType<{ color: string }>;
+  /** Makes the icon a button, e.g. a calendar that opens a date picker. Needs `iconLabel`. */
+  onIconPress?: () => void;
+  /** What the icon button does, for screen readers ("Choose from a calendar"). */
+  iconLabel?: string;
   /** Drawn inside the box on the right (e.g. a show/hide eye). */
   trailing?: ReactNode;
 };
@@ -29,6 +34,8 @@ export default function TextInput({
   required,
   error,
   icon: Icon,
+  onIconPress,
+  iconLabel,
   trailing,
   style,
   onFocus,
@@ -44,7 +51,16 @@ export default function TextInput({
         {required ? <Text style={styles.required}> *</Text> : null}
       </Text>
       <View style={[styles.box, focused && styles.boxFocused, !!error && styles.boxInvalid]}>
-        {Icon ? (
+        {Icon && onIconPress ? (
+          <Pressable
+            onPress={onIconPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={iconLabel}
+            style={({ pressed }) => [styles.leading, pressed && styles.pressed]}>
+            <Icon color={error ? Colors.error : Colors.primary} />
+          </Pressable>
+        ) : Icon ? (
           <View style={styles.leading}>
             <Icon color={error ? Colors.error : focused ? Colors.primary : Colors.muted} />
           </View>
@@ -91,6 +107,7 @@ const styles = StyleSheet.create({
   boxFocused: { borderColor: Colors.primary, boxShadow: `0 0 0 3px ${Colors.primaryHalo}` },
   boxInvalid: { borderColor: Colors.error, boxShadow: `0 0 0 3px ${Colors.errorHalo}` },
   leading: { paddingLeft: 14 },
+  pressed: { opacity: 0.6 },
   input: {
     flex: 1,
     height: '100%',

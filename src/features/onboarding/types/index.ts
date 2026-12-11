@@ -23,3 +23,6 @@ export type RecordSummary = {
   providers: string[];
   kinds: RecordKind[];
 };
+
+/** One symptom from "What Matters Most", rated 1 to 10. */
+export type RatedSymptom = { name: string; rating: number };

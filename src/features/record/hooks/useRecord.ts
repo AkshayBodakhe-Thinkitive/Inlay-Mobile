@@ -10,6 +10,7 @@ import {
   getRecordItem,
   getRecordItems,
   getReport,
+  getTimeline,
 } from '../services/recordService';
 import type { RecordKind } from '../types';
 
@@ -20,6 +21,7 @@ export const recordKeys = {
   report: (id: string) => [...QUERY_ROOTS.record, 'report', id] as const,
   items: (kind: RecordKind) => [...QUERY_ROOTS.record, 'items', kind] as const,
   item: (id: string) => [...QUERY_ROOTS.record, 'item', id] as const,
+  timeline: [...QUERY_ROOTS.record, 'timeline'] as const,
 };
 
 /**
@@ -63,6 +65,11 @@ export function useRecordItem(id: string) {
 
 export function useRecordCategories() {
   return useResult(useQuery({ queryKey: recordKeys.categories, queryFn: getRecordCategories }));
+}
+
+/** The record's timeline, newest first (INLAY-452). */
+export function useTimeline() {
+  return useResult(useQuery({ queryKey: recordKeys.timeline, queryFn: getTimeline }));
 }
 
 /** Pull to refresh on the Record tab: every part of the record, medicines included. */

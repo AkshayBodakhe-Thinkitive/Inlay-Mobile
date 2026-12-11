@@ -24,3 +24,20 @@ export function toIsoDate(text: string): string {
   const [month, day, year] = text.split('/');
   return `${year}-${month}-${day}`;
 }
+
+/** MM/DD/YYYY to a local date, or undefined unless it is a real calendar date (range not checked). */
+export function parseDateInput(text: string): Date | undefined {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (!match) return undefined;
+  const [month, day, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  const real =
+    date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  return real ? date : undefined;
+}
+
+/** A local date as MM/DD/YYYY, the way date fields show it. */
+export function formatDateValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
+}

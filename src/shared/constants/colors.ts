@@ -52,6 +52,11 @@ export const Colors = {
   tabInk: '#18181A',
   tabRest: '#818181',
   primaryLine: '#92CAC8',
+  /** A field's resting edge (the chat bar, the rating chips). */
+  outline: '#DFDFE4',
+  /** The "Emotional" tag on What Matters Most. */
+  violet: '#7A3FD1',
+  violetTint: '#F3EBFF',
   orbGround: '#0B1214',
   glassEdge: 'rgba(230, 243, 242, 0.9)',
   glassFill: 'rgba(242, 247, 247, 0.55)',

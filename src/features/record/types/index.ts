@@ -60,6 +60,41 @@ export type RecordItem = {
   source?: { name: string; lastUpdated: string };
   /** Opens an imaging report in place of the details page. */
   reportId?: string;
+  /**
+   * When it happened, ISO: a day (2026-08-12), or 2025-10 / 1999 when the record only holds that.
+   * Places it on the timeline; items with no date (conditions, allergies) aren't on it.
+   */
+  date?: string;
+};
+
+/* ------------------------------------------------------------------ timeline -- */
+
+/** The kinds of event on the timeline, each with its own filter chip. */
+export type TimelineKind =
+  | 'labs'
+  | 'vitals'
+  | 'medicines'
+  | 'imaging'
+  | 'visits'
+  | 'procedures'
+  | 'immunizations';
+
+/** One result taken on a timeline day; opens its biomarker. */
+export type TimelineResult = { biomarkerId: string; name: string; value: string; level: Level };
+
+/** Something that happened in the patient's record, on a date (INLAY-452). */
+export type TimelineEntry = {
+  id: string;
+  kind: TimelineKind;
+  /** ISO: a day, or YYYY-MM / YYYY when the record only holds that. */
+  date: string;
+  title: string;
+  /** Where it came from: "Quest Diagnostics", "20 mg once a day, Dr. Patel’s list". */
+  detail?: string;
+  /** Labs and vitals: every result taken that day, each opening its biomarker. */
+  results?: TimelineResult[];
+  /** What a tap on the entry opens. Labs and vitals open their results instead. */
+  opens?: { target: 'item' | 'report' | 'medicine'; id: string };
 };
 
 export type Report = {

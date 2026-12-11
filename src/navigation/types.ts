@@ -21,7 +21,9 @@ export type OnboardingStackParamList = {
   ConnectRecords: undefined;
   UpdatesAboutCare: undefined;
   YourWhy: undefined;
-  BuildRecord: undefined;
+  /** asked: back from What Matters Most, so the footer finishes setup once the record is ready. */
+  BuildRecord: { asked?: boolean } | undefined;
+  WhatMattersMost: undefined;
 };
 
 export type AppTabParamList = {
@@ -46,6 +48,7 @@ export type AppStackParamList = {
   RecordItem: { id: string };
   Medications: { id?: string } | undefined;
   Medicine: { id: string };
+  Timeline: undefined;
   Profile: undefined;
   Access: undefined;
   Notifications: undefined;

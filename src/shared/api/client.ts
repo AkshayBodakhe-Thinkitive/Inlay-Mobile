@@ -1,11 +1,12 @@
 import { onlineManager } from '@tanstack/react-query';
-import { create } from 'axios';
+import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { getBaseUrl } from '@/shared/config/environments';
-import { getAccessToken, getTenant, saveTenant } from '@/shared/services/tokenStore';
+import { getTenant, saveTenant } from '@/shared/services/tokenStore';
 
 import { client as generatedClient } from './generated/.kubb/client';
 import { userProfileRetrieve } from './generated/clients/userProfileRetrieve';
+import { getFreshAccessToken, refreshAccessToken } from './tokenRefresh';
 
 /** The one axios instance. Services call it only when mock mode is off. */
 export const apiClient = create({
@@ -20,14 +21,14 @@ export const apiClient = create({
  *
  * `auth` adds the signed-in patient's access token, but only to endpoints whose schema asks for
  * a bearer token: sign-in, activation and 2FA are public and never get one (an expired token on
- * them would be refused). The Tenant-Name header is added below.
- * TODO (AUTH-06): refresh the access token when it expires, then retry once.
+ * them would be refused). A token about to expire is refreshed first (tokenRefresh.ts). The
+ * Tenant-Name header is added below.
  */
 generatedClient.setConfig({
   transport: apiClient,
   auth: async (scheme) =>
     scheme.type === 'http' && scheme.scheme === 'bearer'
-      ? ((await getAccessToken()) ?? undefined)
+      ? ((await getFreshAccessToken()) ?? undefined)
       : undefined,
 });
 
@@ -62,8 +63,45 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Any answer from the server proves the phone is online, whatever the network events said.
-apiClient.interceptors.response.use((response) => {
-  if (!onlineManager.isOnline()) onlineManager.setOnline(true);
-  return response;
-});
+/*
+ * A 401 on a signed-in call that the expiry check didn't predict (the token was revoked, or the
+ * phone's clock is off): refresh the token once and send the request again. Auth calls are left
+ * alone: their 401 means a wrong code or an expired step, not an expired session.
+ *
+ * The generated client resolves every status (it splits success from error itself), so its 401
+ * arrives as a response; a direct apiClient call's 401 arrives as an error. Both come here.
+ */
+const AUTH_API = '/api/v1/auth/';
+type RetriableConfig = InternalAxiosRequestConfig & { _authRetried?: boolean };
+
+async function retryWithFreshToken(config: RetriableConfig | undefined) {
+  if (
+    !config ||
+    config._authRetried ||
+    config.url?.includes(AUTH_API) ||
+    !config.headers.has('Authorization')
+  ) {
+    return undefined;
+  }
+  config._authRetried = true;
+  const access = await refreshAccessToken();
+  if (!access) return undefined; // offline, or the session ended (RootNavigator shows Session expired)
+  config.headers.set('Authorization', `Bearer ${access}`);
+  return apiClient.request(config);
+}
+
+apiClient.interceptors.response.use(
+  async (response) => {
+    // Any answer from the server proves the phone is online, whatever the network events said.
+    if (!onlineManager.isOnline()) onlineManager.setOnline(true);
+    if (response.status === 401) return (await retryWithFreshToken(response.config)) ?? response;
+    return response;
+  },
+  async (error: unknown) => {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      const retried = await retryWithFreshToken(error.config);
+      if (retried) return retried;
+    }
+    throw error;
+  },
+);

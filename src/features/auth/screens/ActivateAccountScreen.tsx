@@ -59,6 +59,9 @@ export default function ActivateAccountScreen({ navigation }: AuthScreenProps<'A
           value={form.dateOfBirth}
           onChangeText={form.setDateOfBirth}
           error={form.fieldErrors.dateOfBirth}
+          minDate={OLDEST_BIRTH_DATE}
+          maxDate={new Date()}
+          initialDate={BIRTH_DATE_START}
           testID="activate-dob"
         />
         <CodeInput
@@ -84,6 +87,12 @@ export default function ActivateAccountScreen({ navigation }: AuthScreenProps<'A
     </AuthScreen>
   );
 }
+
+/** The earliest date of birth accepted, as the validation checks (isValidDate). */
+const OLDEST_BIRTH_DATE = new Date(1900, 0, 1);
+
+/** Where the date of birth picker starts when the field is empty: forty years back, near most patients' birth years. */
+const BIRTH_DATE_START = new Date(new Date().getFullYear() - 40, 0, 1);
 
 const styles = StyleSheet.create({
   stack: { gap: 20 },

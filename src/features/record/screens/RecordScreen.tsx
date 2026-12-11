@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppScreenProps } from '@/navigation/types';
 import ChipRow from '@/shared/components/ChipRow/ChipRow';
 import { useTabBarClearance } from '@/shared/components/GlassTabBar/GlassTabBar';
-import { IconPlus } from '@/shared/components/Icons/Icons';
+import { IconClock, IconPlus } from '@/shared/components/Icons/Icons';
 import PageGround from '@/shared/components/PageGround/PageGround';
 import FormError from '@/shared/components/FormError/FormError';
 import LoadProblem from '@/shared/components/LoadProblem/LoadProblem';
@@ -53,11 +53,23 @@ export default function RecordScreen({ navigation }: AppScreenProps<'Record'>) {
           <Text style={styles.title} accessibilityRole="header">
             Record
           </Text>
-          {/* TODO: "Add to your record" opens the add sheet (Milestone 2, INLAY-458 to 461). */}
-          <Pressable onPress={() => {}} hitSlop={10} accessibilityRole="button" style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
-            <IconPlus size={18} color={Colors.primaryText} />
-            <Text style={styles.addText}>Add to your record</Text>
-          </Pressable>
+          <View style={styles.actions}>
+            {/* Not in the Record design: the chronological record (INLAY-452) has no design yet. */}
+            <Pressable
+              onPress={() => navigation.navigate('Timeline')}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityHint="Everything in your record by date, newest first"
+              style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+              <IconClock size={18} color={Colors.primaryText} />
+              <Text style={styles.addText}>Timeline</Text>
+            </Pressable>
+            {/* TODO: "Add to your record" opens the add sheet (Milestone 2, INLAY-458 to 461). */}
+            <Pressable onPress={() => {}} hitSlop={10} accessibilityRole="button" style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+              <IconPlus size={18} color={Colors.primaryText} />
+              <Text style={styles.addText}>Add to your record</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
 
@@ -197,6 +209,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   title: { fontFamily: FontFamily.medium, fontSize: 18, lineHeight: 26, color: Colors.content },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   add: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   addText: { fontFamily: FontFamily.medium, fontSize: 14, lineHeight: 20, color: Colors.inkPrimary },
   pinned: { paddingHorizontal: 16, paddingTop: 16 },

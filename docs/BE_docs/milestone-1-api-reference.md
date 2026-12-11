@@ -1,6 +1,6 @@
 # Milestone 1: API reference for the backend team
 
-What the Inlay Health mobile app needs from the backend for Milestone 1: **51 endpoints** covering the 31 Milestone 1 stories. Written 2026-12-04. It is a **proposal from the app side**: the backend team confirms or changes each endpoint, and the app adapts.
+What the Inlay Health mobile app needs from the backend for Milestone 1: **52 endpoints** covering the 31 Milestone 1 stories. Written 2026-12-04. It is a **proposal from the app side**: the backend team confirms or changes each endpoint, and the app adapts.
 
 Related files:
 
@@ -127,6 +127,7 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | [REC-05](#rec-05--get-apirecordcategories) | GET | `/api/record/categories` | Record sections and counts | 456 |
 | [REC-06](#rec-06--get-apirecorditems) | GET | `/api/record/items` | A section's items | 456 |
 | [REC-07](#rec-07--get-apirecorditemsid) | GET | `/api/record/items/{id}` | Record item details | 455 |
+| [REC-08](#rec-08--get-apirecordtimeline) | GET | `/api/record/timeline` | The record's timeline | 452 |
 | [MED-01](#med-01--get-apimedications) | GET | `/api/medications` | Medicines and supplements | 428, 457 |
 | [MED-02](#med-02--get-apimedicationsid) | GET | `/api/medications/{id}` | One medicine | 457 |
 | [MED-03](#med-03--post-apimedicationsidanswer) | POST | `/api/medications/{id}/answer` | What the patient takes | 457 |
@@ -160,7 +161,7 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | INLAY-427 | Upcoming Appointments | HOME-01, APPT-01, APPT-02 |
 | INLAY-428 | Your Medicines | HOME-01, MED-01 |
 | INLAY-429 | Notifications | HOME-01, NOT-01, NOT-02, NOT-03, NOT-04 |
-| INLAY-452 | Chronological record | REC-01 |
+| INLAY-452 | Chronological record | REC-01, REC-08 |
 | INLAY-453 | Biomarker tracker | REC-02 |
 | INLAY-454 | Biomarker Details | REC-03, REC-04 |
 | INLAY-455 | Record tabs Details | REC-04, REC-07 |
@@ -1317,6 +1318,7 @@ Saves the up to three symptoms the patient says bother them most, each rated 1 t
 **Notes**
 
 - Advances `onboarding.step` to `records`. Stored as patient-reported and shared with the care team.
+- The app sends every symptom once, when the patient taps **Looks right, continue** on the read-back card.
 
 ### ONB-13 · POST `/api/onboarding/complete`
 
@@ -2387,6 +2389,107 @@ One item from the record (a visit, condition, allergy, procedure, …) with its 
 | Status | Code | When |
 |---|---|---|
 | 404 | NOT_FOUND | The app shows "We couldn't find that item". |
+
+### REC-08 · GET `/api/record/timeline`
+
+**The record's timeline**
+
+- **Stories:** INLAY-452
+- **Auth:** Bearer access token
+- **Screens:** Timeline (chronological record)
+
+Everything in the patient's record that happened on a date, newest first: lab results, vitals, medicines as each list named them, imaging (CT, DEXA), visits, procedures and immunizations. **Not in the backend yet.**
+
+**Used for:** Record → **Timeline**: kind chips (Labs, Vitals, Medicines, Imaging, Visits, Procedures, Immunizations), then the entries grouped by year. A day of results opens in place to list them; any other entry opens its page.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| kind | string (optional) | One kind only; the app filters on its side today, so this can come later. |
+| limit | number | Default 100. |
+| cursor | string |  |
+
+**Response `200`**
+
+```json
+{
+  "entries": [
+    {
+      "id": "labs-2026-08-14-quest",
+      "kind": "labs",
+      "date": "2026-08-14",
+      "title": "Lipid and metabolic panel",
+      "detail": "Quest Diagnostics",
+      "results": [
+        {
+          "biomarkerId": "ldl",
+          "name": "LDL cholesterol",
+          "value": "162 mg/dL",
+          "level": "out"
+        },
+        {
+          "biomarkerId": "a1c",
+          "name": "Hemoglobin A1c",
+          "value": "5.9%",
+          "level": "borderline"
+        }
+      ],
+      "opens": null
+    },
+    {
+      "id": "medicine-metformin-doctor",
+      "kind": "medicines",
+      "date": "2026-08-12",
+      "title": "Metformin",
+      "detail": "500 mg twice a day, Dr. Patel's list",
+      "results": null,
+      "opens": {
+        "target": "medicine",
+        "id": "metformin"
+      }
+    },
+    {
+      "id": "item-dexa",
+      "kind": "imaging",
+      "date": "2026-03-10",
+      "title": "DEXA body composition",
+      "detail": "Harborview Longevity Clinic",
+      "results": null,
+      "opens": {
+        "target": "item",
+        "id": "dexa"
+      }
+    },
+    {
+      "id": "item-flu",
+      "kind": "immunizations",
+      "date": "2025-10",
+      "title": "Influenza",
+      "detail": "Harborview Longevity Clinic",
+      "results": null,
+      "opens": {
+        "target": "item",
+        "id": "flu"
+      }
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| kind | "labs" \| "vitals" \| "medicines" \| "imaging" \| "visits" \| "procedures" \| "immunizations" | Picks the icon and the chip. |
+| date | string | `YYYY-MM-DD`, or `YYYY-MM` / `YYYY` when only that is known. Sorted newest first; a month or year sorts after that period's days. |
+| detail | string \| null | Where it came from, or the dose and whose list for a medicine. |
+| results[] | object[] \| null | Labs and vitals: every result from that day and place. `level` is the clinic's "in" \| "borderline" \| "out"; `biomarkerId` opens REC-03. |
+| opens | object \| null | `target` is "item" (REC-07), "report" (REC-04) or "medicine" (MED-02), with its `id`. |
+
+**Notes**
+
+- Conditions and allergies have no single date, so they are not on the timeline.
+- A lab order and its results on the same day are one entry, named after the order.
 
 ### MED-01 · GET `/api/medications`
 

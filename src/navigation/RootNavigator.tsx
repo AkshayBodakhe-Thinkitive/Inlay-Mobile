@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import SessionExpiredScreen from '@/features/auth/screens/SessionExpiredScreen';
 import { logOut } from '@/features/auth/services/authService';
 import { clearQueryCache } from '@/shared/api/queryClient';
+import { onSessionExpired } from '@/shared/api/tokenRefresh';
 import { SessionProvider } from '@/shared/context/SessionContext';
 import { loadSession, saveSession } from '@/shared/services/sessionStore';
 
@@ -9,7 +11,8 @@ import AppNavigator from './AppNavigator';
 import AuthNavigator from './AuthNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
 
-type Session = 'signedOut' | 'onboarding' | 'ready';
+/** `expired`: the session couldn't be renewed, so the patient was signed out (Session expired). */
+type Session = 'signedOut' | 'onboarding' | 'ready' | 'expired';
 
 // Activation leads into first-time setup; a sign-in goes straight to Home.
 // TODO: send a returning patient who never finished setup back into it, once the backend says so.
@@ -26,7 +29,7 @@ export default function RootNavigator() {
   const [welcome, setWelcome] = useState(false);
 
   const go = (next: Session) => {
-    saveSession(next === 'signedOut' ? 'returning' : next);
+    saveSession(next === 'signedOut' || next === 'expired' ? 'returning' : next);
     setSession(next);
   };
 
@@ -38,6 +41,30 @@ export default function RootNavigator() {
     go('signedOut');
   };
 
+  // The refresh token was refused (expired or revoked): the tokens are already forgotten.
+  // Show Session expired over whatever was open; a relaunch opens Sign in.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        clearQueryCache();
+        saveSession('returning');
+        setWelcome(false);
+        setReturning(true);
+        setSession((current) => (current === 'signedOut' ? current : 'expired'));
+      }),
+    [],
+  );
+
+  if (session === 'expired') {
+    return (
+      <SessionExpiredScreen
+        onSignIn={() => {
+          setReturning(true); // someone signed in here, so Sign in, not Activate
+          go('signedOut');
+        }}
+      />
+    );
+  }
   if (session === 'ready') {
     return (
       <SessionProvider value={{ signOut }}>

@@ -7,6 +7,7 @@ import {
   FocusIcon,
   ArrowRight01Icon,
   ArrowUp02Icon,
+  ArrowDown01Icon,
   ArrowDown02Icon,
   ArrowDownRight01Icon,
   ArrowUpRight01Icon,
@@ -15,6 +16,7 @@ import {
   Call02Icon,
   ChartLineData01Icon,
   Cancel01Icon,
+  Clock01Icon,
   CheckmarkSquare02Icon,
   Download04Icon,
   ClipboardIcon,
@@ -44,6 +46,7 @@ import {
   Logout03Icon,
   Mail01Icon,
   Medicine02Icon,
+  Mic01Icon,
   PlusSignIcon,
   Notification01Icon,
   SentIcon,
@@ -86,6 +89,9 @@ export const IconPhone = ({ size = 20, color }: IconProps) => (
 );
 export const IconPin = ({ size = 20, color }: IconProps) => (
   <HugeIcon icon={Location01Icon} size={size} color={color} />
+);
+export const IconMic = ({ size = 20, color }: IconProps) => (
+  <HugeIcon icon={Mic01Icon} size={size} color={color} />
 );
 export const IconFlask = ({ size = 20, color }: IconProps) => (
   <HugeIcon icon={TestTube01Icon} size={size} color={color} />
@@ -141,6 +147,15 @@ export const IconClose = ({ size = 18, color }: IconProps) => (
 );
 export const IconChevronRight = ({ size = 16, color }: IconProps) => (
   <HugeIcon icon={ArrowRight01Icon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconClock = ({ size = 18, color }: IconProps) => (
+  <HugeIcon icon={Clock01Icon} size={size} color={color} />
+);
+export const IconChevronLeft = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowLeft01Icon} size={size} color={color} strokeWidth={1.8} />
+);
+export const IconChevronDown = ({ size = 16, color }: IconProps) => (
+  <HugeIcon icon={ArrowDown01Icon} size={size} color={color} strokeWidth={1.8} />
 );
 export const IconArrowUp = ({ size = 14, color }: IconProps) => (
   <HugeIcon icon={ArrowUp02Icon} size={size} color={color} strokeWidth={2} />

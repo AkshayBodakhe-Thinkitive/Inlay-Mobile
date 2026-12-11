@@ -14,6 +14,7 @@ import type {
   LegalDocKey,
   RecordSource,
   RecordSourceId,
+  RatedSymptom,
   RecordSummary,
 } from '../types';
 
@@ -84,4 +85,13 @@ export async function getRecordSummary(): Promise<RecordSummary> {
   if (USE_MOCK) return MOCK_RECORD_SUMMARY;
   const { data } = await apiClient.get<RecordSummary>('/api/records/summary');
   return data;
+}
+
+/** Saves the symptoms that bother the patient most, each rated 1 to 10 (ONB-12). */
+export async function saveWhatMattersMost(symptoms: RatedSymptom[]) {
+  if (USE_MOCK) {
+    await delay(600);
+    return;
+  }
+  await apiClient.post('/api/onboarding/what-matters', { symptoms });
 }

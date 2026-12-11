@@ -9,11 +9,12 @@ import {
   MOCK_RECORD_ITEMS,
   MOCK_REPORTS,
 } from '../mock/recordMocks';
-import type { BodySystem, Biomarker, RecordItem, RecordKind, Report } from '../types';
+import { buildMockTimeline } from '../mock/timelineMocks';
+import type { BodySystem, Biomarker, RecordItem, RecordKind, Report, TimelineEntry } from '../types';
 
 /*
  * Each function checks USE_MOCK first. The endpoint paths follow the Milestone 1 API reference
- * (docs/BE_docs/milestone-1-api-reference.md): REC-02 to REC-07.
+ * (docs/BE_docs/milestone-1-api-reference.md): REC-02 to REC-08.
  */
 
 export type RecordCategory = { key: 'biomarkers' | 'medicines' | RecordKind; label: string };
@@ -73,4 +74,14 @@ export async function getRecordItem(id: string): Promise<RecordItem | undefined>
   }
   const { data } = await apiClient.get<RecordItem>(`/api/record/items/${id}`);
   return data;
+}
+
+/** REC-08: everything in the record that happened on a date (labs, vitals, medicines, imaging, visits…), newest first. */
+export async function getTimeline(): Promise<TimelineEntry[]> {
+  if (USE_MOCK) {
+    await delay(250);
+    return buildMockTimeline();
+  }
+  const { data } = await apiClient.get<{ entries: TimelineEntry[] }>('/api/record/timeline');
+  return data.entries;
 }

@@ -25,3 +25,20 @@ export function shortDate(text: string, now = new Date()) {
 }
 
 export const timeOf = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).getTime();
+
+/**
+ * A timeline date within its year: "Aug 14" for a day, "Oct" for a month, nothing for a year
+ * (the year heading says it). Takes YYYY-MM-DD, YYYY-MM or YYYY.
+ */
+export function dayInYear(date: string) {
+  const [, m, d] = date.split('-').map(Number);
+  if (!m) return '';
+  return d ? `${MONTHS[m - 1]} ${d}` : MONTHS[m - 1];
+}
+
+/** The same date in full, for screen readers: "Aug 14, 2026", "Oct 2025", "1999". */
+export function spokenDate(date: string) {
+  const [y, m, d] = date.split('-').map(Number);
+  if (!m) return String(y);
+  return d ? `${MONTHS[m - 1]} ${d}, ${y}` : `${MONTHS[m - 1]} ${y}`;
+}

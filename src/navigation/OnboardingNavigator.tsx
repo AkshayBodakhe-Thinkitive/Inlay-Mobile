@@ -5,6 +5,7 @@ import BuildRecordScreen from '@/features/onboarding/screens/BuildRecordScreen';
 import ConnectRecordsScreen from '@/features/onboarding/screens/ConnectRecordsScreen';
 import ConsentScreen from '@/features/onboarding/screens/ConsentScreen';
 import UpdatesAboutCareScreen from '@/features/onboarding/screens/UpdatesAboutCareScreen';
+import WhatMattersMostScreen from '@/features/onboarding/screens/WhatMattersMostScreen';
 import YourWhyScreen from '@/features/onboarding/screens/YourWhyScreen';
 
 import type { OnboardingStackParamList } from './types';
@@ -27,6 +28,7 @@ export default function OnboardingNavigator({ onDone }: Props) {
         options={{ animation: 'fade', animationDuration: 400, gestureEnabled: false }}>
         {(props) => <BuildRecordScreen {...props} onDone={onDone} />}
       </Stack.Screen>
+      <Stack.Screen name="WhatMattersMost" component={WhatMattersMostScreen} />
     </Stack.Navigator>
   );
 }

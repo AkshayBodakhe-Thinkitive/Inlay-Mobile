@@ -7,6 +7,7 @@ import MedicationsScreen from '@/features/record/screens/MedicationsScreen';
 import MedicineScreen from '@/features/record/screens/MedicineScreen';
 import RecordItemScreen from '@/features/record/screens/RecordItemScreen';
 import ReportScreen from '@/features/record/screens/ReportScreen';
+import TimelineScreen from '@/features/record/screens/TimelineScreen';
 import CareScreen from '@/features/care/screens/CareScreen';
 import HomeScreen from '@/features/home/screens/HomeScreen';
 import WelcomeVideo from '@/features/home/components/WelcomeVideo/WelcomeVideo';
@@ -56,6 +57,7 @@ export default function AppNavigator({ showWelcome, onWelcomeClose }: Props) {
         <Stack.Screen name="RecordItem" component={RecordItemScreen} />
         <Stack.Screen name="Medications" component={MedicationsScreen} />
         <Stack.Screen name="Medicine" component={MedicineScreen} />
+        <Stack.Screen name="Timeline" component={TimelineScreen} />
         <Stack.Screen name="Profile" component={ProfileScreen} />
         <Stack.Screen name="Access" component={AccessScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
