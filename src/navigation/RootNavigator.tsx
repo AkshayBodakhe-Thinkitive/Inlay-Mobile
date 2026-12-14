@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 
+import FaceIdLock from '@/features/auth/components/FaceIdLock/FaceIdLock';
 import SessionExpiredScreen from '@/features/auth/screens/SessionExpiredScreen';
 import { logOut } from '@/features/auth/services/authService';
 import { clearQueryCache } from '@/shared/api/queryClient';
 import { onSessionExpired } from '@/shared/api/tokenRefresh';
 import { SessionProvider } from '@/shared/context/SessionContext';
+import { setFaceIdSetting } from '@/shared/hooks/useFaceIdSetting';
 import { loadSession, saveSession } from '@/shared/services/sessionStore';
 
 import AppNavigator from './AppNavigator';
@@ -36,6 +38,7 @@ export default function RootNavigator() {
   const signOut = () => {
     void logOut(); // forgets the tokens, then ends the session on the server (never throws)
     clearQueryCache();
+    setFaceIdSetting(false); // the next person to sign in here starts with Face ID off
     setWelcome(false);
     setReturning(true);
     go('signedOut');
@@ -47,6 +50,7 @@ export default function RootNavigator() {
     () =>
       onSessionExpired(() => {
         clearQueryCache();
+        setFaceIdSetting(false);
         saveSession('returning');
         setWelcome(false);
         setReturning(true);
@@ -68,7 +72,10 @@ export default function RootNavigator() {
   if (session === 'ready') {
     return (
       <SessionProvider value={{ signOut }}>
-        <AppNavigator showWelcome={welcome} onWelcomeClose={() => setWelcome(false)} />
+        {/* Covers the app while "Face ID to open the app" is on; the password is the fallback. */}
+        <FaceIdLock onUsePassword={signOut}>
+          <AppNavigator showWelcome={welcome} onWelcomeClose={() => setWelcome(false)} />
+        </FaceIdLock>
       </SessionProvider>
     );
   }

@@ -26,14 +26,17 @@ import { ENABLE_FACE_ID_SIGN_IN } from '@/shared/config/env';
 import { Colors } from '@/shared/constants/colors';
 import { Type } from '@/shared/constants/typography';
 import { useSignOut } from '@/shared/context/SessionContext';
+import { FaceIdWords } from '@/shared/services/faceId';
 import { formatPhone } from '@/shared/utils/phone';
 
 import ChangePasswordSheet from '../components/ChangePasswordSheet/ChangePasswordSheet';
 import DevicesSheet from '../components/DevicesSheet/DevicesSheet';
+import FaceIdSheet from '../components/FaceIdSheet/FaceIdSheet';
 import LogOutDialog from '../components/LogOutDialog/LogOutDialog';
 import MembershipCard from '../components/MembershipCard/MembershipCard';
 import PersonCard from '../components/PersonCard/PersonCard';
 import SettingsRow from '../components/SettingsRow/SettingsRow';
+import { useFaceIdSwitch } from '../hooks/useFaceIdSwitch';
 import { useProfile, useRecordExport } from '../hooks/useProfile';
 
 type Open = 'devices' | 'password' | 'logOut' | null;
@@ -47,9 +50,7 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
   const signOut = useSignOut();
   const recordExport = useRecordExport();
   const [open, setOpen] = useState<Open>(null);
-  // TODO: check the patient's face once (expo-local-authentication) and keep the choice; for now
-  // the switch only remembers it while the page is open.
-  const [faceId, setFaceId] = useState(false);
+  const faceId = useFaceIdSwitch();
   const [toast, setToast] = useState<string>();
   const hideToast = useCallback(() => setToast(undefined), []);
 
@@ -144,8 +145,14 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
                 {ENABLE_FACE_ID_SIGN_IN ? (
                   <SettingsRow
                     icon={<IconFaceId size={16} color={Colors.primary} />}
-                    title="Face ID to open the app"
-                    right={<Switch value={faceId} onChange={setFaceId} label="Face ID to open the app" />}
+                    title={FaceIdWords.setting}
+                    right={
+                      <Switch
+                        value={faceId.on}
+                        onChange={(next) => void faceId.change(next)}
+                        label={FaceIdWords.setting}
+                      />
+                    }
                   />
                 ) : null}
               </RowCard>
@@ -183,6 +190,7 @@ export default function ProfileScreen({ navigation }: AppStackScreenProps<'Profi
       </PageScreen>
 
       <DevicesSheet visible={open === 'devices'} onClose={close} onSeePlan={seePlan} />
+      <FaceIdSheet visible={faceId.notSetUp} onClose={faceId.closeNotSetUp} />
       <ChangePasswordSheet
         visible={open === 'password'}
         onClose={close}

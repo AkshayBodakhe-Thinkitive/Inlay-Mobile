@@ -48,8 +48,8 @@ export const USE_MOCK_AUTH =
 /* ----------------------------------- feature flags ---------------------------------- */
 
 /**
- * Shows the "Face ID to open the app" switch on Profile. A flag because Face ID doesn't exist
- * yet (the switch only remembers its state). Checked only at that row on the Profile screen.
- * Remove when Face ID ships and the switch is always shown.
+ * Shows the "Face ID to open the app" switch on Profile, the only way to turn the Face ID lock on.
+ * Off, nobody can turn it on, so the lock never shows. Checked only at that row on the Profile
+ * screen. Remove once Face ID has been tested on phones and the switch is always shown.
  */
 export const ENABLE_FACE_ID_SIGN_IN = process.env.EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN === 'true';

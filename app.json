@@ -53,6 +53,12 @@
         }
       ],
       "expo-secure-store",
+    [
+      "expo-local-authentication",
+      {
+        "faceIDPermission": "Allow Inlay to use Face ID to unlock the app."
+      }
+    ],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {
