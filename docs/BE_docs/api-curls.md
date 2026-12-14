@@ -5,7 +5,7 @@ Every backend API the app calls for real, as a curl you can paste into Postman (
 **Base URL.** The curls use `{{baseUrl}}`. In Postman, create an environment with `baseUrl` set to the current dev backend:
 
 ```
-https://pmc-ordered-buzz-lafayette.trycloudflare.com
+https://nominated-insight-undo-jump.trycloudflare.com
 ```
 
 This is a Cloudflare quick tunnel, so the host changes whenever the backend team restarts it. When it does, update `baseUrl` here, `EXPO_PUBLIC_API_BASE_URL_DEV` in `.env`, and `DEV_URL` in `scripts/generate-api.sh`.

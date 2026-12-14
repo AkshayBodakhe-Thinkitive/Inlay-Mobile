@@ -5,6 +5,8 @@
 
 import type { AuthResultStatusEnumKey } from './AuthResultStatusEnum'
 import type { AuthUser } from './AuthUser'
+import type { Onboarding } from './Onboarding'
+import type { PendingConsentRef } from './PendingConsentRef'
 import type { TwoFactorMethodEnumKey } from './TwoFactorMethodEnum'
 
 /**
@@ -45,4 +47,14 @@ export type AuthResult = {
    */
   activation_token?: string;
   user?: AuthUser;
+  /**
+   * @description Patient sessions only: documents to accept before using the app
+   * @type array | undefined
+   */
+  pending_consents?: PendingConsentRef[];
+  /**
+   * @description Patient sessions only: the onboarding step to open
+   * @type object | undefined
+   */
+  onboarding?: Onboarding;
 }

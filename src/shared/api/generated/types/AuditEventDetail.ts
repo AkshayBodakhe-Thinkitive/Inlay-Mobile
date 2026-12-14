@@ -82,6 +82,10 @@ export type AuditEventDetail = {
    * * `added_biomarker_range` - Added biomarker range
    * * `changed_biomarker_range` - Changed biomarker range
    * * `viewed_audit_event` - Viewed audit event
+   * * `created_legal_document` - Created legal document
+   * * `edited_legal_document` - Edited legal document
+   * * `deleted_legal_document_draft` - Deleted legal document draft
+   * * `published_legal_document` - Published legal document
    * * `added_employer` - Added employer
    * * `changed_employer` - Changed employer
    * * `added_flag` - Added flag
@@ -98,9 +102,30 @@ export type AuditEventDetail = {
    * * `sent_invite_reminder` - Sent invite reminder
    * * `declined_app_invite` - Declined app invite
    * * `viewed_sticky_notes` - Viewed sticky notes
+   * * `viewed_patient_consents` - Viewed patient consents
    * * `added_sticky_note` - Added sticky note
    * * `changed_sticky_note` - Changed sticky note
    * * `deleted_sticky_note` - Deleted sticky note
+   * * `received_chart_records` - Received chart records
+   * * `viewed_chart_header` - Viewed chart header
+   * * `viewed_face_sheet` - Viewed face sheet
+   * * `viewed_encounters` - Viewed encounters
+   * * `viewed_encounter` - Viewed encounter
+   * * `viewed_appointments` - Viewed appointments
+   * * `viewed_diagnoses` - Viewed diagnoses
+   * * `viewed_diagnosis` - Viewed diagnosis
+   * * `viewed_medications` - Viewed medications
+   * * `viewed_allergies` - Viewed allergies
+   * * `viewed_vitals` - Viewed vitals
+   * * `viewed_vitals_set` - Viewed vitals set
+   * * `viewed_lab_reports` - Viewed lab reports
+   * * `viewed_lab_report` - Viewed lab report
+   * * `viewed_imaging_reports` - Viewed imaging reports
+   * * `viewed_imaging_report` - Viewed imaging report
+   * * `viewed_family_history` - Viewed family history
+   * * `viewed_timeline` - Viewed timeline
+   * * `accepted_legal_documents` - Accepted legal documents
+   * * `saved_communication_choices` - Saved communication choices
    * * `uploaded_import_file` - Uploaded import file
    * * `validated_import_file` - Validated import file
    * * `viewed_import_row` - Viewed import row

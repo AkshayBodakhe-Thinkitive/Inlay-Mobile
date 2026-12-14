@@ -3,6 +3,8 @@
 * Do not edit manually.
 */
 
+import type { Onboarding } from './Onboarding'
+import type { PendingConsentRef } from './PendingConsentRef'
 import type { ProfilePractice } from './ProfilePractice'
 import type { ProfileRole } from './ProfileRole'
 import type { ProfileUser } from './ProfileUser'
@@ -45,4 +47,13 @@ export type UserProfile = {
    * @type string
    */
   photo_url: string | null;
+  /**
+   * @description Patients: documents to accept before using the app; [] otherwise
+   * @type array
+   */
+  pending_consents: PendingConsentRef[];
+  /**
+   * @description Patients: the onboarding step to open; null otherwise
+   */
+  onboarding: Onboarding | null;
 }

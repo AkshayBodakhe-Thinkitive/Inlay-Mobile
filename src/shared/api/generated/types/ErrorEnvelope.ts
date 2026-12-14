@@ -109,6 +109,13 @@ export type ErrorEnvelope = {
    * * `range_overlap` - range_overlap
    * * `unit_in_use` - unit_in_use
    * * `unknown_biomarker` - unknown_biomarker
+   * * `document_locked` - document_locked
+   * * `draft_exists` - draft_exists
+   * * `kind_read_only` - kind_read_only
+   * * `publish_conflict` - publish_conflict
+   * * `consent_outdated` - consent_outdated
+   * * `consent_required` - consent_required
+   * * `document_not_published` - document_not_published
    * * `conflict` - conflict
    * * `mobile_number_required` - mobile_number_required
    * @type string

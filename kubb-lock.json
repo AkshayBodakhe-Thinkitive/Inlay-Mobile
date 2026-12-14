@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/shared/api/generated": {
-      "hash": "70145eddbe77396f2ca12ac323b29a085dbc6aac406d276bdc8be943dd2a4100",
+      "hash": "53603732fd97c0000255f0e5763dfc512771eeb9bb2027e1036b894d6c6ee71f",
       "sources": [
         "api_schema.yaml"
       ]
@@ -181,9 +181,57 @@
       "source": "5c098ed17dc6140a7ed8de66b4fb7ab16980812e0243c3033783fb77faee5292",
       "output": "98d7c6149dac83762ac0cc8144403dd5bdde18f496a665650b1d685bb7a201f7"
     },
+    "src/shared/api/generated/clients/legalDocumentsCreate.ts": {
+      "source": "b7c04921ad86361cfd594e6cc8360c1b0ea444cbe946905130b7d485173123b9",
+      "output": "1324a98841cee7fb0eb92ff78673d54571561c5c8d7902894befff4e450c5167"
+    },
+    "src/shared/api/generated/clients/legalDocumentsDestroy.ts": {
+      "source": "d7ddaa6a0adfcc113a05e2e12f92b75799ae9dff6d105757f10e58990ec864cc",
+      "output": "b9d7778bf8ad1115d91a89226230937cbce6afb8f71efa4d5c2fc71445ff3e6e"
+    },
+    "src/shared/api/generated/clients/legalDocumentsList.ts": {
+      "source": "a925ef51fee7b777898037e9fc9ffb0541c7c94763ecd119163fd633118ac9a9",
+      "output": "f105d0b99e8fe09327ae3e32db8771c323b2de656a60b9b3f30b1de5613d9612"
+    },
+    "src/shared/api/generated/clients/legalDocumentsPartialUpdate.ts": {
+      "source": "20bf2362c2ff9c0f1050d293dcdecb698c98bf4cb513bf8b6e55960429874d48",
+      "output": "858a9bd9c9314c74d514da5ac60460c2b2cb73c4cc4cec937e5aee0aee989ecc"
+    },
+    "src/shared/api/generated/clients/legalDocumentsPublishCreate.ts": {
+      "source": "d12710d9575a75beffd4e968d2eafb6415f70127cde62544a60beb092e3e0f86",
+      "output": "2ae755679ed64ab1938697948de6e142ed2cbf5ecf306bdea2e34b06ba02eb07"
+    },
+    "src/shared/api/generated/clients/legalDocumentsRetrieve.ts": {
+      "source": "e4ec5acb300b3c6df7d9db7279f808a59b9ff215bd431841e0ded3b237fe917f",
+      "output": "55dc09aa011d86d56f33b68c51f81ae581f09a61ffac634603e549fc1aa0f587"
+    },
     "src/shared/api/generated/clients/patientCareTeamRetrieve.ts": {
       "source": "0275850c0c97edb48beaecc178eac21e016163028614a4bf0abfe0ab269ccbf6",
       "output": "584790783143b04a46edd3f6fea0ae0780065bd759b45538ce7903b346762faa"
+    },
+    "src/shared/api/generated/clients/patientCommunicationConsentCreate.ts": {
+      "source": "b7276532368f3601e57f454cff19f2e5e40aa9851acdeab4bf5436b300f7b8d5",
+      "output": "d75b42e7e732f4031650951ef847af3f73fcc5c4884d387973c5952df2bfeb7b"
+    },
+    "src/shared/api/generated/clients/patientCommunicationConsentRetrieve.ts": {
+      "source": "0b6c052d26ad11c87f271e2d950075371399672b5c9c262bd30907d1b2a997af",
+      "output": "5f3887ff24b25692a614b24eeb18c7161466b16b61b278b3848307093a13c2d6"
+    },
+    "src/shared/api/generated/clients/patientConsentsCreate.ts": {
+      "source": "b5663123ff46727872dbe9ebc839ac33e5f3db5e1f7243424dadd461989612a4",
+      "output": "2a78be1987243f01dfbd9870f9811e872f4edcc62688ffabcbb9fb64089cbaed"
+    },
+    "src/shared/api/generated/clients/patientConsentsPendingList.ts": {
+      "source": "825a97ac7c928b1afac7be6d84bdbeafc97220e6a67c900cdb3d215c3c534da5",
+      "output": "d2ddf17a7d666cd9e6b5760b7e96339942847bf3298cc59e63c48d476f22438d"
+    },
+    "src/shared/api/generated/clients/patientConsentsRetrieve.ts": {
+      "source": "737fb3247e8fcd9b96b4bf5c6dfc5653ddef85b9d58b97e0ff4471a2f9c389b8",
+      "output": "3e0001b875f4539c08f04d8545b3d7aadea2155a3275288c2c0a3e765705e060"
+    },
+    "src/shared/api/generated/clients/patientLegalDocumentsRetrieve.ts": {
+      "source": "110884acde52e022b0421a6941343f27c633bc15af65bd3300f03bf94a98e7a6",
+      "output": "a3224724123ef5761bd02114dc362da4d7d1223a52acdffdcdb75c7a6c05b1a8"
     },
     "src/shared/api/generated/clients/patientMeConfirmationCreate.ts": {
       "source": "d543e077acf871b85147d59583ba552ca938cd7231ddc2ba68046217efa38282",
@@ -397,29 +445,89 @@
       "source": "689bfd4799d5d01fe7f38f57b0efbd8ec3eab14861870941cc3aa0bfe05c439d",
       "output": "2f1b823320bb06b9aae69a799a0bf14ba89f48ef0c0bce73665ab2f5ac2a7eb6"
     },
+    "src/shared/api/generated/clients/practicePatientsAllergiesList.ts": {
+      "source": "90631ead3b9c31426b25eb823e2c8b0524371d4948086559552faf43fe5095bf",
+      "output": "967b7dbe69023e113b5fb1448536b9892f7083fcbebcdf55ce73809cd1a23ea9"
+    },
+    "src/shared/api/generated/clients/practicePatientsAppointmentsList.ts": {
+      "source": "0850ebdc0b437f6862675732a5403395a6e4661df12e8f9a79d9f014c2aa0e46",
+      "output": "6aeebd61db032598a1a44c75e268acc04f4c6eb45c595133a0af05e386d214f1"
+    },
+    "src/shared/api/generated/clients/practicePatientsChartFaceSheetRetrieve.ts": {
+      "source": "d22afdd919adc6eaa49a4dbb59607730da19eae40595df070cfdab4acdab08ee",
+      "output": "fb07496309839349ace63568f9b7b47b0f8529f7364a0021d29456451f1bb477"
+    },
+    "src/shared/api/generated/clients/practicePatientsChartHeaderRetrieve.ts": {
+      "source": "8189a0dc9af9842f113f1859654697d6901ebae804ac1a7489642607ee154081",
+      "output": "5332cdeb438078db3ad4f532729f7c17aabf36cc4511a7dcfeb92ae54d951790"
+    },
+    "src/shared/api/generated/clients/practicePatientsConsentsRetrieve.ts": {
+      "source": "fef2c24b298c4a5b59f402694398b0c22376a9e3a3a4b1abf74e6b3d187721a2",
+      "output": "bf432e90eb1fc3e95d44a8787fac3439a2ab3a9cf8499b2f93d9e00f33e5ef31"
+    },
     "src/shared/api/generated/clients/practicePatientsCreate.ts": {
       "source": "3d6f98da53642426562393dea963fe5acb153c3e65f5ea5a3ce3d822f2f6efee",
       "output": "af92aed8fcbea07e1f86adb6c3a41be3ebb18b3be858b5e886f3bcfe8d1e2d43"
+    },
+    "src/shared/api/generated/clients/practicePatientsDiagnosesList.ts": {
+      "source": "5c3461febe53e049672016cc75ec36c30acc476ade487878443c527558034a3d",
+      "output": "66787e796f45f4e3678f552dcbf0e4ac91f8bd1584362158d00ec8a01b8dadb9"
+    },
+    "src/shared/api/generated/clients/practicePatientsDiagnosesRetrieve.ts": {
+      "source": "d59fd51afc7f388b9f614ad92d898c84c6ed046ff17a5d9f358d70c5ced09d28",
+      "output": "788a1a023379528eadb62b175dd18591b091740391e89aba194cebc0905dc899"
     },
     "src/shared/api/generated/clients/practicePatientsDuplicatesCreate.ts": {
       "source": "4b99729b7ab240a04cce71eb691db98de2fea2e07fdaea1c846961387a4083d6",
       "output": "7cce920797a64b112a57b2fd59f23cc853ccc0ac9ce446b440c16142f49dfc7e"
     },
+    "src/shared/api/generated/clients/practicePatientsEncountersList.ts": {
+      "source": "c0ad2e42baa7897dd9c195064e3c9b15bd46bf7b698c76a79dfc38a748261e06",
+      "output": "a807871d8dc068591a46ef420fdbcc232c472906c33287d1974cee75c35a6f9a"
+    },
+    "src/shared/api/generated/clients/practicePatientsEncountersRetrieve.ts": {
+      "source": "803f47873af965f52ecdb0ea614f3ae29c2c8da8db9521918368337d9722ccb5",
+      "output": "2ef3fd59042ab4bf749cd6fc3f5c71d53b7ced883d8cde63b42fd8e4da991d39"
+    },
     "src/shared/api/generated/clients/practicePatientsExportCreate.ts": {
       "source": "d3069d01f00b612c1845073e597c0ca0a0fe91c3d08bd631d37b667f9e3f74e1",
       "output": "654193b6e9eb1127fdfa3ea37cd8ad12203cf605cf25a048e26fd4319b88e9b1"
+    },
+    "src/shared/api/generated/clients/practicePatientsFamilyHistoryList.ts": {
+      "source": "43d7cc36b2fc5ada3970159895eda4bf4c92f42148d4888d60bb5bfa51fec679",
+      "output": "7cd65f213ad467e7aa50e42f1b4dcbd72f14da52cf163ce9a2985889b8f3c63d"
     },
     "src/shared/api/generated/clients/practicePatientsFlagsPartialUpdate.ts": {
       "source": "ea71d2d57aa36e8b3aa9035fc8eca471e3dfdb1832d091d23df1a4b221a4ca6e",
       "output": "a90fe31b9640f76ab1c595c0d9a47535b71c9256114be029a3c764729fc54dd1"
     },
+    "src/shared/api/generated/clients/practicePatientsImagingReportsList.ts": {
+      "source": "e5d84653392618039ea6d19b94aee3b1d98da07dff0b375c1b2e68fbfa138c4d",
+      "output": "0fad2616d0952746a705b3cc1477196902687b5d213447fe30c6291c73f7fe1c"
+    },
+    "src/shared/api/generated/clients/practicePatientsImagingReportsRetrieve.ts": {
+      "source": "b09a465495a74bbe816f85977c15be9b331612384e3b18564818925547d7db0e",
+      "output": "05ebc3df961123aaa11cb66735dda3b8caae6f0374b190ddbff72050c2648ed7"
+    },
     "src/shared/api/generated/clients/practicePatientsInvitationCreate.ts": {
       "source": "0dfe3494a254c0e7e152cb24355c68ed49629ee88c17ee1e860a4840b74d4f63",
       "output": "6069bb0e2c7575940d720474d88d4eb36791c0366b41a64ef65f605ab0945b7d"
     },
+    "src/shared/api/generated/clients/practicePatientsLabReportsList.ts": {
+      "source": "1c04e483aa651204afab7cfe023cd320cbda1f59103e26c7330f334c85465231",
+      "output": "f4eacf64c7b6c778981fa7f756cc35890bdd2bc4672cc7dfe097f491abf37bde"
+    },
+    "src/shared/api/generated/clients/practicePatientsLabReportsRetrieve.ts": {
+      "source": "8481197891ae1be256d38b77d46f540a9bb4a46d67738621493401c3f76b2822",
+      "output": "7dec8c15353a5b8825e6b5b8b6cf7e566808b3e2ab70508a85af50574eb2acf1"
+    },
     "src/shared/api/generated/clients/practicePatientsList.ts": {
       "source": "675d116576539d708f40a5eaf60868a266a6e97be8492fb4ef4c6b75379f6eb9",
       "output": "27718bc6bd591d9f80db5ef59470b300c13765661c51134f06d94ffa8284a7af"
+    },
+    "src/shared/api/generated/clients/practicePatientsMedicationsList.ts": {
+      "source": "4893c44d93d7267745a49d60a3aef023465e103442d84538064cc033277c8687",
+      "output": "7dd2ed3e8734ac6ddb612c9f184f21dcc6effb023ae32fc03f9a818686831b13"
     },
     "src/shared/api/generated/clients/practicePatientsPartialUpdate.ts": {
       "source": "01a3524e57ba24e2eaf23ff026125eb6932e785ae758be345b18e0e90088e43c",
@@ -444,6 +552,26 @@
     "src/shared/api/generated/clients/practicePatientsStickyNotesPartialUpdate.ts": {
       "source": "c3d97e38d089a9095f3a0781b9a7c633400350dffe59db957e4ab428bc9044a5",
       "output": "f74b2b00ae2183f8934158ea219e6a3f00832fe0a79b2dbfbe465950446e3983"
+    },
+    "src/shared/api/generated/clients/practicePatientsTimelineList.ts": {
+      "source": "f15f754620718c5f34fb54bd6422e0fdf510a67d2fa659db25f86e8accaa997b",
+      "output": "2f6f0908640a1fb8d8747b71f4c9d3ce72d07df44c84faed1421121213564aba"
+    },
+    "src/shared/api/generated/clients/practicePatientsVitalsLatestList.ts": {
+      "source": "9d4af44d02abd3fabe1d36edf0c5d27538debc29aefdb38a28e4a165951db9f9",
+      "output": "19c0bd5c3838d0136c15e6e90e241e83cf41a09a1a87c273301ae58c4d883de8"
+    },
+    "src/shared/api/generated/clients/practicePatientsVitalsList.ts": {
+      "source": "bda1a462c4104da9c44f7236e408a1454bdcf612721aa02eef49dfb74c96a639",
+      "output": "96a109a8384e4b209b724b9d515afd92667c406d01efaefeadcf5f37fd0624b4"
+    },
+    "src/shared/api/generated/clients/practicePatientsVitalsRetrieve.ts": {
+      "source": "7f6c1e8ec898f70a4ddb38df3be6110510069a7a56453929ad48fd0f5a768e38",
+      "output": "27224921b7a0ba7ea2f2f0d2ac23d62fb005a58ddd4196e03769dc9ed9726c16"
+    },
+    "src/shared/api/generated/clients/practicePatientsVitalsTrendRetrieve.ts": {
+      "source": "34ee4acbd3350a8c124798b81dccae2d250794f5fb0fe747513eedb818c78b25",
+      "output": "c33db14d82707d020ffec81fc8d07fd09f0f556cbac9c2203f15e0c2a2f0d841"
     },
     "src/shared/api/generated/clients/practicePermissionsList.ts": {
       "source": "fff924d17197cd9ef7e6b9702c8a3978c708eb29e02771b3e9e23f6e954e3007",
@@ -541,6 +669,22 @@
       "source": "3bf2b10ab35e5a025d14e02431fff5339c518d2705ffeebf9c3444d1c781bd05",
       "output": "c6e528c6c6bf23deb5f8a29c2f483e67efab3fc75c80afa121ba63d78bc7d5cd"
     },
+    "src/shared/api/generated/types/Accept.ts": {
+      "source": "834acbeb616bac967adf8b0129f3d244f20c313f5c4f586d325ce67c9c302c22",
+      "output": "6319ca5b84b209b336c372d733e8a121b3145229dbc29532c6872451e8737c58"
+    },
+    "src/shared/api/generated/types/AcceptResult.ts": {
+      "source": "b95ea6c9278e591a3897404292b3f48c56c56f1e52e47ad13cdae1b5ba09fbd4",
+      "output": "85a766018e45d857976b615cf8e6274e35d42403ff06ddc0c44e48f227fd6cda"
+    },
+    "src/shared/api/generated/types/Accepted.ts": {
+      "source": "e2fa584961bfbc8d1fbe06f38b002eaea1a904ad43ab35942afa02f17cdec79f",
+      "output": "739ef7d86db01031a2c4173fbad1ac4bd114e4b8075a4b506800b7994ad4f2f7"
+    },
+    "src/shared/api/generated/types/AcceptedDocumentRef.ts": {
+      "source": "189043af720720b47efbfbb47f730033c132b3f8d00a695e975afe5c878e910c",
+      "output": "2acc9760147bdc8f513bcc59491d8cb10b0df2fb95c7bf189bfd2a366facf7d3"
+    },
     "src/shared/api/generated/types/ActivateAccount.ts": {
       "source": "d0443d23acd748c3c401a7e837d58b1a4ddb60519509e842c2fd956fcc7297d7",
       "output": "e8c161bde7f2d987cc6b0c1c7afb34e0392f1025461975be0f1f3135c5738a73"
@@ -549,9 +693,33 @@
       "source": "0b967650b46918cfec458be13c999cff44fad9d15622e4d7eed6e7dc2304b764",
       "output": "98cc970ccdeaf691a24bfa62eb33e341f6d5bfd2f56dd07609a1b1bc8505f032"
     },
+    "src/shared/api/generated/types/AllergyCard.ts": {
+      "source": "9dd9442d7283c43210090790095a7cbecb05c1cdf6304c81ea3299ce10632311",
+      "output": "53d16851764b6cb4bf18013ed3189fe5f5a38b2a5ef2299f2eaa94f2420510a7"
+    },
+    "src/shared/api/generated/types/AllergyCardList.ts": {
+      "source": "8dfc0bca9e725632f7f18a20eb0e2df9ce5d21b26dd41e00526084c79af2afd7",
+      "output": "fd7aec0fa21b35ade53cc46ae8a8a91e937d80b261d699592e8baaaafb1a442c"
+    },
+    "src/shared/api/generated/types/AllergyListItem.ts": {
+      "source": "b804ffc562d227b240a0f25ff44e8c9326f80f0466577f38494a857fbb44b4f9",
+      "output": "273c36c829b434cf5865fffcffd55b54d37ac7329c6f2a24e90b2d7e558c6c9c"
+    },
+    "src/shared/api/generated/types/AppointmentCard.ts": {
+      "source": "9a24b3965079472c21d24953a751b86f01d6e45beaeb8055005fea7089787f12",
+      "output": "e114162f4097897eaf82e140bc43f8882dceb09d2e478dc5a86ad0e6fce4e9bf"
+    },
+    "src/shared/api/generated/types/AppointmentCardList.ts": {
+      "source": "51081d14c0afabcf90e53f44f35966bb987358ea23962e13894686d067c8ffd6",
+      "output": "b5bbc1ccec4bb8fcb20c3f98a17ca2d51853696d3a3d40a73c745b135597cb7d"
+    },
+    "src/shared/api/generated/types/AppointmentListItem.ts": {
+      "source": "6188822f12ff6f0a4f557a3203cad5eaf2f4a087d6b7a9afe83c9c0481607c1b",
+      "output": "e043da4a50f83b2e536d1f04250e3cf0fca532b7b69fb0f3953bc81801ea4c63"
+    },
     "src/shared/api/generated/types/AuditActionEnum.ts": {
-      "source": "9d0ed1bcc0d44440658e24351d747a41513ba0da82103cae52c02a8030099965",
-      "output": "57f8c9a552bd7ae06ce10042c997ec2d7a8058c16e5b77ecc176be7629ebbad8"
+      "source": "45c60e986a21782761a67a2a11378f6cc2eb47dd86f6a39b92098abe177b1be6",
+      "output": "7e4a93ed85f7b234026b8e9f687839c8ed3d78344f8a9cacf97996ca90d87d0a"
     },
     "src/shared/api/generated/types/AuditActor.ts": {
       "source": "4077a944adb555fe2f4e72f97f229c64e9aaa9f4212311773603360706497ea2",
@@ -562,12 +730,12 @@
       "output": "7b70fe94c566b682e3c9767ced91e26a007886b6be5030273baad952ac2075f1"
     },
     "src/shared/api/generated/types/AuditEventDetail.ts": {
-      "source": "446c1a638bb81e7b51da976c395af13dc5335161b7bdd9a451e0475d2d63a0ce",
-      "output": "b37b72abc4c4dbef4189a2080f7a6544d224c69a128fcb66889cac61274b3b24"
+      "source": "c0a7da570eed9ced03834d326a4ccc2609504eb985f3dd1fb4283f29a26e0796",
+      "output": "d2d1d687b89fc680557b19413c224e45938abff9366614420f25f13b4e1c5942"
     },
     "src/shared/api/generated/types/AuditEventList.ts": {
-      "source": "8ea36858f95569d6fc7d1664b4b39a65c8b542bb273887fdf4fab67395b355d6",
-      "output": "d4cdce3e951cc7a898f791044a9a8ef9a080670769663f914c14f68fdf4a445b"
+      "source": "68ecedeb14154316b18632792535fa2a231c48da1bc94be10455e384f8a377e1",
+      "output": "6f7783681ce3d2c4dab6c0272d1b94624570028d10c63a60500621d2f4636fda"
     },
     "src/shared/api/generated/types/AuditEventOrderingEnum.ts": {
       "source": "d24afb99811ca97b411d57be72ec17c991a9938e0f94ce0f38519aa7feeff5fe",
@@ -594,16 +762,16 @@
       "output": "1ccecff6465f4c1256c4a2458041dee0d486da8bf175ed39c44ba2938195f31e"
     },
     "src/shared/api/generated/types/AuditEventsList.ts": {
-      "source": "aef1d2f531321949050c03f4bb925b0600e78f14d3fbdf0c142e260a12a93437",
-      "output": "be11766a16716383e30d8b717defa075bc2dbcba930a7012c8a0a9cf21233a64"
+      "source": "840114f7acb2b1c1d1e584c95129f1d07ef586e4e3cfde031b563e02939e1676",
+      "output": "68ed52224cd334abea048828cca85072474e747eadbbabb064b10082a1dd936e"
     },
     "src/shared/api/generated/types/AuditEventsRetrieve.ts": {
       "source": "110c211a65e64d00e88de602d19848458ff1c6f41ae9d472842fd587b013f7a6",
       "output": "bbf7987734868c6a07faf2720f302dddb9a36a4bf4cbf1bc9c71124a1dfa8176"
     },
     "src/shared/api/generated/types/AuditExport.ts": {
-      "source": "e74f1a31440ff879ef2c5bbf9f8cffbd3aefbb6cac0bece1372dd14a8927fa60",
-      "output": "03c5f684301c418a14778449c4eb6ff5b360297cecb509b8cc0ff4bbc863fcc9"
+      "source": "af2f6779a706f4606bc4495468f7adde7c7727ec56d3d5fba1a27426cb14f8b8",
+      "output": "eca4c623e7729839a8d0496af34366dcaf8d523a6d475ea54bbf7f0a1a7d067e"
     },
     "src/shared/api/generated/types/AuditExportJob.ts": {
       "source": "50691aacbb2ac97582d7310b1d3477c083f353080c67625437bba00900e36267",
@@ -662,8 +830,8 @@
       "output": "cfc74eab50c2efb8551b5f4778720d264f1e978c7347bf1b32ed5976ce99fd23"
     },
     "src/shared/api/generated/types/AuthResult.ts": {
-      "source": "1e7fa6998ac0a4f7fa70f68e0f16685def8d0b3d3da4a66ba63698c7b01f33ad",
-      "output": "8311ff1637d7360fb788dd5379ebbca28e9677a7e4e326126c0fabadacc95f5e"
+      "source": "b77520f22080b357cc6244ea7439a66cd493733e169a6802690fd0790ae4064c",
+      "output": "ff7fe4153aa828286858a5d2ee43c265bdbfd5ebbdca41121a4338f1c8705ccb"
     },
     "src/shared/api/generated/types/AuthResultStatusEnum.ts": {
       "source": "70aec6e5757bbe765f8a6f89974132398e8f6af2b5130a2cef8dbe848d113491",
@@ -817,6 +985,14 @@
       "source": "e46426bc77db124f4c297716e0b07f85d0d10110177d658f8917c0b4bfffc292",
       "output": "a97974791cc0236f4b071e2d728eed3fe3ac9f66bb29c8c4961ccd0abe9c5bf7"
     },
+    "src/shared/api/generated/types/ChartHeader.ts": {
+      "source": "f9123555a9b0434bdeea17d9c14afca34819fd6846efc2cd72674ebe884d0c68",
+      "output": "ee75b41553a012dd0ebed2ddbdfda8d68189265550bd88f9355b6f75a8f4e4bc"
+    },
+    "src/shared/api/generated/types/ChartSource.ts": {
+      "source": "5a68d1fd97602329064dfed73c34ac9e98f81e1c542d2dd0976fafbe20cb79a3",
+      "output": "3e3bbe45fa18564a8339e66097156f9de3b0a0b9c1db833ea44f7dc5d3912c66"
+    },
     "src/shared/api/generated/types/ClinicManagerInvitation.ts": {
       "source": "b5868251c5d9fd70bd43b65cd3cf4edfdaed7f6fe7a0ec01cea47497969562c9",
       "output": "0bf42b3c8ae6cfccfed1b7362b1615722cbf34d81f44df2ae638ec505d1f9a26"
@@ -824,6 +1000,10 @@
     "src/shared/api/generated/types/ClinicManagerInvite.ts": {
       "source": "c4a79b7da883f3a6419e9ec6cdfc840b1946bd13f52e075a7086959e221afecd",
       "output": "c155f30525acd842e60b92c7d992ea7fb55a47cc7c261ddc73c19a2158e69138"
+    },
+    "src/shared/api/generated/types/Code.ts": {
+      "source": "372491eb1300540da5df73b0132d1bd9a87ec6780e7726c8407469c215cf65d3",
+      "output": "1f2e87080d48dcb7ac71b60888fcba2472bb5f57a5c8a1540e37d558732f6206"
     },
     "src/shared/api/generated/types/CodeSetImport.ts": {
       "source": "9f2b6438f7e3c928b6b91dc06bce1e22b3e6fbc0569392749497746f3baa09cc",
@@ -845,6 +1025,14 @@
       "source": "73ab148b8e14c51c79a1eb9df280b340dc7242414556fece4f846c95f1449d1c",
       "output": "34c2960643b7aeb993ea2cc06258c37cce752d3aa0e649502d4967d8a8db93f8"
     },
+    "src/shared/api/generated/types/CommunicationChoice.ts": {
+      "source": "2a0dfd6d707714745194025c6227381f4f1560840372590fc041762027daa497",
+      "output": "311eb8f0d23516e98a0f1abe0e2328af2cf70088965aa4b7fb3c2f588cc02553"
+    },
+    "src/shared/api/generated/types/ConsentStatusEnum.ts": {
+      "source": "27c4c0b125e856875b4357dc1f5f1c56dfb028a87628e8ece3a499aea4eb97d7",
+      "output": "613504431ffa55f72b04ce2de92d4eb030b53fe88b8e15e0fe40be1198220fa6"
+    },
     "src/shared/api/generated/types/Contact.ts": {
       "source": "3591b53fe077359ea53d21b1d672310f8a7ad4847b73c32f53e921e209b63295",
       "output": "4173724a7a31ac17870b74463a53f5a53712c1079fd7b484262a23f6efbbd0be"
@@ -856,6 +1044,30 @@
     "src/shared/api/generated/types/DetailsConfirmation.ts": {
       "source": "64054af42d7995e93ee0df73ba093f8efb0039547c2d7faab1ea33dfd5615379",
       "output": "e8c840fbe7b855d77d848a60f0290fe74154fcc1c895d9f82a258e3c2761cc84"
+    },
+    "src/shared/api/generated/types/Device.ts": {
+      "source": "fbf868cdcd99fc758a41eb00d9f4615272041ab5213dcaf99588bf049ad5b9b0",
+      "output": "9a4388b3bf44549f90a7c940594d84b1cdd9325d3f3e8d1d00339d94d6ef4188"
+    },
+    "src/shared/api/generated/types/DevicePlatformEnum.ts": {
+      "source": "ef49850d77ff03ff94ac00cb4f0ef26df00366b7c4bff634a3c258b23c06a4cd",
+      "output": "6bd2203d51ca5d0e66c8cd31bc992d392f88b0338dd81efe799ad17934175217"
+    },
+    "src/shared/api/generated/types/DiagnosisCard.ts": {
+      "source": "f68a6875311ab147a396119fd2def05106dd28aee6ae432d617f5f278ea39380",
+      "output": "182153e603a5aa97b250c9b385eb7c91be1512947173215d3fae6f3c3b64dcfd"
+    },
+    "src/shared/api/generated/types/DiagnosisCardList.ts": {
+      "source": "bb48b548fcebab722cdd18baf64bf76d066600e47c144c263dbb64bc58167a2c",
+      "output": "1a87f225aca62432ccc630ad4592c93d6118105f52ce86bd8a4ce376cef045b5"
+    },
+    "src/shared/api/generated/types/DiagnosisDetail.ts": {
+      "source": "b58e525e307bba4c4785b6bea048765a7e4ea7632cad859ca937162bc92ae225",
+      "output": "7e76f6558d793daeb1d6e41a5bc8afd416122ba5e09440c36f53fe19339215b6"
+    },
+    "src/shared/api/generated/types/DiagnosisListItem.ts": {
+      "source": "f5a7c868fc6d86a5e4669e607f93c684957b44812fab51ea2d6b0265e9cb32a4",
+      "output": "b23c2d91f0433a729293654c7288e6e39ac50e76c201d6893d98f4d1a7d8cafd"
     },
     "src/shared/api/generated/types/EmergencyContact.ts": {
       "source": "e4cd0e733f608fa042636400ea8aa8505830b7efacddb264d7901a48760432dc",
@@ -873,13 +1085,33 @@
       "source": "23f0b323ff511807eb41b4682af77cd40438f0d8e5446d19a7259066dd1640ee",
       "output": "680c6b970f390157424522621818e0e9d028c82e5d00646b9bbde0e179da54c7"
     },
+    "src/shared/api/generated/types/EncounterCard.ts": {
+      "source": "e56b9835e5a86d8f75786c746e18748dfab6464bdffaf1ccc8d76b560f6f93a2",
+      "output": "b9401234fdfb31c476e2e30bdbb99d4ca8e9848fe6befe54ebc15ebe9f6d237d"
+    },
+    "src/shared/api/generated/types/EncounterCardList.ts": {
+      "source": "6c6f17e71b296138fb252da127f86fdbaa79d811c46bb507bc75af7defe2d1fa",
+      "output": "d9378920e19e2f1471181c7bbed94c16e4d98cba4989578ba173d42ca7475f8a"
+    },
+    "src/shared/api/generated/types/EncounterDetail.ts": {
+      "source": "34a81c889148ad0fe46328336a5f1bee3ed36b05f3f0e8e9542848fc659187e9",
+      "output": "ba2538e080ea3bffabd3d791e5de53fa9f76a8a074cbd2f947bcfd1762aa3ece"
+    },
+    "src/shared/api/generated/types/EncounterDiagnosis.ts": {
+      "source": "8e39293df09cddf758ea694d8b59157e80d28bd0877ce16d1d2a3233c0f923dd",
+      "output": "0abecdb47446c91623614157e5e514373202f4788fbd244b1264f0752288b489"
+    },
+    "src/shared/api/generated/types/EncounterListItem.ts": {
+      "source": "80df1573167e858abfc423f409aa67f0559f84311b6eb77d1b03138c53d56d78",
+      "output": "c06e378d2caad1022a1cd6581385fd5d860723ece9733dace0c99c2b5dfcd5b8"
+    },
     "src/shared/api/generated/types/ErrorCodeEnum.ts": {
-      "source": "3fe31ab425b4a290a3e710265b58b5d5d076bacaa8a51c3106498313012aac4e",
-      "output": "3e209d0a8f8ec845e60b3d349caf75d44c907b88d6d46e35abb450e34d104595"
+      "source": "7adb9cf6096f6661a252a9024b7dadbcd5c692b263d3f52ace8ba5a37e8d8571",
+      "output": "3ec73960f300962052dbc0a102ef41d565d10b7c26251e096c287a303432b723"
     },
     "src/shared/api/generated/types/ErrorEnvelope.ts": {
-      "source": "15d078e9b9429f5ce01f8a021d6c3807372ad0cae1d5407ce87bc88cd65e42ed",
-      "output": "a9d49b79580cde8771ad844a2ca8931621c3174b2aae5dc0d3e3ccb5d701683e"
+      "source": "dfca7932fcfadc0525148b745ef81af652e1dff8e8f109899ade404ac845924b",
+      "output": "2da3433bbe97e0479d4b804e8442d159547f6f9e336b9954c02d2344b2a8d343"
     },
     "src/shared/api/generated/types/ErrorItem.ts": {
       "source": "111333baf1d1b260c86d11667a561185c022032cd0cae11803f677f10e471dd7",
@@ -888,6 +1120,14 @@
     "src/shared/api/generated/types/EthnicityEnum.ts": {
       "source": "dc7cecd7566f3053a62a8fdb1310531db668eb647428189084575efffdc9d0ab",
       "output": "dbc4785bac047bf19c7a3750854cc3f2dd3da766608c01f1c400c8d0fcf99e46"
+    },
+    "src/shared/api/generated/types/FaceSheet.ts": {
+      "source": "2b75dd62afe470d9831ca8f9db3372b7beae1f830a5dc25abe5ba4fbde054676",
+      "output": "0fb27b9185c78d6e4382be3e28f97b358cc4529cda94d5fc46e0141072c1a31a"
+    },
+    "src/shared/api/generated/types/FamilyHistoryItem.ts": {
+      "source": "cecf9a5148a4361de8a9e3f96ea69fc4dd115073cc5d5f35fc53d5d8260bae45",
+      "output": "e6187f8822b26f30400dab4a4205ff3689b664bfeab0d2cd18e2af51a9bd6334"
     },
     "src/shared/api/generated/types/Features.ts": {
       "source": "b24d0afa229dd9cac91efdc3c058d6c3a66b9e86c4c609ed6dda08c14d6e3d44",
@@ -920,6 +1160,14 @@
     "src/shared/api/generated/types/GenderIdentityEnum.ts": {
       "source": "40920f30d318adc23380b2980417d7eb41732d77d842b7b744587ff8042c8c17",
       "output": "86238b91aaf9a5b9d86ddcdd1cd33266eeb8f2c3c81e7d15d9eef2abc78f24d6"
+    },
+    "src/shared/api/generated/types/ImagingReportDetail.ts": {
+      "source": "bf7d4bfc2d4f70e8c2d08174d82a313e3ed9473f36c5848bf6f72dc5970451ac",
+      "output": "1b510ad392ce5168257c4840839d16a2960fa6298bf3ea1652178707b516c297"
+    },
+    "src/shared/api/generated/types/ImagingReportListItem.ts": {
+      "source": "f78fdbf818459fffd2c130261b38a1bf6bbbadfb668d9dea5537b5d29cc7df51",
+      "output": "cf4c2a2f6045b44aa0451a99006b883cf0b91c962499d4d7789b463788e47fd4"
     },
     "src/shared/api/generated/types/ImportBatchDetail.ts": {
       "source": "14e0ac1fcbe1cdb8d3a8d92f821ec26bdafacf16f3c6a75879cdab4812d54a8b",
@@ -981,6 +1229,10 @@
       "source": "862271f11c50522ec2e367627f267c9631ca6f49cb9ff4961dc673cd85a21822",
       "output": "81322be3b06e3fa2a65714313e5a6c7be2add74e327f6f6fd893fb29c74e8493"
     },
+    "src/shared/api/generated/types/InPractice.ts": {
+      "source": "4b2a9d8ffcdbf3feca26ff3b80467064388d1dce9c3086f1fc0dc56461ef5743",
+      "output": "ffcf436b0185d6a31e284b4a6b92757b63a525767908a835b4e104c4acc4d056"
+    },
     "src/shared/api/generated/types/InactiveReasonEnum.ts": {
       "source": "888308d04deb5e6fc28ee9c3feba710feb0587b640b4f647627af3db2d21fed2",
       "output": "259556025bd7cdd9fb78dd2d7feea02d6f446e18d582b24256c3310494592f89"
@@ -1017,13 +1269,81 @@
       "source": "3500f33ee1f826fbeab9d4106fdc93b0887142e21ea560f0e9afa0cdc10de557",
       "output": "15ec87916ed94a380b19a2f084bb821f3c08a98f7c168c9ff8c51587fe23ed11"
     },
+    "src/shared/api/generated/types/KeyCondition.ts": {
+      "source": "cb568d843a709ab4f856b3d30756bdcafee2ae8092ddcbce95fc0fdfbd8625d4",
+      "output": "23373ca1e4e5590068468f02d15dcdfb536492d2287b7c75aa1850248e2a3608"
+    },
+    "src/shared/api/generated/types/LabReportCard.ts": {
+      "source": "50875193627747bdd0077adb4cfbe8ef835ba42830715a09407c7f44fbab4085",
+      "output": "90e97c398dc8969ba38fbf1bb76d7703655be2e33d05bc3191e00177924a0db4"
+    },
+    "src/shared/api/generated/types/LabReportCardList.ts": {
+      "source": "8aeec24e81f8acb12e688adf2be318296457cafbd61e6cb875ce86c2ac91d311",
+      "output": "f34eec64578228cd02bf088c6b2ca0783da8b66e983de54c50d5653dd6ff9eff"
+    },
+    "src/shared/api/generated/types/LabReportDetail.ts": {
+      "source": "77f8b3880c05adadcaa4b8d666d0f70994bd268502dd9504ddd5b60ed6b3a55f",
+      "output": "4ef87b97f3f1684463e1d0888f48fa16a5cef07b2248d5abe48dbf9c4c9f0975"
+    },
+    "src/shared/api/generated/types/LabReportListItem.ts": {
+      "source": "149fbbf99ae79309f9484aefde89817518be8f91189398a4568d5a73a0073b7d",
+      "output": "2d4f46dc08ac58e1c0115097c9a8c39340b633819fa3bf34bb76e07fb7c5f50e"
+    },
+    "src/shared/api/generated/types/LabResult.ts": {
+      "source": "e6459782d7a47a0237e9067b132ba7382b530f9a328168f9b81a48bfc93d0012",
+      "output": "12bd8fa552bf2bf1bf2ddef41a233b582ad1be36ad8f22d1eb81ed0db72a0170"
+    },
     "src/shared/api/generated/types/LanguagesEnum.ts": {
       "source": "e6178b5fb76f28a227a5d92c3dfb0cd89aa137ae751637c966520d8d08069d10",
       "output": "1a25b4337b8b9c66673d5b213b369e9384ce19cd2dc7d4e9f12bdf446db1e07c"
     },
+    "src/shared/api/generated/types/LastVisit.ts": {
+      "source": "365d5de67d87efdc7a2af5477c3d1c73d29d2c9ce91ef4480f9cd411068b5e39",
+      "output": "eaf814c6d6abd675ced45579355db20b2ccacc3758c745453f78d4c201eb9c35"
+    },
     "src/shared/api/generated/types/LatestStickyNote.ts": {
       "source": "78c0400f81b6c8452ee690400ca9a94959512a81a7e4bbc7b9f8cbb9e55a770d",
       "output": "1dafa67c08e08df9423e9007ad2849c922e58b91ce768e8955de7cb7ac88a143"
+    },
+    "src/shared/api/generated/types/LegalDocument.ts": {
+      "source": "34ac92e64df1a2bbc2299b628690b57ee26934e746b18fc574693b4bcef8725d",
+      "output": "111a4fe7ac249a23f80fa83b22a0471f4201d3c37d8b7fb6caf6c05853683291"
+    },
+    "src/shared/api/generated/types/LegalDocumentKindEnum.ts": {
+      "source": "89ed5fa70e49e8310cbed35af11633f0ca0545c085152316023b8fde7b7f8265",
+      "output": "4e872943b0dbb171fc13599637c95a6de88d35eb27424f3816161a65415152c5"
+    },
+    "src/shared/api/generated/types/LegalDocumentStatusEnum.ts": {
+      "source": "0955aee48fc6c6891bda61fc08d21636de355fccece86474e5d9c3ce58e963e2",
+      "output": "d9e6f0e559022204033277d3af02fe9874c2da86ab7f143dc9b7597f8510ddf7"
+    },
+    "src/shared/api/generated/types/LegalDocumentWrite.ts": {
+      "source": "4f0ddccc8f617827c9d95f1b30f2d1e6474a8f12836cbff2bb7566544281464a",
+      "output": "896c746df67af628e0e93b11c6870e3414f45dba6b122c0c04f98afdfff26783"
+    },
+    "src/shared/api/generated/types/LegalDocumentsCreate.ts": {
+      "source": "b7a424f3def74de1b482aba5db690d8be25f12304e1bf6661a16a51e29bac66f",
+      "output": "3ab52cbbfe9fa57b85d682fe7fa955c10b1a67df6d24951195e7a47f0d13588e"
+    },
+    "src/shared/api/generated/types/LegalDocumentsDestroy.ts": {
+      "source": "32f6a6fcff579eb09e1d2994b0f9b453ed097aec336323ce8bc30446168e6742",
+      "output": "4138d2e4d24a7c1528c112fab3fae84d96b1e446f88556671cf3551bd2623c13"
+    },
+    "src/shared/api/generated/types/LegalDocumentsList.ts": {
+      "source": "33c87a76dbaeea460d332557bdb68c5de05209350676a3ec9f4a54ba70a40fd6",
+      "output": "6c7fb6c039092a546958dceadeaeba14244ce1701456dc2877bff1c1e52a36ac"
+    },
+    "src/shared/api/generated/types/LegalDocumentsPartialUpdate.ts": {
+      "source": "e964b198c7d4e17f39a3585fe6e8cde6854a6a4e53200d2b6a1c60563813df0a",
+      "output": "4345c088c05d040d6557c296c009cafb68cde98ee67840cbbbf46488405941f5"
+    },
+    "src/shared/api/generated/types/LegalDocumentsPublishCreate.ts": {
+      "source": "ebf86b78847fd4693e1b267235640be8c8c3c928559a0547164ba26277409b83",
+      "output": "5b0f76300c8f8f3dceb439b61d12caca5b36dc0141a03451ef72ae86c7edf089"
+    },
+    "src/shared/api/generated/types/LegalDocumentsRetrieve.ts": {
+      "source": "7d83efd72bf64a33a2f71239b206917262f59fe806931d0b5188d129c7ff5366",
+      "output": "078d2f8cf94e565fc34321b6fbdafb1e3b49e6ddbc465a8003892b50b74377bf"
     },
     "src/shared/api/generated/types/LengthUnitEnum.ts": {
       "source": "fcdba9345443f6227e42a983589650db5cdc5745034056a94520c7c150eceb34",
@@ -1093,6 +1413,18 @@
       "source": "3588fd9693f0c852254a36ff6af3b4e00fde8e1d59268703b684957931850369",
       "output": "9d73858c5ac03a75fe7ec0c41f447950d2cbdfab84b8cc46eea2f56e34530ab3"
     },
+    "src/shared/api/generated/types/MedicationCard.ts": {
+      "source": "59822f4c983f05a787a78798152ad7f870b6350159d5ffb34d4b4b4fe57544eb",
+      "output": "41cd357b04cc71732f4ae2a36e3339684a5c4109ea8735ccb42e5ffffbf6b19c"
+    },
+    "src/shared/api/generated/types/MedicationCardList.ts": {
+      "source": "d577b834c12cdae4738a563c760ebb9a23c2c486008b7fd449284d5c84c62ce9",
+      "output": "90e201fc821b02ba3d26de026b4d845fbe5131d5e7ba8cafed1467b0f3a66d3e"
+    },
+    "src/shared/api/generated/types/MedicationListItem.ts": {
+      "source": "7a0d21ee3f7f99238d2c89430e4b642ca32c4bc4d39aaf7496777d85e1300311",
+      "output": "c0cb608f400ead3441702621156ecdaa724dbeb079d3fda2d625efe45e6cc291"
+    },
     "src/shared/api/generated/types/MemberCounts.ts": {
       "source": "6cc6364feda30c2f225c384b099da277273785a0545a349a24c7467eec19e98d",
       "output": "076772c87cd0395be3c14bfb08c03b7e523e1df937bc7a1489f1fa5cfb71bf2c"
@@ -1109,6 +1441,18 @@
       "source": "169808ae2d05810c684c150709f6c6e590cc9440d6455abaa7090820b29aac45",
       "output": "f282890c970312075237980730fc6bfac815392eb096cadfff1fa7ca45f651d3"
     },
+    "src/shared/api/generated/types/MyCommunicationChoice.ts": {
+      "source": "bbc389c7530df4e2c41c961d4d9cd45e1baa86d681f5bfc64f8d8cf8dc2edc37",
+      "output": "75c133860d59d6a69b8fbf3e38b98058e31bcd4f7ac682afad55bfe9e3cd075f"
+    },
+    "src/shared/api/generated/types/MyConsent.ts": {
+      "source": "79052ce8ad5308676f3f1587eba3ad9a03d988c47b6abd6119b03d7af35dfb89",
+      "output": "ab1c384cd7316a2c1ab2a6a26518825059c647786542700d7a3317df2f9ccc2e"
+    },
+    "src/shared/api/generated/types/MyConsents.ts": {
+      "source": "10e3adf787d88ab573004e91bdf742e35c7619dc0cc5e6d8577a4b78b2cbd7e5",
+      "output": "c8b8ea1dd63c8db13773a623d08b19016597f654f41320e60c59780627df0e9c"
+    },
     "src/shared/api/generated/types/MyDetails.ts": {
       "source": "9a534e2b5da6326b126561ff5b1106353b6c2e39508ed652650fac6fa2fd2fc0",
       "output": "af552fbea2558761d43cf0837b301fa0b42e4c2031c4deb43374e199c512f70e"
@@ -1116,6 +1460,10 @@
     "src/shared/api/generated/types/MySettings.ts": {
       "source": "a2232daf751d0b63e25b4dff593485e6ee796567c2df7d9596a2032185cd0f0e",
       "output": "a715a57c0431e64f1c66973362eaff64ba546416df6dc5400111bd9a76f10225"
+    },
+    "src/shared/api/generated/types/NextVisit.ts": {
+      "source": "8fbf6dff57730dd095d1f4de415f193726a6ba5bba561b88fa3a11ac740d24e7",
+      "output": "5bf846760c45a01690f0d93b1a7031c36a0880ed81ef6271762c9cc8781f07a5"
     },
     "src/shared/api/generated/types/NoteAuthor.ts": {
       "source": "c99353d06d4fff6ee565b3d878ee048be57eb84b10821c67345e51145b5b189d",
@@ -1141,6 +1489,14 @@
       "source": "591e5c1c9cb58c4fb03e28ff91bdf821da5c5cea3892ff153e16bbdf9cf105b9",
       "output": "50982bf5fe2ab67f44a04296b2ab02d382e5b58c62acd5ab90dac2e775432432"
     },
+    "src/shared/api/generated/types/Onboarding.ts": {
+      "source": "86172650bc982437724b5fb1d98b86ce6f6baa73b6d56e434b7773ff5003e293",
+      "output": "57389a93043c5c08d9e9ec6511c379f375ddd3558d8f595811daa8dd38980c8d"
+    },
+    "src/shared/api/generated/types/OnboardingStep.ts": {
+      "source": "ff493ea8487923bf91732910c9cbf48cd3628d280d1191bf4208300fbe782f3a",
+      "output": "c6d60a59173ddd9bb7511d08e01ce4384da2e57cc369c0b86b5186dae403f445"
+    },
     "src/shared/api/generated/types/OutcomeCounts.ts": {
       "source": "ea9baf3d57404105166aede02bb07aeb349224d4aeeaab9ec7c3d38c51186136",
       "output": "973eea47f22ad247e4ca5572c553610793fbd714f9d0b3b5246e56a628b9fac5"
@@ -1164,6 +1520,10 @@
     "src/shared/api/generated/types/PaginatedFlagList.ts": {
       "source": "e635a6a97037e5cf1157fee07cdfa1e19b2526e1ebf12270064116ebc1d3190c",
       "output": "d77672bf26a658f86b799019297bd8d5d9ed3387ae07bd220d032eb499e9a3b0"
+    },
+    "src/shared/api/generated/types/PaginatedLegalDocumentList.ts": {
+      "source": "f5fa53a1fd9af7b68dc0a8b0f5ef730d560a32730870490a72d2d52fb3b8c7ca",
+      "output": "b34217d6459f37055879c942f0972e2d6ac9b5f633704f3cdedca1e39555fbe2"
     },
     "src/shared/api/generated/types/PaginatedLocationListList.ts": {
       "source": "11a35a5ea5a85e4f5b2344955a8f91846a501bd677e8620d89557c4daa9c691e",
@@ -1216,6 +1576,10 @@
     "src/shared/api/generated/types/PatchedImportRowUpdate.ts": {
       "source": "00c34ae279efae25def79fb76f0d1f4903a09ecaa4e1dabc5da41093031c4f97",
       "output": "9613945d390c464a024d2de521c6f94a05c2e2b3109c2736071110317972fcfe"
+    },
+    "src/shared/api/generated/types/PatchedLegalDocumentWrite.ts": {
+      "source": "769f4778061568c7907f52be5d363e8aebbbc3a87642c9b6081d57e10ea920a4",
+      "output": "6ad3b3de9bf3933f2f63c4806c00fabbe0b6064e2309e0437938b15a4fde8a63"
     },
     "src/shared/api/generated/types/PatchedLocationWrite.ts": {
       "source": "45b513bf1eacfaaa51dcf27ce31665440a89459edb2531ef8f59dcf87ea872eb",
@@ -1277,6 +1641,26 @@
       "source": "cda9285fc8cd0801617a2ac914ae4631a2e3a5103e38eb07d7d8681e8bf84f6e",
       "output": "45ea87bf920222b226589997db92e496a4699f6bb8761a055ebd9dbb55843250"
     },
+    "src/shared/api/generated/types/PatientCommunicationConsentCreate.ts": {
+      "source": "554eb52a8de181b2626c9e27df9b2df1d612c8215d8cce49da2683a55215aa15",
+      "output": "d8c0f58ba29e7a1d6d206a40f0b47139be32cba6c7959798aaaccb9038a30541"
+    },
+    "src/shared/api/generated/types/PatientCommunicationConsentRetrieve.ts": {
+      "source": "3ad34d644dd55ce6f096993eb660455c7bba1234a8c68c73da7a0732d70e7970",
+      "output": "24121038bd30544f7c24a5cc22ac05a2a5043661812b13df3b8adcfe2ddb45f6"
+    },
+    "src/shared/api/generated/types/PatientConsentsCreate.ts": {
+      "source": "015c4ebfeb99cb7163ebec24d3b3814e731ba217f433abf68b10dbe5d2b1db85",
+      "output": "6a89f4c28e0a30cf670986bd4ee792deefabcac45c0664a1b68aaaf53edb85bc"
+    },
+    "src/shared/api/generated/types/PatientConsentsPendingList.ts": {
+      "source": "f227e96bf259f2441c455f64a7923bc1c6e2bf8483778c7f5ace3513e2d3f2b3",
+      "output": "a2ca11669c5b5da9147ea3425cebcef94e583281242effdaab97899493c74b91"
+    },
+    "src/shared/api/generated/types/PatientConsentsRetrieve.ts": {
+      "source": "7f45af49f477fb33dddb7fa1e173caf2b6bcf8450f8e5c9aaf35bcd05164c305",
+      "output": "0b9431bc7d32548c5c123353084f8a0dc5bf26a040ee9c73350d7217e2b7e642"
+    },
     "src/shared/api/generated/types/PatientCounts.ts": {
       "source": "c146a4c030930714172ebaae5492a484d774d274a081320df693d8238d834bf1",
       "output": "db1219828f1eacfad74f8fd17075155d2e954fa75709933a0e882045e21a060c"
@@ -1312,6 +1696,10 @@
     "src/shared/api/generated/types/PatientFlagsResult.ts": {
       "source": "1cb532dbe4ad2c14b1140bb9f0fcd4bf7d80e536a1359ea491c7a5a3027a01c4",
       "output": "5f0ccbafbf7094e73c65a763a6a2c8f358f8518fedfbe54d3ae68bf53fd743cc"
+    },
+    "src/shared/api/generated/types/PatientLegalDocumentsRetrieve.ts": {
+      "source": "e797714f467c5245f8ecd37d7118325c2903067e71d702345bf684e0190c6abf",
+      "output": "a6e2ab152840eb74cb9f582cd5dac23056226f4b2302d2f6e0881bb98ede888c"
     },
     "src/shared/api/generated/types/PatientList.ts": {
       "source": "ee7b5320c017fa6f632e3e7088c0ee5bd1c2065dd0a11ba6bbaa34babc362f44",
@@ -1393,13 +1781,21 @@
       "source": "95021924656023ea91b8d3b19ae6b9fb120a3c6379d00d9d7b823e79ade50806",
       "output": "79dd3761f73ee9c1751b2f3049ba97e3e37224ea689250ee31caea3f85763746"
     },
+    "src/shared/api/generated/types/PendingConsentRef.ts": {
+      "source": "28e11add7add8381ac312751818a0a2320c446a75963ab39ec8a3d7603d8f7ce",
+      "output": "5c35ed16b75c77b1975302aa88ef86493f4d0907453c3480d3a298dd20d026b2"
+    },
+    "src/shared/api/generated/types/PendingDocument.ts": {
+      "source": "4ed98f14699768cabea76abd7d3f3e87424ec8cdd6bd8788a0da1a4e8afce187",
+      "output": "4ceb93630b92126cf4da1475f97feb3cc138b42710080c5cf76065887db8568e"
+    },
     "src/shared/api/generated/types/Permission.ts": {
       "source": "b1918939c4eb373e6e3493bfa5e33ab3eb65debf8a665011383a02e5daf4e2df",
       "output": "f058db2107cc9c8282e6453552003fdaf08368c6de20573c4292f2fa12f65ed6"
     },
     "src/shared/api/generated/types/PermissionEnum.ts": {
-      "source": "702371019d659aa8e8a4a1b0f27616ace163c40cf47c52e6d52c8d2973738dd4",
-      "output": "40b0f23df68de1f5fff466d70b706827e687ca4f01828bd80a816f61e5112db1"
+      "source": "65abfecd030a6c7b76dded790c5c711ab83bc850ac9b081b6412e58e7bcbf096",
+      "output": "1fd94044d297bd3e1e70c2d37d6bc82c3095d844322f5dbf9727f87d28466e29"
     },
     "src/shared/api/generated/types/Physician.ts": {
       "source": "4280e4f0f6ff6e2ac9c0840f37b62aea1a20bdd72f48c578c0379144326391f5",
@@ -1430,8 +1826,8 @@
       "output": "956ff0e87d98aa53148f88b1af2a49cecfa84506413af6794fb2ff59dabb480c"
     },
     "src/shared/api/generated/types/PracticeAuditEventsList.ts": {
-      "source": "0c87c1e1e5a9a5bfa9f565c9d9c2e52d971e6491384e9b33009d8a6aacb0fbb8",
-      "output": "84d8be68d1800d726c77b6ebdddeae40cd405a974050e38df1b08d2535d97e61"
+      "source": "c3e57157ee621fa573618fe7b9a44f41a8f5b2c2e6dfd90e9119a633e29feed2",
+      "output": "f5bc1d5e13b75fb632aed5737bac351fe2d90ba1c71162f0e8cb090522d9a569"
     },
     "src/shared/api/generated/types/PracticeAuditEventsRetrieve.ts": {
       "source": "b40250743d354303aafdb0a4a0ed9af3289abb4a369555bc0c77be27c42827c9",
@@ -1537,6 +1933,10 @@
       "source": "1b616b63aba063355582666fb649f9572b6cdad90690dd93a556219a3bd3af89",
       "output": "489198a1e90589f804b15b573f20e3152875ab22dbe39a000cacecd53d0069f2"
     },
+    "src/shared/api/generated/types/PracticeLinkedPerson.ts": {
+      "source": "9219505d8c7e5e1323fe88db41f82b9dd5b28c2dba9a4a745509423d2df7322d",
+      "output": "72b01d9b5ef71e16533194cd604852885d5f1ad81e1649f56f22accbf86c457e"
+    },
     "src/shared/api/generated/types/PracticeLocation.ts": {
       "source": "a6e540bb2136b17de07997122cdf5c3281e0cdc0c2cdf114e6bfc1bfcffa360f",
       "output": "547aaef48168acba86db1e0ab50aaf9bf11c7d00851088b6f67d37cff67f6e11"
@@ -1613,29 +2013,89 @@
       "source": "0bc0d3153a84685461b125cbe77e4ebd7ffc1b6bc9dcecc5cdce0e1551d9ae3a",
       "output": "b87dd2499bfe18cb942fcfc96f06034bbc5b22e4d89cb69db80468bc3f2e829f"
     },
+    "src/shared/api/generated/types/PracticePatientsAllergiesList.ts": {
+      "source": "91102e94f75786e35ea5d489b983cd2553347e2cbfc18a82c7a36bdd7541bb6e",
+      "output": "8ab858ba3844afab89bac7fe54da604b6331f9bb201ab9483e60d47b3ad294d9"
+    },
+    "src/shared/api/generated/types/PracticePatientsAppointmentsList.ts": {
+      "source": "083d466f6cb7fdec19fb3f85d23797d8a286ebc1b528eba2dac5235842202fe4",
+      "output": "4688577d451a2a48a4b5d0855c9fbba012cb848fabb3db21c90e0eb17ccae360"
+    },
+    "src/shared/api/generated/types/PracticePatientsChartFaceSheetRetrieve.ts": {
+      "source": "dd4581b04877fcdc20b2ed6186982f1db7b6b6545c49d8716fe76a943a5f5254",
+      "output": "ecf2adbfda9d0f8940e436a179c825864fe8ff71b87e0417cfa1bf4f5d118087"
+    },
+    "src/shared/api/generated/types/PracticePatientsChartHeaderRetrieve.ts": {
+      "source": "558059984e14dc3f8a95542cfd55fae8c610abd4667c16dc86da4168099704a4",
+      "output": "4bf8b7189f94b578d3ab9aebadae620ece77dc2620bf7db34c89aaf1435f67c8"
+    },
+    "src/shared/api/generated/types/PracticePatientsConsentsRetrieve.ts": {
+      "source": "2a6da5d395b5020af2898da7f606a12668bac7b0df23ec4abd94a1f652defb75",
+      "output": "88987c4cd65d966544865df70020cfb4eacd639136329955e3d5faf2735ecb39"
+    },
     "src/shared/api/generated/types/PracticePatientsCreate.ts": {
       "source": "4335531c250142831220d105336388832097179713d9dadc4e648d751b80f640",
       "output": "ebd73c6520d150adeba5e745e4b148df636ac92dc4950ec647acdc8926fad72e"
+    },
+    "src/shared/api/generated/types/PracticePatientsDiagnosesList.ts": {
+      "source": "25a3593492c0f71ff48d1473f5c600b08ce15523bab75424fe6ed63128b20085",
+      "output": "e5973e3f33c5eb122cdd709dd0cff2207fb08f03803ce4ef423b112513863613"
+    },
+    "src/shared/api/generated/types/PracticePatientsDiagnosesRetrieve.ts": {
+      "source": "0c18611ff0196545865f19a791eaa0826f33a19dac4a18aa86fa3332a74c1602",
+      "output": "268db6ba04eb0eacd04f02da2448bc136547614c1dd55e58b2b469bb730251d2"
     },
     "src/shared/api/generated/types/PracticePatientsDuplicatesCreate.ts": {
       "source": "a6835dea9253072c042ef58a9d2c14b2314b8592db0ff92b4bb7060f6906147b",
       "output": "f7c7664eaae6646e6fee921afff2b56a59b397a41c8e9638e97983d5d3c88fcc"
     },
+    "src/shared/api/generated/types/PracticePatientsEncountersList.ts": {
+      "source": "0c37b7854394b5990a78b92ab3c66f3caff9fb04deec7a670bbe2719c0669ed4",
+      "output": "9a5451718af25036c6bc00d5dc390bf35bbd501f108773154b81ad1a698d792b"
+    },
+    "src/shared/api/generated/types/PracticePatientsEncountersRetrieve.ts": {
+      "source": "dd0cd709990ed2d7d2f75ddb580fa4b014ffc5663eac61f87754ccf2cc996fa4",
+      "output": "e7c311eba2a599b5b2627fee957fc56e3da2eca42cee7807381da8cbea12b687"
+    },
     "src/shared/api/generated/types/PracticePatientsExportCreate.ts": {
       "source": "8ca89aaa8a033d1ce88c6bd7cf3a19fde3f373b31c4c4e0023e75e7a0a123dff",
       "output": "8919dde7ad08d37793c1b7c508598b41c2511c77dcc56e0f65d0f9daeb8c277b"
+    },
+    "src/shared/api/generated/types/PracticePatientsFamilyHistoryList.ts": {
+      "source": "e3ea15cb53c396ec67618f6d3bb1565c7c3510034f7dbc1a4ce39e34eb7eb191",
+      "output": "d10e381c2547120dae0dc2d1fdace4758e126f96d0fd54f22375bbb403746fe4"
     },
     "src/shared/api/generated/types/PracticePatientsFlagsPartialUpdate.ts": {
       "source": "d7b0eaff966ed5f21717eb37996a2fd50735a3c1da3c526eed3ad0aa2f7cc1c4",
       "output": "b5dbdcaaebe1bee71e09446ccf0864efda2dfa9599cc6dc9ef935f731dd5f407"
     },
+    "src/shared/api/generated/types/PracticePatientsImagingReportsList.ts": {
+      "source": "946cf97d0632fc6fb1f797db2b9afb76dfa81f95f50c02b670695d7862a849c2",
+      "output": "195c2a54fd2a3104b5d6a4ad159546c9e3ce4419263bb56dfa01603ee0c8f1f6"
+    },
+    "src/shared/api/generated/types/PracticePatientsImagingReportsRetrieve.ts": {
+      "source": "2913a22aab8c58926c3c70022739dc41400d6f7fa3f4d52e8fa29cfa469c612f",
+      "output": "18fd2d7abaabd212defe8ae2f3eeaaa0ceeb0c69138dc79cffacd262c8f7b2c2"
+    },
     "src/shared/api/generated/types/PracticePatientsInvitationCreate.ts": {
       "source": "f9ce9b9d46af2612ee39eedc9f16c8351e17e80391e941b6daf0e60456b0cc9f",
       "output": "87814a4d49dbc400e53e97b00162633fbf9ebaba4a27f7da7185ab7edb393d00"
     },
+    "src/shared/api/generated/types/PracticePatientsLabReportsList.ts": {
+      "source": "bd37ebc13ef08eca686d99beb53f39396cf1b3e6d16b6a86ff86ae4451f696fc",
+      "output": "648501455a8875469d581d458f2c77522909ea45ee1203fe6af09500bc4e741a"
+    },
+    "src/shared/api/generated/types/PracticePatientsLabReportsRetrieve.ts": {
+      "source": "f76fb3cbbeee199e7d5c3e06d7319f6d41428e755e9fa179351aabdc3dd15c7c",
+      "output": "fbe7a3322ceab3684cadf81f3f6cc5e4640d6ed7054e239da37d1d73f28e6825"
+    },
     "src/shared/api/generated/types/PracticePatientsList.ts": {
       "source": "73794883d9e3395cf9a6c5a1c110459333e4998bf76755ce35a18926ec20476b",
       "output": "7b88baef9a84aac65e2d5fb85a3beb2212ed6d168b550c9669f8457659ec0e4c"
+    },
+    "src/shared/api/generated/types/PracticePatientsMedicationsList.ts": {
+      "source": "f31f550379c940687f5f2f778ce0b768f2c144c76328bca5809c65cba1ec6fc3",
+      "output": "f50d2452dd8f60ecc2a73704ccb973411253f6b543198a5ae99cf1fdddfe9e0d"
     },
     "src/shared/api/generated/types/PracticePatientsPartialUpdate.ts": {
       "source": "a9ac17b4d7c0558320a41219eb0b6d7d2daa876a4627cb9ed3dbd72ddfe282f8",
@@ -1660,6 +2120,26 @@
     "src/shared/api/generated/types/PracticePatientsStickyNotesPartialUpdate.ts": {
       "source": "d67f0f5c5a45ae2403cbc0b88b4e5f2ac8c6c2e5a3983fd7b13d224590ac94e9",
       "output": "c613a6e645be1de4890a502dba9d0f25a39e1eb57a3627ecf6a6cf023aa41c4c"
+    },
+    "src/shared/api/generated/types/PracticePatientsTimelineList.ts": {
+      "source": "72efc166a982a12f817cb0f25cf17558406aac9a66278a816ff63cd471cff8d1",
+      "output": "7791ab459f44873b188538efd71e7042ec71ecf350c860799d5cc5a03a23168c"
+    },
+    "src/shared/api/generated/types/PracticePatientsVitalsLatestList.ts": {
+      "source": "fd3a0efeceda658b731eb12844993f9f2cb45ad9e7993a2df206d2dcf8316c56",
+      "output": "5917f740e6490902b2d6818ff1134282c203eaffb66b2bf776f5ee9b74e1ba9c"
+    },
+    "src/shared/api/generated/types/PracticePatientsVitalsList.ts": {
+      "source": "2a26065379855e442655379c0305c8987a97bb7c53698b5fb87efeb804f1a9fd",
+      "output": "8b419d35c88c60fa284d69a1e1ce6fdae37ae4c8be091e3a69934a0a5dd4c391"
+    },
+    "src/shared/api/generated/types/PracticePatientsVitalsRetrieve.ts": {
+      "source": "764e612fc479d65881bc58dad7487d57c3a02ae48d0f5e3295261d6a2e049c00",
+      "output": "f0482556196754712b2c94f673cd9e58ae9fb26c4ee66a98d140d9322c02c297"
+    },
+    "src/shared/api/generated/types/PracticePatientsVitalsTrendRetrieve.ts": {
+      "source": "f0d9bab790f7114d61376ebab1922e5453a2d83028396f88bf9f70242fea2748",
+      "output": "b8034f0af6d97daf019a7a45cd80599a9970244200fef52316e7a4ab5a0bc587"
     },
     "src/shared/api/generated/types/PracticePeopleCounts.ts": {
       "source": "c5c5525727930a229c1601699cad61f0b12ed181fac2ea48812ad5d6f9bffc43",
@@ -1777,6 +2257,10 @@
       "source": "5fb62138adbdf207146e1d022763eac38cd9dc2434df41b7157fd41c3643abe4",
       "output": "291a017c4b3108f4fff7e1cef39b0b715d1fb997e5b1948726848783f257d7bd"
     },
+    "src/shared/api/generated/types/PreviousResult.ts": {
+      "source": "c78fcb9678c55db47f66e052f6c093561187924c510240d812b147986229e3b8",
+      "output": "2ac0fb09804f7b318ddf802f11b289a3957c76ce4db65b4741f95cd65f9ac00a"
+    },
     "src/shared/api/generated/types/ProfilePractice.ts": {
       "source": "dadafc4794a76d1e2f03dfba19d866625cfa66c89a9703bbec354e86d7289304",
       "output": "4af6c2a4e4221a1a2aa2c684150144866abcaaf44dc5d69aeb56bc7219a74aa1"
@@ -1804,6 +2288,14 @@
     "src/shared/api/generated/types/ProviderBasicDetail.ts": {
       "source": "2c6410bf37f4f5c90c14ac376d21123828b3a36b82bb5096d649afc813d56c4a",
       "output": "2f7c85ae01d223282fa4564e0e8eeeac6f3b148d8a1ec53f0cc93c1747c4b45b"
+    },
+    "src/shared/api/generated/types/ProviderConsent.ts": {
+      "source": "8f925e3bd4e1cbc316d893c94e330addbe15fc411b0e904d60cb6d6bc804c110",
+      "output": "dc8a789ce2ae4b1dd584667c333f9c5d52d820088b09a9d2dc2d3d722cfb29d2"
+    },
+    "src/shared/api/generated/types/ProviderConsents.ts": {
+      "source": "425ce3b5667f6798d7a77ffd6da06820256c8bfb2490c91ef8ea922c76b89253",
+      "output": "4c0b14e38860c799ab6ec386164aefbe4d6813780b3bd5c9d1945cc2ffc76462"
     },
     "src/shared/api/generated/types/ProviderContact.ts": {
       "source": "ffc3f3704467213dd66fbe01594e52c671a6d051ffda824a9d2342ca6df602a7",
@@ -1913,6 +2405,10 @@
       "source": "b783a473959f46c96bc1260df1cb5b660ff4ee61f63a67b4d4e65125c4f29b25",
       "output": "32a794853f7935b42eb1b10dc077747995d7631fa8921045df33cd3f9fd91236"
     },
+    "src/shared/api/generated/types/SavedChoice.ts": {
+      "source": "d75dbc4bc062ae5ee757f1405ba3f2e8668ae2ecf3a59794d31aad04cfc77e53",
+      "output": "d6e45aa353193ada00a858e41c91e60ce9dacc6193d68c3040b56a8a4ba8d962"
+    },
     "src/shared/api/generated/types/ScopeEnum.ts": {
       "source": "bdbba729365faf3ba5e90defdbf087af81ddef29aced8177985c6c2af3c506fa",
       "output": "4acb9b666e40741c67792c6e47e9bccc4eef1dbc08e0b9c5492d3357af400c8e"
@@ -1936,6 +2432,10 @@
     "src/shared/api/generated/types/SignIn.ts": {
       "source": "d456d302f72e0fab121ea04dd48a5b95d7981187b567bbc13e18436c6fb57491",
       "output": "8103b2bd1d9e11d3d8d77369f0f6abff1c779baee4ec7ec3ea1351aab04c34b6"
+    },
+    "src/shared/api/generated/types/Source.ts": {
+      "source": "0092d18ed6d4d92a79eefd5a25672af264b80580c2ead8a1d8f8733da706dcb6",
+      "output": "44ff467a65935a10ead8ffe760bd99f1d65d5e5be71a08ebb12678e96fc8dc3d"
     },
     "src/shared/api/generated/types/Specialty.ts": {
       "source": "34a24710ce52614c24fe6e0df993c2ef58fd430ad61ca1f9a57ce8c99d8f50f1",
@@ -2025,6 +2525,14 @@
       "source": "e1ef44053bacd1792a0ffddc06435261f49085178995666e62a32f4b8bedc71f",
       "output": "9fc7cde9d5e9b68b0b83ab847a227cce04f8facd9ea3ef4a5ba0c63e685a45b7"
     },
+    "src/shared/api/generated/types/TimelineEvent.ts": {
+      "source": "ea904ea01d63b9ce5fc06f1453caf51ae56877092a1d0cd1d102aa38322943b4",
+      "output": "182741325ab712d60ddaa082e48b16fab05bc97c4b4dd855e6fa26498b0d7933"
+    },
+    "src/shared/api/generated/types/TimelinePerson.ts": {
+      "source": "d8841b11f49016c60fd3867da2cb31a25b92b63dd3b09e0ad9d246b676201efe",
+      "output": "60e5e3a7196799b2e4bec3cca7e5e63b49a512d29b8fbc642f4b30215d283223"
+    },
     "src/shared/api/generated/types/TwoFactorCode.ts": {
       "source": "1a1d01bbf9d36d0b0584071da7cc692b55a38550470a68f309a6ea8998112b18",
       "output": "3d2d87160e0b57b396e427db498f91ec41143d090811529d215b2726a465f075"
@@ -2049,13 +2557,17 @@
       "source": "c57f3a82a5ae66bd7214d09117e54555f5b08ad93b8937276c11f1cf56d5d9d3",
       "output": "97ed4d3e7bfdb6042f426635b3254f1215f835f2ef234f6bb9061028111174fa"
     },
+    "src/shared/api/generated/types/UpdatedBy.ts": {
+      "source": "38df3939388f535fed4289af93851f5abc700a7984ed6b21ea47e70577304dd0",
+      "output": "d0fcb7b848a2b6019c10993ffa7cc5375704e436cf593bb0a77ce3ef89140f9c"
+    },
     "src/shared/api/generated/types/UploadedBy.ts": {
       "source": "99511d29878d882c82b886bb9bcf7f4f9e353b53183074edc6cd5b3bae60280d",
       "output": "68cb50f6240c169f668a80eefa90248296d37018d76b2ef487f80c6611cb8896"
     },
     "src/shared/api/generated/types/UserProfile.ts": {
-      "source": "92032810c2c219f25f3649c0ac7cd238f32f3fa4bf6baed7f74d950564c8a402",
-      "output": "93efecc219e43b3a46a5f806cfa24e2af8fab3b6b548c67507a84106e65118e7"
+      "source": "75804a92bd58479b59f0f21ffef1fb9b3e44122d0efe391b36648849c123c551",
+      "output": "d5c85162eaa5bcefacaff7a5e4df5e0ca584ca5c851268b01720acf8716d5866"
     },
     "src/shared/api/generated/types/UserProfilePartialUpdate.ts": {
       "source": "65fdd4a73bd5b29a74501a7d0097015fb9dcd3a9b220329ad2cdbc9688188f8e",
@@ -2064,6 +2576,50 @@
     "src/shared/api/generated/types/UserProfileRetrieve.ts": {
       "source": "9e374f158eb812b12b7d90be7eafffd73b9c3352b01610c8900be81b597fa3dd",
       "output": "c44c698cd81eaa45360d1d4bb55d3556dd8b2f1c1dac9f9cf20343ebac1b3f07"
+    },
+    "src/shared/api/generated/types/VitalCard.ts": {
+      "source": "d59a9c8000c12630dae47c07a58c1a54a81db9ad671f26fcf04ace222d8a6e0e",
+      "output": "5260eb4e1ddefc23ae1cff347e378c1d0b5e35e538100edd755b29ee8b77b6ee"
+    },
+    "src/shared/api/generated/types/VitalCardItem.ts": {
+      "source": "e27ff70a74999727c905079c1c500350f6fc1fb7a3b180b408d0caa0dc5e0ab4",
+      "output": "ad6a4e7ef2c763b6d096d2ff500bc6b76a55374b68faf53262d64710e74f4266"
+    },
+    "src/shared/api/generated/types/VitalReading.ts": {
+      "source": "4f5bd3b9203f2ecf32cc4d9d59003891f3780fa30dfe56c49e2285bc6a625465",
+      "output": "172d518f6fca66006d11c27e943468d8a85776109f51345f9784e1d720369bd4"
+    },
+    "src/shared/api/generated/types/VitalSet.ts": {
+      "source": "ba9f2143f72351d17a1e1d786b2fb084ecd8edd12015741fec31aa58f5088102",
+      "output": "f6908243da2bd1b42bd91a022b2b20a0cda3a1385ce7bcf22ad98092450e7b3c"
+    },
+    "src/shared/api/generated/types/VitalSetDetail.ts": {
+      "source": "fe3e8720df994d9ceec76ff32db04532fcb798e26045b48d535230a25b870469",
+      "output": "c93ab466e88e1dd98b4cf5dd25fd6edac544c114e8fcbdb83ec57335f17a8e2d"
+    },
+    "src/shared/api/generated/types/VitalSetDetailReading.ts": {
+      "source": "5c85890612bc14a94ed78fb91eeb3a7358a745ef9950cc7d600c92d03dfe32b8",
+      "output": "bd375fb5405c92a99f09cfaa6356748f964c53ae51cf31b379a9617c3ded4098"
+    },
+    "src/shared/api/generated/types/VitalSetRow.ts": {
+      "source": "18982bd6e93689f88d2069c7eb37d342163579f6da831faba4d24750955db30f",
+      "output": "179f6daf7b948aa6bfae4fbdc6a082e5e68fe8e3842bd6320d340664eb3e2f45"
+    },
+    "src/shared/api/generated/types/VitalSetSource.ts": {
+      "source": "f59343ffc02d28224e558b2656518afd694e713f8b26b7c45c3b0f430ceb865f",
+      "output": "59c8a050f97f2da4f198bfcf9e480f961543bcc072202077680171f6201f2fc1"
+    },
+    "src/shared/api/generated/types/VitalTrend.ts": {
+      "source": "221744261ce2bb6b63a94f9777748f276ba04f87d9cc5096b96eaa6fd039ecb6",
+      "output": "31dea510ecc824878baa6b48ebd9e9e30929db37bc99da9e79cb6cfe09059965"
+    },
+    "src/shared/api/generated/types/VitalTrendPoint.ts": {
+      "source": "3e9273642fdb3d16ef667104fbb71d4d4770eee4c1c93f6201131d5dc10c9178",
+      "output": "ff656dd2902acbfe78d7b47b88e7151888b47c3b5abeb0ad0a964e900205303a"
+    },
+    "src/shared/api/generated/types/VitalValue.ts": {
+      "source": "a9ccb9d4c74efb266eed5d84cceb4061d6a4f29c4281d01618ad0c2c349c05a6",
+      "output": "eb2f6bfec85b689f8860f832eb1e4723f794ea9dd0fd6bc5a4923ec96b1417e5"
     },
     "src/shared/api/generated/types/WeightUnitEnum.ts": {
       "source": "5dd1dc324fe469ed8d827cb22909a847395b0a06df1276287136ed081a9878c4",

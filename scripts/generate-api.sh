@@ -8,7 +8,7 @@
 #   file    a schema exported from the backend, e.g. ./api_schema.yaml
 set -euo pipefail
 
-DEV_URL="https://pmc-ordered-buzz-lafayette.trycloudflare.com"
+DEV_URL="https://nominated-insight-undo-jump.trycloudflare.com"
 target="${1:-dev}"
 
 case "$target" in
