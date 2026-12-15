@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import PageGround from '@/shared/components/PageGround/PageGround';
@@ -16,12 +17,20 @@ export default function PersonCard({ name, email, photoUrl }: Props) {
     .slice(0, 2)
     .join('')
     .toUpperCase();
+  // The photo link expires after 15 minutes: a link that fails shows the initials instead.
+  const [broken, setBroken] = useState<string | null>(null);
+  const photo = photoUrl && photoUrl !== broken ? photoUrl : null;
 
   return (
     <View style={styles.card}>
       <PageGround />
-      {photoUrl ? (
-        <Image source={{ uri: photoUrl }} style={styles.photo} accessibilityIgnoresInvertColors />
+      {photo ? (
+        <Image
+          source={{ uri: photo }}
+          style={styles.photo}
+          onError={() => setBroken(photo)}
+          accessibilityIgnoresInvertColors
+        />
       ) : (
         <View style={[styles.photo, styles.initials]} accessible={false}>
           <Text style={styles.initialsText}>{initials}</Text>

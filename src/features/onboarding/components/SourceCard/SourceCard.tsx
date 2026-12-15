@@ -10,7 +10,7 @@ import InfoCard from '../InfoCard/InfoCard';
 
 type Props = { source: RecordSource; disabled?: boolean; onConnect: () => void };
 
-/** A record system with a Connect link, or a green dot and sync time once linked. */
+/** A record system with a Connect link, or a green dot and its sync time once linked. */
 export default function SourceCard({ source, disabled, onConnect }: Props) {
   return (
     <InfoCard style={styles.card}>
@@ -22,10 +22,16 @@ export default function SourceCard({ source, disabled, onConnect }: Props) {
           <Text style={styles.name}>{source.name}</Text>
           <Text style={styles.description}>{source.description}</Text>
         </View>
-        {source.syncedAt ? (
-          <View style={styles.status} accessibilityLabel={`Connected, synced ${clockTime(source.syncedAt)}`}>
+        {source.connected ? (
+          <View
+            style={styles.status}
+            accessibilityLabel={
+              source.syncedAt ? `Connected, synced ${clockTime(source.syncedAt)}` : 'Connected'
+            }>
             <View style={styles.dot} />
-            <Text style={styles.synced}>{clockTime(source.syncedAt)}</Text>
+            <Text style={styles.synced}>
+              {source.syncedAt ? clockTime(source.syncedAt) : 'Connected'}
+            </Text>
           </View>
         ) : (
           <Pressable

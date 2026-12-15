@@ -1,52 +1,61 @@
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { problemMessage } from '@/shared/api/problem';
+import { useLoadState } from '@/shared/hooks/useLoadState';
 
-import { getRecordTypes, signRecordsConsent } from '../services/onboardingService';
+import { acceptConsents, getPendingConsents } from '../services/onboardingService';
+import { ConsentOutdatedError } from '../types';
+import { onboardingKeys } from './queryKeys';
 
+/** The legal documents to accept, one checkbox each. `onSigned` runs once they are accepted. */
 export function useConsent(onSigned: () => void) {
-  const [authorized, setAuthorized] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const queryClient = useQueryClient();
+  // Always fresh: the screen must show the versions that are current now.
+  const query = useQuery({
+    queryKey: onboardingKeys.pendingConsents,
+    queryFn: getPendingConsents,
+    staleTime: 0,
+  });
+  const docs = query.data ?? [];
+  const [checked, setChecked] = useState<ReadonlySet<string>>(() => new Set());
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const [recordTypes, setRecordTypes] = useState<string[]>([]);
 
-  useEffect(() => {
-    let active = true;
-    getRecordTypes()
-      .then((types) => active && setRecordTypes(types))
-      .catch(() => {}); // the summary line just stays generic
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const toggleAuthorized = () => {
-    setAuthorized((v) => !v);
-    setFormError(undefined);
-  };
-  const toggleAgreed = () => {
-    setAgreed((v) => !v);
+  const toggle = (id: string) => {
+    setChecked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
     setFormError(undefined);
   };
 
   async function submit() {
-    if (saving) return;
-    if (!authorized || !agreed) {
-      setFormError('Tick the box to agree first.');
+    if (saving || !query.data) return;
+    if (docs.some((d) => !checked.has(d.id))) {
+      setFormError(docs.length > 1 ? 'Tick each box to agree first.' : 'Tick the box to agree first.');
       return;
     }
     setSaving(true);
     setFormError(undefined);
     try {
-      await signRecordsConsent();
+      // Nothing pending (accepted on another phone): just move on.
+      if (docs.length > 0) await acceptConsents(docs);
       onSigned();
     } catch (e) {
-      setFormError(problemMessage(e, 'Something went wrong. Please try again.'));
+      if (e instanceof ConsentOutdatedError) {
+        // A newer version was published while the screen was open: show it and ask again.
+        setChecked(new Set());
+        await queryClient.invalidateQueries({ queryKey: onboardingKeys.pendingConsents });
+        setFormError('We just updated these documents. Read them and agree again.');
+      } else {
+        setFormError(problemMessage(e, 'Something went wrong. Please try again.'));
+      }
     } finally {
       setSaving(false);
     }
   }
 
-  return { recordTypes, authorized, agreed, formError, saving, toggleAuthorized, toggleAgreed, submit };
+  return { docs, ...useLoadState(query), checked, formError, saving, toggle, submit };
 }

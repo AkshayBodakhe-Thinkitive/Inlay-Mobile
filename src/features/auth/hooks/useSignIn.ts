@@ -1,14 +1,15 @@
 import { useCallback, useState } from 'react';
 
 import { problemMessage } from '@/shared/api/problem';
+import type { AccountStatus } from '@/shared/types/account';
 
 import { signIn } from '../services/authService';
 import { AuthError } from '../types';
 import { validateSignIn, type SignInFieldErrors } from '../utils/validation';
 
 type Handlers = {
-  /** Signed in without a code (this phone is trusted). */
-  onSignedIn: () => void;
+  /** Signed in without a code (not expected for patients: the code is asked every time). */
+  onSignedIn: (status: AccountStatus) => void;
   /** A code was emailed: open the 2FA screen with this token. */
   onCode: (mfaToken: string, email: string) => void;
 };
@@ -36,7 +37,7 @@ export function useSignIn(initialEmail: string, { onSignedIn, onCode }: Handlers
         setPassword(''); // Back from the code screen shouldn't keep the password on screen.
         onCode(result.mfaToken, email.trim());
       } else {
-        onSignedIn();
+        onSignedIn(result.status);
       }
     } catch (e) {
       setFormError(e instanceof AuthError ? e.message : problemMessage(e, 'Something went wrong. Please try again.'));

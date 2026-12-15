@@ -2,37 +2,44 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'rea
 import Svg, { Path } from 'react-native-svg';
 
 import Button from '@/shared/components/Button/Button';
+import TextButton from '@/shared/components/TextButton/TextButton';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 
+import type { ConnectState } from '../../hooks/useConnectRecords';
+
 type Props = {
-  /** Name of the system being linked; shows the loader while set. */
-  connecting?: string;
-  /** Name of the system just linked; shows the confirmation while set. */
-  connected?: string;
-  onDone: () => void;
+  /** Nothing to show when undefined. */
+  state: ConnectState | undefined;
+  /** Done, Close, or Cancel while waiting. */
+  onClose: () => void;
+  onRetry: () => void;
 };
 
-/** Centred popup: a loader while the link is made, then a confirmation. */
-export default function ConnectPopup({ connecting, connected, onDone }: Props) {
-  const visible = !!connecting || !!connected;
+/** Centred popup: waiting for the hospital login, then connected or not connected. */
+export default function ConnectPopup({ state, onClose, onRetry }: Props) {
+  const settled = state?.phase === 'connected' || state?.phase === 'failed';
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={connected ? onDone : undefined}>
+    <Modal visible={!!state} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.root}>
         <Pressable
           style={styles.scrim}
-          onPress={connected ? onDone : undefined}
+          onPress={settled ? onClose : undefined}
           accessibilityLabel="Close"
         />
         <View style={styles.card} accessibilityViewIsModal>
-          {connecting ? (
+          {state?.phase === 'waiting' ? (
             <>
               <ActivityIndicator size="large" color={Colors.primary} />
-              <Text style={styles.title}>Connecting to {connecting}</Text>
-              <Text style={styles.body}>This only takes a moment.</Text>
+              <Text style={styles.title}>Connecting to {state.name}</Text>
+              <Text style={styles.body}>
+                Sign in to your patient portal and tap Allow, then come back here. Waiting for your
+                hospital…
+              </Text>
+              <TextButton title="Cancel" onPress={onClose} />
             </>
-          ) : (
+          ) : state?.phase === 'connected' ? (
             <>
               <View style={styles.check}>
                 <Svg width={28} height={28} viewBox="0 0 28 28">
@@ -46,13 +53,22 @@ export default function ConnectPopup({ connecting, connected, onDone }: Props) {
                   />
                 </Svg>
               </View>
-              <Text style={styles.title}>{connected} connected</Text>
+              <Text style={styles.title}>{state.name} connected</Text>
               <Text style={styles.body}>Your records will start to arrive on their own.</Text>
               <View style={styles.action}>
-                <Button title="Done" onPress={onDone} />
+                <Button title="Done" onPress={onClose} />
               </View>
             </>
-          )}
+          ) : state?.phase === 'failed' ? (
+            <>
+              <Text style={styles.title}>We couldn’t connect {state.name}</Text>
+              <Text style={styles.body}>{state.message}</Text>
+              <View style={styles.action}>
+                <Button title="Try again" onPress={onRetry} />
+              </View>
+              <TextButton title="Close" onPress={onClose} />
+            </>
+          ) : null}
         </View>
       </View>
     </Modal>

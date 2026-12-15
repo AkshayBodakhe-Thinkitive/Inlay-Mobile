@@ -9,7 +9,7 @@ import BellArt from '../components/BellArt/BellArt';
 import ConsentCheck from '../components/ConsentCheck/ConsentCheck';
 import DocSheet from '../components/DocSheet/DocSheet';
 import OnboardingScreen from '../components/OnboardingScreen/OnboardingScreen';
-import { DOC_TITLES } from '../constants';
+import { MESSAGING_TERMS_TITLE } from '../constants';
 import { useContactConsent } from '../hooks/useContactConsent';
 import { getLegalDoc } from '../services/onboardingService';
 
@@ -18,11 +18,11 @@ export default function UpdatesAboutCareScreen({
 }: OnboardingScreenProps<'UpdatesAboutCare'>) {
   const form = useContactConsent(() => navigation.navigate('YourWhy'));
   const [showTerms, setShowTerms] = useState(false);
-  const loadTerms = useCallback(() => getLegalDoc('messaging').then((d) => d.body), []);
+  const loadTerms = useCallback(() => getLegalDoc('messaging_terms').then((d) => d.body), []);
 
   return (
     <OnboardingScreen
-      onBack={navigation.goBack}
+      onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       footerTitle="Agree and continue"
       onFooterPress={form.submit}
       footerLoading={form.saving}
@@ -54,7 +54,7 @@ export default function UpdatesAboutCareScreen({
       />
       <DocSheet
         visible={showTerms}
-        title={DOC_TITLES.messaging}
+        title={MESSAGING_TERMS_TITLE}
         load={loadTerms}
         onClose={() => setShowTerms(false)}
       />

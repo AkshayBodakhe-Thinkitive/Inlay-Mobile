@@ -7,6 +7,7 @@ import type { ChartSource } from './ChartSource'
 import type { KeyCondition } from './KeyCondition'
 import type { LastVisit } from './LastVisit'
 import type { NextVisit } from './NextVisit'
+import type { RecordsSync } from './RecordsSync'
 
 export type ChartHeader = {
   key_conditions: KeyCondition[];
@@ -24,4 +25,5 @@ export type ChartHeader = {
    * @type string
    */
   time_zone: string;
+  records_sync: RecordsSync;
 }

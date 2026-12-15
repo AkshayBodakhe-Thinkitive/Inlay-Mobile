@@ -4,6 +4,7 @@ import { patientMeRetrieve } from '@/shared/api/generated/clients/patientMeRetri
 import type { Address } from '@/shared/api/generated/types/Address';
 import type { MyDetails } from '@/shared/api/generated/types/MyDetails';
 import { USE_MOCK_AUTH } from '@/shared/config/env';
+import { finishMockStep } from '@/shared/mock/accountMocks';
 import { MOCK_CARE_TEAM, MOCK_PATIENT_DETAILS } from '@/shared/mock/patientMocks';
 import type { CareTeam, PatientDetails } from '@/shared/types/patient';
 import { delay } from '@/shared/utils/delay';
@@ -31,6 +32,7 @@ export async function confirmPatientDetails(): Promise<void> {
   if (USE_MOCK_AUTH) {
     await delay(600);
     mockConfirmedAt = new Date().toISOString();
+    finishMockStep('confirm_details');
     return;
   }
   await patientMeConfirmationCreate();

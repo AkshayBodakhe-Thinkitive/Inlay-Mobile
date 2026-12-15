@@ -33,6 +33,7 @@ import {
   Leaf01Icon,
   Moon02Icon,
   PackageIcon,
+  Search01Icon,
   SecurityCheckIcon,
   ShieldPlusIcon,
   SmartWatch01Icon,
@@ -101,6 +102,9 @@ export const IconSend = ({ size = 20, color }: IconProps) => (
 );
 export const IconClinic = ({ size = 20, color }: IconProps) => (
   <HugeIcon icon={Hospital01Icon} size={size} color={color} />
+);
+export const IconSearch = ({ size = 20, color }: IconProps) => (
+  <HugeIcon icon={Search01Icon} size={size} color={color} />
 );
 export const IconHeartPulse = ({ size = 20, color }: IconProps) => (
   <HugeIcon icon={HealthIcon} size={size} color={color} />

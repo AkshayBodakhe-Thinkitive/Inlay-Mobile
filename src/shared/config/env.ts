@@ -37,13 +37,31 @@ export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === 'true';
  * Mock mode for sign-in (activate, create password, sign in, 2FA, forgot password) and for the
  * patient's own details (who they are, their doctor and practice), so these can run against the
  * real backend while every other feature stays on sample data. The details share the switch
- * because they need a real sign-in. When the key is missing it follows USE_MOCK. Only the auth
- * and patient services read it. Remove it together with USE_MOCK.
+ * because they need a real sign-in, and so do the setup steps (consents, record connections, care
+ * updates, the record build): the backend tracks them, so they must reach the real server whenever
+ * sign-in does. When the key is missing it follows USE_MOCK. Only the auth and patient-account
+ * services read it. Remove it together with USE_MOCK.
  */
 export const USE_MOCK_AUTH =
   process.env.EXPO_PUBLIC_USE_MOCK_AUTH === undefined
     ? USE_MOCK
     : process.env.EXPO_PUBLIC_USE_MOCK_AUTH === 'true';
+
+/**
+ * Mock mode for the setup steps the backend can't finish yet, so they stay on sample data while
+ * sign-in and "Is this you?" use the real backend: the consent screen (and the legal documents),
+ * connecting health records (record systems, hospital search, the hospital login, the first record
+ * pull), Updates about your care (and the messaging terms), and the connected record systems on
+ * Profile. On, the backend's consent, connect_records, care_updates and building_record steps and
+ * its pending consents count as done, and a consent_required answer doesn't open the consent
+ * screen (accepting on sample data can't clear it). When the key is missing it follows
+ * USE_MOCK_AUTH. Only services and the consent gate read it. Remove it once the backend's setup
+ * works.
+ */
+export const USE_MOCK_EHR =
+  process.env.EXPO_PUBLIC_USE_MOCK_EHR === undefined
+    ? USE_MOCK_AUTH
+    : process.env.EXPO_PUBLIC_USE_MOCK_EHR === 'true';
 
 /* ----------------------------------- feature flags ---------------------------------- */
 
@@ -53,3 +71,11 @@ export const USE_MOCK_AUTH =
  * screen. Remove once Face ID has been tested on phones and the switch is always shown.
  */
 export const ENABLE_FACE_ID_SIGN_IN = process.env.EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN === 'true';
+
+/**
+ * TESTING ONLY: five taps on the "Activate your account" title open a sheet to type the backend's
+ * base URL, used instead of the .env one until it's reset (the dev backend is a tunnel whose
+ * address changes). Checked only on that screen. Must be off in qa, uat and production builds:
+ * it would let anyone with the phone point the app at another server.
+ */
+export const ENABLE_SERVER_SWITCH = process.env.EXPO_PUBLIC_ENABLE_SERVER_SWITCH === 'true';

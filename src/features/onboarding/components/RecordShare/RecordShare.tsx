@@ -7,7 +7,7 @@ import { FontFamily } from '@/shared/constants/FontConstants';
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 
 import type { RecordSummary } from '../../types';
-import { chipKinds, shareSlices, totalRecords } from '../../utils/recordShare';
+import { chipKinds, IMAGING_KEY, shareSlices, totalRecords } from '../../utils/recordShare';
 import RecordCard from '../RecordCard/RecordCard';
 
 /** The finished record in one panel: the total, one bar split by share, a legend and chips. */
@@ -63,11 +63,13 @@ export default function RecordShare({ summary }: { summary: RecordSummary }) {
             </View>
           </Appear>
         ))}
-        <Appear delay={420 + chips.length * 60} lift={6}>
-          <View style={[styles.chip, styles.chipDim]}>
-            <Text style={[styles.chipText, styles.dimText]}>Imaging</Text>
-          </View>
-        </Appear>
+        {chips.some((k) => k.key === IMAGING_KEY) ? null : (
+          <Appear delay={420 + chips.length * 60} lift={6}>
+            <View style={[styles.chip, styles.chipDim]}>
+              <Text style={[styles.chipText, styles.dimText]}>Imaging</Text>
+            </View>
+          </Appear>
+        )}
       </View>
     </RecordCard>
   );

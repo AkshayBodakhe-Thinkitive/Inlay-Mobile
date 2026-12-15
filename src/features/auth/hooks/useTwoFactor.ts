@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { problemMessage } from '@/shared/api/problem';
+import type { AccountStatus } from '@/shared/types/account';
 
 import { resendCode, verifyCode } from '../services/authService';
 import { AuthError, StepExpiredError } from '../types';
@@ -8,9 +9,10 @@ import { useCooldown } from './useCooldown';
 
 /**
  * The 2FA code screen: the code emailed at sign-in, checked with `mfaToken`. `onDone` runs once
- * the patient is signed in. When the step expires, `expired` turns on and only Back helps.
+ * the patient is signed in, with where they belong. When the step expires, `expired` turns on
+ * and only Back helps.
  */
-export function useTwoFactor(mfaToken: string, onDone: () => void) {
+export function useTwoFactor(mfaToken: string, onDone: (status: AccountStatus) => void) {
   const [code, setCode] = useState('');
   /** Under the code field: the code isn't six digits yet. */
   const [fieldError, setFieldError] = useState<string>();
@@ -42,8 +44,7 @@ export function useTwoFactor(mfaToken: string, onDone: () => void) {
     setError(undefined);
     setLoading(true);
     try {
-      await verifyCode(mfaToken, value);
-      onDone();
+      onDone(await verifyCode(mfaToken, value));
     } catch (e) {
       setCode('');
       fail(e);

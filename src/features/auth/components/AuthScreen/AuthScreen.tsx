@@ -26,6 +26,8 @@ type Props = {
   description?: ReactNode;
   /** A hidden long press on the title. Dev and testing shortcuts only: no patient-facing action. */
   onTitleLongPress?: () => void;
+  /** Hidden taps on the title. Dev and testing shortcuts only: no patient-facing action. */
+  onTitlePress?: () => void;
   /** A refusal from the server, shown as a red toast at the top, clear of the keyboard. */
   error?: string;
   /** Called once the error has been shown long enough: clear `error` here. Keep it stable. */
@@ -44,6 +46,7 @@ export default function AuthScreen({
   title,
   description,
   onTitleLongPress,
+  onTitlePress,
   error,
   onErrorHide = noop,
   notice,
@@ -74,7 +77,8 @@ export default function AuthScreen({
               />
               <Pressable
                 onLongPress={onTitleLongPress}
-                disabled={!onTitleLongPress}
+                onPress={onTitlePress}
+                disabled={!onTitleLongPress && !onTitlePress}
                 delayLongPress={800}
                 accessible={false}>
                 <Text style={styles.title} accessibilityRole="header">

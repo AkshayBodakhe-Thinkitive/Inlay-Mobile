@@ -5,12 +5,12 @@ import { IconCheck, IconClinic, IconDevice } from '@/shared/components/Icons/Ico
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 
-import { STAGE_TEXT, type BuildStage } from '../../hooks/useBuildRecord';
+import { STAGE_TEXT } from '../../hooks/useBuildRecord';
 import BuildProgress from '../BuildProgress/BuildProgress';
 import RecordCard from '../RecordCard/RecordCard';
 
 type Props = {
-  stage: Exclude<BuildStage, 'done'>;
+  stage: keyof typeof STAGE_TEXT;
   percent: number;
   /** Records that have landed so far. */
   total: number;

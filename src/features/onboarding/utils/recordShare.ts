@@ -34,7 +34,11 @@ const CHIP_KEYS = [
   'Condition',
   'AllergyIntolerance',
   'DocumentReference',
+  'ImagingStudy',
 ];
+
+/** Imaging, once the pull brought some (the design shows it dimmed while there is none). */
+export const IMAGING_KEY = 'ImagingStudy';
 
 export const chipKinds = (kinds: RecordKind[]) =>
   CHIP_KEYS.map((key) => kinds.find((k) => k.key === key)).filter((k): k is RecordKind => !!k);

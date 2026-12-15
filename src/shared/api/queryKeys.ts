@@ -13,4 +13,8 @@ export const QUERY_ROOTS = {
   todo: ['todo'],
   plan: ['plan'],
   care: ['care'],
+  /** The legal documents to accept (setup, or a new version). */
+  consents: ['consents'],
+  /** Health record connections: record systems, hospitals, connections, the record build. */
+  connections: ['connections'],
 } as const;

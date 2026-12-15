@@ -8,10 +8,11 @@ import TextButton from '@/shared/components/TextButton/TextButton';
 import { Colors } from '@/shared/constants/colors';
 import { FontFamily } from '@/shared/constants/FontConstants';
 import type { AuthScreenProps } from '@/navigation/types';
+import type { AccountStatus } from '@/shared/types/account';
 
 import { useTwoFactor } from '../hooks/useTwoFactor';
 
-type Props = AuthScreenProps<'TwoFactor'> & { onSignIn: () => void };
+type Props = AuthScreenProps<'TwoFactor'> & { onSignIn: (status: AccountStatus) => void };
 
 /**
  * Two-step verification (INLAY-373): the 6-digit code the backend emails at sign-in. Not in the

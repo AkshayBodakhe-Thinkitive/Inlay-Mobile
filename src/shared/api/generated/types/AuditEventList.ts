@@ -123,6 +123,9 @@ export type AuditEventList = {
    * * `viewed_timeline` - Viewed timeline
    * * `accepted_legal_documents` - Accepted legal documents
    * * `saved_communication_choices` - Saved communication choices
+   * * `started_health_records_login` - Started health records login
+   * * `connected_health_records` - Connected health records
+   * * `health_records_login_failed` - Health records login failed
    * * `uploaded_import_file` - Uploaded import file
    * * `validated_import_file` - Validated import file
    * * `viewed_import_row` - Viewed import row

@@ -1,7 +1,5 @@
-import { isAxiosError } from 'axios';
-
 import { apiError } from '@/shared/api/apiError';
-import { apiClient } from '@/shared/api/client';
+import { authChangePasswordCreate } from '@/shared/api/generated/clients/authChangePasswordCreate';
 import { authForgotPasswordCreate } from '@/shared/api/generated/clients/authForgotPasswordCreate';
 import { authLogoutCreate } from '@/shared/api/generated/clients/authLogoutCreate';
 import { authPatientActivateCreate } from '@/shared/api/generated/clients/authPatientActivateCreate';
@@ -12,15 +10,12 @@ import { authTwoFactorCodeCreate } from '@/shared/api/generated/clients/authTwoF
 import { authTwoFactorVerifyCreate } from '@/shared/api/generated/clients/authTwoFactorVerifyCreate';
 import type { AuthResult } from '@/shared/api/generated/types/AuthResult';
 import type { ErrorEnvelope } from '@/shared/api/generated/types/ErrorEnvelope';
-import { USE_MOCK, USE_MOCK_AUTH } from '@/shared/config/env';
-import {
-  clearTokens,
-  getDeviceToken,
-  getRefreshToken,
-  saveDeviceToken,
-  saveTenant,
-  saveTokens,
-} from '@/shared/services/tokenStore';
+import type { SessionTokens } from '@/shared/api/generated/types/SessionTokens';
+import { USE_MOCK_AUTH } from '@/shared/config/env';
+import { getMockAccountStatus, setMockOnboardingStep } from '@/shared/mock/accountMocks';
+import { toAccountStatus } from '@/shared/services/accountService';
+import { clearTokens, getRefreshToken, saveTenant, saveTokens } from '@/shared/services/tokenStore';
+import type { AccountStatus } from '@/shared/types/account';
 import { delay } from '@/shared/utils/delay';
 import { toIsoDate } from '@/shared/utils/date';
 
@@ -42,11 +37,14 @@ import {
  * Patient sign-in against the core-service API (patient-app-login in its schema):
  *
  *   first time:  activate (AUTH-01) -> create password (AUTH-02), which signs the patient in
- *   returning:   sign in (AUTH-03) -> 2FA code (AUTH-04)
+ *                (an invitation for an existing login signs in at activate already)
+ *   returning:   sign in (AUTH-03) -> 2FA code (AUTH-04), at every sign-in: patients never get
+ *                a "trust this device" option
  *   forgotten:   email a reset code (AUTH-07) -> new password with the code (AUTH-08) -> sign in
  *
- * Each step that leads on returns a short-lived token for the next one. Create password and
- * Sign in answer the same way: signed in, or a 2FA code to enter first.
+ * Each step that leads on returns a short-lived token for the next one. Every signed-in answer
+ * carries `onboarding` and `pending_consents`, returned here as an AccountStatus: RootNavigator
+ * opens the setup step, the consent screen or Home from it.
  *
  * Sign-in checks USE_MOCK_AUTH, so it can run against the backend while the rest of the app
  * stays on sample data. In mock mode nothing touches the network.
@@ -82,8 +80,9 @@ export async function activateAccount(request: ActivationRequest): Promise<Activ
   if (result.status === 'password_setup_required' && result.activation_token) {
     return { next: 'createPassword', activationToken: result.activation_token };
   }
-  // An existing login: the server signed it in, but the patient signs in with their password.
-  return { next: 'signIn' };
+  // An existing Inlay login (e.g. from another practice): the server signed the patient in.
+  if (result.status === 'authenticated') return { next: 'done', status: await keepSession(result) };
+  throw new AuthError(SOMETHING_WRONG);
 }
 
 /** Step 2: sets the password, which activates the account and signs the patient in. */
@@ -91,7 +90,8 @@ export async function setPassword(activationToken: string, password: string): Pr
   if (USE_MOCK_AUTH) {
     await delay(600);
     mockAccount.password = password; // the updated account, kept in memory for this session
-    return { next: 'done' };
+    setMockOnboardingStep('confirm_details'); // a new account starts setup at "Is this you?"
+    return { next: 'done', status: getMockAccountStatus() };
   }
 
   let result: AuthResult;
@@ -120,8 +120,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { next: 'code', mfaToken: MOCK_MFA_TOKEN };
   }
 
-  // A phone that passed 2FA in the last 7 days sends its device token and skips the code.
-  const deviceToken = await getDeviceToken();
+  // No organization ID (the patient app) and no device token: the code is asked every time.
   let result: AuthResult;
   try {
     result = await authPatientSignInCreate({
@@ -129,7 +128,6 @@ export async function signIn(email: string, password: string): Promise<SignInRes
         email: email.trim(),
         password,
         remember_me: true, // a phone stays signed in until Log out
-        ...(deviceToken ? { device_token: deviceToken } : {}),
       },
     });
   } catch (e) {
@@ -143,12 +141,12 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   return nextStep(result);
 }
 
-/** Step 4: checks the emailed 2FA code. Signs the patient in and trusts this phone for 7 days. */
-export async function verifyCode(mfaToken: string, code: string) {
+/** Step 4: checks the emailed 2FA code and signs the patient in. Says where they belong. */
+export async function verifyCode(mfaToken: string, code: string): Promise<AccountStatus> {
   if (USE_MOCK_AUTH) {
     await delay(700);
     if (code !== MOCK_PATIENT.code) throw new CodeError(WRONG_CODE);
-    return;
+    return getMockAccountStatus();
   }
 
   let result: AuthResult;
@@ -162,7 +160,7 @@ export async function verifyCode(mfaToken: string, code: string) {
   }
 
   if (result.status !== 'authenticated') throw new AuthError(SOMETHING_WRONG);
-  await keepSession(result);
+  return keepSession(result);
 }
 
 /** Emails a new 2FA code. The server answers the same whether or not one went out (cooldown). */
@@ -237,9 +235,12 @@ export async function logOut() {
   }
 }
 
-/** Changes a signed-in patient's password (AUTH-10). This device stays signed in. */
+/**
+ * Changes a signed-in patient's password (AUTH-10). The server ends the old session and returns a
+ * new one, which is kept, so this device stays signed in.
+ */
 export async function changePassword(currentPassword: string, newPassword: string) {
-  if (USE_MOCK) {
+  if (USE_MOCK_AUTH) {
     await delay(700);
     if (currentPassword !== mockAccount.password) {
       throw new ChangePasswordError(WRONG_CURRENT, 'current');
@@ -249,15 +250,24 @@ export async function changePassword(currentPassword: string, newPassword: strin
     return;
   }
 
-  // TODO: move to /api/v1/auth/change-password/ (the generated client) when Profile goes live.
+  let tokens: SessionTokens;
   try {
-    await apiClient.post('/api/me/password', { currentPassword, newPassword });
+    tokens = await authChangePasswordCreate({
+      body: { current_password: currentPassword, new_password: newPassword },
+      // The schema lists no security for this signed-in call, so the token is asked for here.
+      security: [{ type: 'http', scheme: 'bearer' }],
+    });
   } catch (e) {
-    const code = isAxiosError(e) ? (e.response?.data as { code?: string } | undefined)?.code : undefined;
-    if (code === 'INVALID_CURRENT_PASSWORD') throw new ChangePasswordError(WRONG_CURRENT, 'current');
-    if (code === 'SAME_PASSWORD') throw new ChangePasswordError(SAME_PASSWORD, 'password');
-    throw e;
+    const error = apiError(e);
+    if (error?.code === 'wrong_password' || error?.code === 'invalid_credentials') {
+      throw new ChangePasswordError(say(error, WRONG_CURRENT), 'current');
+    }
+    if (error?.code === 'same_password') throw new ChangePasswordError(say(error, SAME_PASSWORD), 'password');
+    const field = error?.errors.find((item) => item.field === 'new_password' || item.field === 'current_password');
+    if (field) throw new ChangePasswordError(field.message, field.field === 'new_password' ? 'password' : 'current');
+    throw refusal(error) ?? e;
   }
+  await saveTokens(tokens);
 }
 
 /** Signed in (tokens kept), or a 2FA code to enter first. */
@@ -265,20 +275,20 @@ async function nextStep(result: AuthResult): Promise<SignInResult> {
   if (result.status === 'mfa_required' && result.mfa_token) {
     return { next: 'code', mfaToken: result.mfa_token };
   }
-  if (result.status === 'authenticated') {
-    await keepSession(result);
-    return { next: 'done' };
-  }
+  if (result.status === 'authenticated') return { next: 'done', status: await keepSession(result) };
   // mfa_setup_required is the staff authenticator-app setup: patients get emailed codes.
   throw new AuthError(TWO_FACTOR_SETUP);
 }
 
-/** Keeps the tokens of a signed-in result, and the device token that skips the next code. */
-async function keepSession(result: AuthResult) {
+/**
+ * Keeps the tokens and practice of a signed-in result (the practice goes in the Tenant-Name
+ * header of every patient call), and returns where the patient belongs.
+ */
+async function keepSession(result: AuthResult): Promise<AccountStatus> {
   if (!result.access || !result.refresh) throw new AuthError(SOMETHING_WRONG);
   await saveTokens({ access: result.access, refresh: result.refresh });
   if (result.user?.organization_id) await saveTenant(result.user.organization_id);
-  if (result.device_token) await saveDeviceToken(result.device_token);
+  return toAccountStatus(result.onboarding, result.pending_consents);
 }
 
 /**

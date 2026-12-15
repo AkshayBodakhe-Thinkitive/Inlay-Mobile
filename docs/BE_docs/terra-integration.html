@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terra: connecting wearables to Inlay</title>
+<style>
+  :root {
+    --bg: #F7F7F9; --card: #FFFFFF; --ink: #16161D; --muted: #5E5E6B; --line: #E3E3EA;
+    --teal: #0F7C77; --teal-t: #E3F4F2; --violet: #6B3BC4; --violet-t: #F1EAFD;
+    --amber: #9A5B00; --amber-t: #FFF3DC; --red: #B3261E; --red-t: #FDE8E6;
+    --blue: #1F5FBF; --blue-t: #E7F0FD; --grey-t: #EFEFF3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111116; --card: #1B1B22; --ink: #ECECF2; --muted: #A2A2B0; --line: #2E2E38;
+      --teal: #4FC7BF; --teal-t: #133331; --violet: #B593F5; --violet-t: #2A2140;
+      --amber: #F0B451; --amber-t: #3A2B10; --red: #F2867E; --red-t: #3C1A18;
+      --blue: #82AEF5; --blue-t: #18263D; --grey-t: #24242C;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 44px 0 6px; letter-spacing: -0.01em; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  .lede { color: var(--muted); margin: 0 0 16px; max-width: 760px; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--grey-t);
+    padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+  a { color: var(--teal); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+  nav a { text-decoration: none; font-size: 13px; padding: 5px 11px; border-radius: 99px;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+  nav a:hover { border-color: var(--teal); }
+
+  .grid { display: grid; gap: 12px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 760px) { .g3, .g2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+  .card .big { font-size: 18px; font-weight: 650; margin-bottom: 6px; }
+
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .p-teal { background: var(--teal-t); color: var(--teal); }
+  .p-violet { background: var(--violet-t); color: var(--violet); }
+  .p-amber { background: var(--amber-t); color: var(--amber); }
+  .p-red { background: var(--red-t); color: var(--red); }
+  .p-blue { background: var(--blue-t); color: var(--blue); }
+  .p-grey { background: var(--grey-t); color: var(--muted); }
+
+  /* "Terra in the middle" picture */
+  .hub { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; }
+  .hub .col { display: flex; flex-direction: column; gap: 6px; }
+  .hub .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .hub .center { border: 2px solid var(--violet); text-align: center; padding: 18px 12px; }
+  .hub .arrow { color: var(--muted); font-size: 22px; text-align: center; }
+  .hub small { display: block; color: var(--muted); font-size: 12px; }
+  @media (max-width: 760px) { .hub { grid-template-columns: 1fr; } .hub .arrow { transform: rotate(90deg); } }
+
+  /* sequence diagram */
+  .seq { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px 8px; overflow-x: auto; }
+  .seq-inner { min-width: 640px; position: relative; }
+  .lanes { display: grid; grid-template-columns: repeat(var(--n), 1fr); position: sticky; top: 0; }
+  .lane-h { text-align: center; font-size: 13px; font-weight: 650; padding: 6px 4px; margin: 0 6px; border-radius: 9px; }
+  .rows { position: relative; }
+  .rows::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--n) / 2 - 1px),
+      var(--line) calc(100% / var(--n) / 2 - 1px), var(--line) calc(100% / var(--n) / 2),
+      transparent calc(100% / var(--n) / 2), transparent calc(100% / var(--n))); }
+  .row { position: relative; height: 54px; }
+  .row .line { position: absolute; top: 31px; height: 2px; background: var(--c); }
+  .row .line::after { content: ""; position: absolute; top: -5px; width: 0; height: 0;
+    border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .row .line.r::after { right: -2px; border-left: 9px solid var(--c); }
+  .row .line.l::after { left: -2px; border-right: 9px solid var(--c); }
+  .row .lbl { position: absolute; top: 4px; font-size: 12.5px; line-height: 1.25; text-align: center;
+    background: var(--card); padding: 0 6px; transform: translateX(-50%); white-space: nowrap; }
+  .row .n { display: inline-block; min-width: 18px; height: 18px; border-radius: 9px; background: var(--c); color: #fff;
+    font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; margin-right: 5px; }
+  .row.self .dot { position: absolute; top: 24px; width: 16px; height: 16px; border-radius: 8px; background: var(--c);
+    transform: translateX(-50%); }
+  .row.self .lbl { top: 6px; transform: none; text-align: left; white-space: nowrap; }
+
+  .steps { list-style: none; padding: 0; margin: 12px 0 0; }
+  .steps li { position: relative; padding: 0 0 10px 62px; }
+  .steps li::before { content: attr(data-s); position: absolute; left: 0; top: 1px; min-width: 50px; height: 22px; padding: 0 6px;
+    border-radius: 11px; background: var(--grey-t); color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--grey-t); }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; border-radius: 14px; }
+
+  /* status lifecycle */
+  .states { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; }
+  .states .arr { color: var(--muted); }
+
+  /* checklist */
+  .check { list-style: none; padding: 0; margin: 0; }
+  .check li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .check li:first-child { border-top: 0; padding-top: 2px; }
+  .box-i { width: 16px; height: 16px; border: 2px solid var(--teal); border-radius: 4px; margin-top: 3px; }
+  .check .why { color: var(--muted); font-size: 13.5px; }
+  .tag { font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: 1px; }
+
+  .callout { border-left: 4px solid var(--amber); background: var(--amber-t); padding: 12px 14px; border-radius: 0 12px 12px 0; margin: 12px 0; }
+  .callout.red { border-color: var(--red); background: var(--red-t); }
+  .callout.teal { border-color: var(--teal); background: var(--teal-t); }
+  .src { color: var(--muted); font-size: 13px; }
+  .src li { margin-bottom: 3px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  @media print { nav { display: none; } .card, table, .seq { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Terra: connecting wearables to Inlay</h1>
+<p class="sub">Stories <b>INLAY-411</b> Connect device (Terra) and <b>INLAY-412</b> Connection status · APIs DEV-01 to DEV-04 · written 14 Dec 2026 from our contract and Terra's docs, which were read that day</p>
+
+<div class="grid g3">
+  <div class="card">
+    <div class="k">What it is</div>
+    <div class="big">One API for every wearable</div>
+    <p>Terra is a paid service. It sits between us and the device brands (Oura, Garmin, Fitbit, Withings…). We connect to Terra once, not to each brand.</p>
+  </div>
+  <div class="card">
+    <div class="k">Where we stand</div>
+    <div class="big">Not started</div>
+    <p><span class="pill p-grey">UI: not built</span> <span class="pill p-grey">BE: not built</span> The Devices screens aren't designed yet, and DEV-01 to DEV-04 have no backend. Profile shows only a placeholder row.</p>
+  </div>
+  <div class="card">
+    <div class="k">Blocking</div>
+    <div class="big">4 decisions first</div>
+    <p>Who may connect a device (free patients or paid only), how Apple Health connects, whether Terra signs a HIPAA BAA, and who pays for Terra (from $499 a month). See <a href="#decide">Decisions</a>.</p>
+  </div>
+</div>
+
+<nav>
+  <a href="#what">What Terra is</a>
+  <a href="#two">Two ways to connect</a>
+  <a href="#flowA">Flow: cloud devices</a>
+  <a href="#flowB">Flow: Apple Health</a>
+  <a href="#after">After connecting</a>
+  <a href="#backend">What we need from backend</a>
+  <a href="#contract">Changes to our contract</a>
+  <a href="#app">What the app builds</a>
+  <a href="#decide">Decisions</a>
+</nav>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="what">What Terra is</h2>
+<p class="lede">Each wearable brand has its own login, API and data format. Terra handles all of them and hands us the data in one format, delivered to our server.</p>
+
+<div class="hub">
+  <div class="col">
+    <div class="box">Oura ring</div>
+    <div class="box">Garmin / Fitbit watch</div>
+    <div class="box">Withings scale</div>
+    <div class="box">Apple Health <small>on the phone</small></div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="box center"><b>Terra</b><small>one login screen<br>one data format<br>pushes data by webhook</small></div>
+  <div class="arrow">→</div>
+  <div class="col">
+    <div class="box"><b>Our backend</b><small>stores data and keeps each patient's connection status</small></div>
+    <div class="box"><b>Inlay app</b><small>shows devices, status, and later the data</small></div>
+  </div>
+</div>
+
+<div class="callout teal"><b>Key rule:</b> the app never calls Terra with secret keys. Terra's API key lives only on our backend, and the app asks our backend for everything. Terra's docs say: "Never put your API key in client-side code."</div>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="two">Two ways to connect, depending on the device</h2>
+<p class="lede">This is the part our contract misses. Most devices log in on the web, but phone health apps have no web login and need Terra's SDK inside our app.</p>
+
+<div class="tablewrap"><table>
+  <tr><th></th><th>A. Cloud devices (Terra widget)</th><th>B. Phone health apps (Terra SDK)</th></tr>
+  <tr><td><b>Devices</b></td><td>Oura, Garmin, Fitbit, Withings, Whoop, Polar… (any brand with an online account)</td><td><b>Apple Health</b> (iPhone), <b>Health Connect</b> and <b>Samsung Health</b> (Android). Terra: these "have no web API".</td></tr>
+  <tr><td><b>How the patient connects</b></td><td>Taps a device. An in-app browser opens Terra's page, the patient logs in to the brand and agrees, and the browser closes.</td><td>Taps Apple Health. iOS shows its own Health permission sheet and the patient picks what to share.</td></tr>
+  <tr><td><b>Where data comes from</b></td><td>Terra pulls from the brand's cloud and sends it to our backend.</td><td>Our app reads from the phone and uploads to Terra in the background, and Terra sends it to our backend.</td></tr>
+  <tr><td><b>App work</b></td><td>Small: <code>expo-web-browser</code> is already installed.</td><td>Big: native package <code>@tryterra/react-native</code>, HealthKit and Health Connect permissions, a config plugin we write ourselves (Terra doesn't document Expo), and a new native build.</td></tr>
+  <tr><td><b>Backend endpoint</b></td><td>DEV-02 (exists in contract)</td><td><span class="pill p-amber">missing</span> a new "SDK token" endpoint, proposed as DEV-05</td></tr>
+  <tr><td><b>Works in Expo Go?</b></td><td>Yes</td><td>No. It needs a development build.</td></tr>
+</table></div>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="flowA">Flow A: connecting a cloud device (for example Oura)</h2>
+<p class="lede">Numbers match the arrows. The browser redirect only closes the screen. Our backend learns the result from Terra's <code>auth</code> webhook, so the app always asks the backend what's connected.</p>
+<div class="seq" id="seqA"></div>
+<ol class="steps">
+  <li data-s="1–2">The patient opens <b>Add a device</b>. The app loads the list from <b>DEV-01</b>.</li>
+  <li data-s="3–4">The patient taps Oura. The app calls <b>DEV-02</b> with <code>{ provider: "OURA" }</code>.</li>
+  <li data-s="5–6">The backend calls Terra <code>POST /widget/session</code> with our patient's ID as <code>reference_id</code>, the provider, and the success and failure redirect URLs. Terra returns a <code>url</code> that is valid for 24 h.</li>
+  <li data-s="7–8">The backend returns <code>{ connectionId, authUrl }</code>. The app opens it with <code>WebBrowser.openAuthSessionAsync(authUrl, "inlay://devices/callback")</code>.</li>
+  <li data-s="9">The patient logs in to Oura and taps Allow.</li>
+  <li data-s="10">Terra sends an <code>auth</code> webhook to our backend: <code>user.user_id</code>, <code>user.provider</code>, <code>reference_id</code>. The backend saves the link (Terra user ↔ patient) as <i>connected</i>.</li>
+  <li data-s="11">Terra redirects the browser to <code>inlay://devices/callback?…</code>, so the browser closes and the app is back.</li>
+  <li data-s="12">The app reloads <b>DEV-03</b> and Oura shows as <span class="pill p-teal">Connected</span>. If the webhook is a little late, the device shows as <span class="pill p-blue">Connecting</span> until it arrives.</li>
+</ol>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="flowB">Flow B: connecting Apple Health (phone SDK)</h2>
+<p class="lede">The data comes from the phone itself, so our app does the reading and uploading. After the patient allows access, the SDK keeps syncing in the background.</p>
+<div class="seq" id="seqB"></div>
+<ol class="steps">
+  <li data-s="1–2">The patient taps Apple Health. The Terra SDK in the app asks our backend for a one-time token (<b>new DEV-05</b>).</li>
+  <li data-s="3–5">The backend calls Terra's auth-token endpoint with the patient's <code>reference_id</code> and returns the token. Tokens expire after 3 minutes and work only once.</li>
+  <li data-s="6–8">The SDK connects (<code>terra.connect('health', EndUser.reference(id))</code>) and asks for permissions (<code>activity, body, daily, sleep</code>). iOS shows its Health sheet.</li>
+  <li data-s="9">Terra sends the same <code>auth</code> webhook as in Flow A, and the backend marks the device connected.</li>
+  <li data-s="10–12">From then on the SDK uploads new phone data in the background. On iOS that's at most about once an hour per type.</li>
+</ol>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="after">After connecting: how data and status reach us</h2>
+<p class="lede">Terra pushes everything to one backend webhook URL. Our backend turns those events into the <code>status</code> that DEV-03 returns (INLAY-412).</p>
+
+<div class="states">
+  <span class="pill p-blue">connecting</span><span class="arr">→</span>
+  <span class="pill p-teal">connected</span><span class="arr">⇄</span>
+  <span class="pill p-violet">syncing</span><span class="arr">·</span>
+  <span class="pill p-red">error</span><span class="arr">·</span>
+  <span class="pill p-grey">disconnected</span>
+</div>
+
+<div class="tablewrap"><table>
+  <tr><th>Terra webhook event</th><th>What it means</th><th>Backend does</th><th>DEV-03 status</th></tr>
+  <tr><td><code>auth</code> (status success)</td><td>The patient finished connecting</td><td>Save Terra <code>user_id</code> against the patient (from <code>reference_id</code>). Ask Terra for past data (backfill).</td><td><span class="pill p-teal">connected</span></td></tr>
+  <tr><td><code>large_request_processing</code> / <code>large_request_sending</code></td><td>The backfill is on its way in chunks</td><td>Track the backfill</td><td><span class="pill p-violet">syncing</span></td></tr>
+  <tr><td><code>activity</code>, <code>sleep</code>, <code>body</code>, <code>daily</code>, <code>nutrition</code>…</td><td>New health data</td><td>Store it (deduplicate, see below) and set <code>lastSyncAt</code></td><td>stays <span class="pill p-teal">connected</span></td></tr>
+  <tr><td><code>connection_error</code></td><td>The brand stopped giving data (token expired, settings changed)</td><td>Save <code>error.action</code> (reconnect, fix_at_provider, fix_app_settings) and plain words for the app. Don't disconnect.</td><td><span class="pill p-red">error</span> + <code>error</code> text</td></tr>
+  <tr><td><code>connection_restored</code></td><td>Working again</td><td>Clear the error</td><td><span class="pill p-teal">connected</span></td></tr>
+  <tr><td><code>access_revoked</code></td><td>The patient removed access in the brand's own app</td><td>Mark it disconnected</td><td><span class="pill p-grey">disconnected</span></td></tr>
+  <tr><td><code>deauth</code></td><td>Disconnected (also sent after DEV-04)</td><td>Mark it disconnected</td><td><span class="pill p-grey">disconnected</span></td></tr>
+  <tr><td><code>user_reauth</code></td><td>The patient connected the same account again and Terra issued a new user</td><td>Swap <code>old_user</code> → <code>new_user</code></td><td><span class="pill p-teal">connected</span></td></tr>
+  <tr><td><code>permission_change</code></td><td>The patient changed what they share</td><td>Update <code>dataTypes</code></td><td>no change</td></tr>
+</table></div>
+
+<p style="margin-top:12px"><b>Examples of what the data contains</b> (Terra's field names): steps <code>daily.distance_data.steps</code>; resting heart rate <code>daily.heart_rate_data.summary.resting_hr_bpm</code>; sleep <code>sleep.sleep_durations_data.asleep.*</code>; weight <code>body.measurements_data.measurements[].weight_kg</code>; blood pressure <code>body.blood_pressure_data.blood_pressure_samples[].systolic_bp / diastolic_bp</code>; glucose <code>body.glucose_data.blood_glucose_samples[].blood_glucose_mg_per_dL</code>.</p>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="backend">What we need from the backend</h2>
+<p class="lede">The backend does most of this work. Items marked <span class="pill p-amber">new</span> are not in our contract today.</p>
+
+<div class="grid g2">
+  <div class="card">
+    <h3>1 · Set up Terra</h3>
+    <ul class="check">
+      <li><span class="box-i"></span><div>A Terra account, <b>dev-id</b> and <b>API key</b>, kept on the server only<div class="why">The headers <code>dev-id</code> and <code>x-api-key</code> go on every Terra call. The API key must never ship in the app.</div></div></li>
+      <li><span class="box-i"></span><div>A <b>webhook destination</b> URL and its <b>signing secret</b><span class="tag p-amber pill">new</span><div class="why">Set in Terra's dashboard under Connections. Use separate environments for dev and prod.</div></div></li>
+      <li><span class="box-i"></span><div>Choose which <b>data types</b> to collect<div class="why">activity, body, daily, sleep, plus nutrition if wanted. Terra returns 400 for types the environment doesn't collect.</div></div></li>
+      <li><span class="box-i"></span><div>Confirm a <b>HIPAA BAA</b> with Terra before real patient data flows<div class="why">Terra's public docs don't mention HIPAA or a BAA, so ask Terra directly.</div></div></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>2 · APIs the app calls</h3>
+    <ul class="check">
+      <li><span class="box-i"></span><div><b>DEV-01</b> <code>GET /api/devices/providers</code><div class="why">Add <code>connectVia: "widget" | "sdk"</code> and the platform, so the app knows which flow to use and hides Apple Health on Android.</div></div></li>
+      <li><span class="box-i"></span><div><b>DEV-02</b> <code>POST /api/devices/connections</code><div class="why">Calls Terra <code>POST /widget/session</code> and returns <code>authUrl</code>.</div></div></li>
+      <li><span class="box-i"></span><div><b>DEV-05</b> <code>POST /api/devices/sdk-token</code><span class="tag p-amber pill">new</span><div class="why">For Apple Health, Health Connect and Samsung: returns a one-time Terra SDK token for this patient.</div></div></li>
+      <li><span class="box-i"></span><div><b>DEV-03</b> <code>GET /api/devices/connections</code><div class="why">Status built from the webhook events above, with <code>lastSyncAt</code> and plain-words <code>error</code>. Also fills <code>devices[]</code> in ME-03.</div></div></li>
+      <li><span class="box-i"></span><div><b>DEV-04</b> <code>DELETE /api/devices/connections/{id}</code><div class="why">Calls Terra <code>DELETE /auth/deauthenticateUser?user_id=…</code>. This can't be undone. Data already collected stays.</div></div></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>3 · Webhook receiver</h3>
+    <ul class="check">
+      <li><span class="box-i"></span><div><b>Verify every request</b> with the <code>X-Terra-Signature</code> header<span class="tag p-amber pill">new</span><div class="why">The format is <code>t=…,v1=…</code>: HMAC-SHA256 of <code>timestamp + "." + raw body</code> with the signing secret, compared in constant time. It must use the raw body, before any JSON parsing. Terra's Python SDK has <code>verify_terra_webhook_signature</code>.</div></div></li>
+      <li><span class="box-i"></span><div><b>Reply 200 fast</b>, then process in the background<div class="why">If there's no answer within 8 s, Terra retries for hours, so events can arrive twice. Processing must be safe to repeat.</div></div></li>
+      <li><span class="box-i"></span><div>Handle the <b>events in the table above</b> and keep the status per connection</div></li>
+      <li><span class="box-i"></span><div><b>Deduplicate data</b><div class="why">Activity and sleep are keyed by <code>metadata.summary_id</code>. Daily and body are running totals for the day, so overwrite by <code>metadata.start_time</code>.</div></div></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>4 · Data and privacy</h3>
+    <ul class="check">
+      <li><span class="box-i"></span><div>Send Terra an <b>opaque ID</b> as <code>reference_id</code>, never a name or email<div class="why">It comes back on every event and links data to the patient.</div></div></li>
+      <li><span class="box-i"></span><div><b>Backfill</b> past data after <code>auth</code><div class="why">For example <code>GET /daily?user_id&amp;start_date&amp;to_webhook=true</code>. More than a month must go through the webhook, in chunks.</div></div></li>
+      <li><span class="box-i"></span><div>Decide <b>where the data appears</b> for the patient and clinic<div class="why">Charts, sleep and weight are mostly in the Daily plan (a later milestone). Milestone 1 only needs connect and status.</div></div></li>
+      <li><span class="box-i"></span><div>Stop collecting when consent is withdrawn (CON-02)<div class="why">Deauthenticate the patient's Terra users too.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="contract">Changes to our contract (DEV-01 to DEV-04)</h2>
+<p class="lede">The contract was written before we checked Terra's docs. These are the gaps.</p>
+<div class="tablewrap"><table>
+  <tr><th>#</th><th>Today's contract says</th><th>Terra's docs say</th><th>Change</th></tr>
+  <tr><td>1</td><td>DEV-01 lists <code>APPLE</code> like any other provider</td><td>Apple Health has no web login. It needs the SDK.</td><td>Add <code>connectVia</code> to DEV-01. Add <b>DEV-05</b> (SDK token).</td></tr>
+  <tr><td>2</td><td>DEV-02 <code>authUrl</code> example is <code>widget.tryterra.co/session/…</code> with <code>expiresIn: 900</code></td><td><code>generateWidgetSession</code> is deprecated; the new call is <code>POST /widget/session</code>. The session URL lasts 24 h, under the base <code>access.tryterra.co</code>.</td><td>Update the example. The backend uses the new endpoint (old Terra accounts get 410 on the old path).</td></tr>
+  <tr><td>3</td><td>The backend redirects to <code>inlay://devices/callback?status=success</code></td><td>Terra adds <code>user_id</code>, <code>resource</code>, <code>reference_id</code> (and <code>reason</code> on failure) to the redirect URLs we give it</td><td>Agree on the final redirect URL. Whether Terra accepts a custom scheme like <code>inlay://</code> directly isn't stated; if not, use a backend page that forwards to the app. The webhook stays the source of truth.</td></tr>
+  <tr><td>4</td><td>DEV-03 <code>status</code> values are listed, but not how they're set</td><td>Status comes from webhook events</td><td>Add the event → status table above to the notes.</td></tr>
+  <tr><td>5</td><td>No webhook mentioned in the APIs list</td><td>Everything arrives by webhook</td><td>Add a backend-only endpoint (Terra → us) so the backend team plans for it.</td></tr>
+</table></div>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="app">What the app builds</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>Flow A (cloud devices): small</h3>
+    <ul>
+      <li>A Devices screen and an <b>Add a device</b> sheet (needs a design; the spec only describes a sheet with watch, ring and scale)</li>
+      <li>A device row with a status pill and the last sync time (INLAY-412)</li>
+      <li><code>openAuthSessionAsync</code> from <code>expo-web-browser</code> (already installed); the <code>inlay</code> scheme already exists</li>
+      <li>Disconnect, with a confirmation</li>
+      <li>Hooks and services with mock data first, in the same pattern as the other features</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Flow B (Apple Health / Health Connect): bigger</h3>
+    <ul>
+      <li><code>npx expo install @tryterra/react-native</code> (needs React Native 0.81+ with the New Architecture; we're on 0.88)</li>
+      <li>Our own <b>config plugin</b> for: the HealthKit entitlement and background delivery, <code>TerraDevID</code> and Health usage text in Info.plist, the AppDelegate <code>bootstrap()</code> call, and the Android Health Connect permissions and manifest entries</li>
+      <li>Android minimum SDK 28</li>
+      <li>A new development build, then an App Store review of the HealthKit use</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------ -->
+<h2 id="decide">Decisions needed before we build</h2>
+<div class="tablewrap"><table>
+  <tr><th>#</th><th>Question</th><th>Why it matters</th><th>Who</th></tr>
+  <tr><td>1</td><td><b>Who may connect a device?</b> The spec makes devices part of the paid plan, but INLAY-411 is a Milestone 1 story for every patient.</td><td>Profile today shows free patients "Included in paid plan". If devices are paid only, Milestone 1 may only need the upsell.</td><td>Product</td></tr>
+  <tr><td>2</td><td><b>Apple Health in Milestone 1?</b></td><td>It's the most common source but needs Flow B (native work and a new build). Flow A alone is much smaller.</td><td>Product + mobile</td></tr>
+  <tr><td>3</td><td><b>Does Terra sign a HIPAA BAA?</b> Where is the data stored, and for how long?</td><td>Not in Terra's public docs, and it's needed before real patient data flows.</td><td>Compliance / backend</td></tr>
+  <tr><td>4</td><td><b>Cost.</b> The Quick Start plan is <b>$499 a month</b> and includes 100k credits. Each connected device uses 200 credits a month, so about 500 connected devices fit in the plan. Testing and staging aren't billed.</td><td>A budget decision. Check the current plan with Terra.</td><td>Business</td></tr>
+  <tr><td>5</td><td><b>Which devices?</b> The spec mentions Withings, Omron (BP cuff), ResMed CPAP, Eight Sleep, Oura, Apple Watch.</td><td>Check each against Terra's supported list. We haven't checked Omron, ResMed and Eight Sleep.</td><td>Backend</td></tr>
+  <tr><td>6</td><td><b>Where does device data show up?</b></td><td>Daily plan charts are a later milestone. Milestone 1 may store the data and show only status.</td><td>Product</td></tr>
+</table></div>
+
+<div class="callout"><b>Suggested order:</b> ① settle decisions 1 to 3 → ② backend sets up Terra, the webhook, DEV-01 to DEV-04 → ③ app builds Flow A on mocks, then against the real API → ④ Flow B (Apple Health and Health Connect) as its own step with a new build.</div>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li>Our contract: <code>docs/BE_docs/_source/contract_onboarding.py</code> (DEVICES), <code>milestone-1-api-reference.md</code> § Devices and open questions</li>
+  <li>Spec: <code>docs/app-spec/12-account-and-settings.md</code>, <code>10-the-member-s-daily-plan.md</code>; tracker rows INLAY-411 and 412</li>
+  <li>Terra docs (docs.tryterra.co): implementation-terra-widget, authentication, mobile-only-sources, react-native-sdk-2, webhooks, event-types, data-models, requesting-historical-data, rate-limits, user, pricing</li>
+  <li>Not confirmed in Terra's docs: HIPAA/BAA, Expo support, whether custom-scheme redirects are accepted, and the exact paths of the sleep and body endpoints</li>
+</ul>
+
+<footer>Internal planning page for the Inlay mobile and backend teams. Terra details change often, so check them against docs.tryterra.co before coding.</footer>
+</div>
+
+<script>
+// Sequence diagrams: lanes + arrows drawn from data.
+const LANES = {
+  A: [["Patient", "--teal-t", "--teal"], ["Inlay app", "--blue-t", "--blue"], ["Our backend", "--amber-t", "--amber"], ["Terra", "--violet-t", "--violet"], ["Oura (brand)", "--grey-t", "--muted"]],
+  B: [["Patient", "--teal-t", "--teal"], ["Inlay app + Terra SDK", "--blue-t", "--blue"], ["Our backend", "--amber-t", "--amber"], ["Terra", "--violet-t", "--violet"], ["iPhone Health", "--grey-t", "--muted"]],
+};
+// [from, to, label]  (from === to draws a dot = something happens there)
+const STEPS = {
+  A: [
+    [0, 1, "Add a device"], [1, 2, "DEV-01 list devices"], [0, 1, "Tap Oura"], [1, 2, "DEV-02 { provider }"],
+    [2, 3, "POST /widget/session"], [3, 2, "url (24 h)"], [2, 1, "authUrl"], [1, 3, "open in-app browser"],
+    [0, 4, "log in to Oura, Allow"], [3, 2, "webhook: auth ✓"], [3, 1, "redirect inlay://devices/callback"],
+    [1, 2, "DEV-03 → connected"],
+  ],
+  B: [
+    [0, 1, "Tap Apple Health"], [1, 2, "DEV-05 SDK token"], [2, 3, "auth token request"], [3, 2, "token (3 min)"],
+    [2, 1, "token"], [1, 3, "SDK connect"], [1, 4, "ask Health permissions"], [0, 4, "choose what to share"],
+    [3, 2, "webhook: auth ✓"], [4, 1, "new data (background)"], [1, 3, "SDK uploads"], [3, 2, "webhook: daily / sleep / body"],
+  ],
+};
+function draw(id, key) {
+  const lanes = LANES[key], n = lanes.length, el = document.getElementById(id);
+  const css = (v) => `var(${v})`;
+  let h = `<div class="seq-inner" style="--n:${n}"><div class="lanes">`;
+  for (const [name, bg, fg] of lanes) h += `<div class="lane-h" style="background:${css(bg)};color:${css(fg)}">${name}</div>`;
+  h += `</div><div class="rows">`;
+  STEPS[key].forEach(([a, b, label], i) => {
+    const col = (k) => ((k + 0.5) / n) * 100;
+    const c = css(lanes[a][2]);
+    const num = `<span class="n" style="background:${c}">${i + 1}</span>`;
+    if (a === b) {
+      h += `<div class="row self" style="--c:${c}"><span class="dot" style="left:${col(a)}%"></span><span class="lbl" style="left:calc(${col(a)}% + 14px)">${num}${label}</span></div>`;
+    } else {
+      const l = Math.min(col(a), col(b)), w = Math.abs(col(b) - col(a));
+      h += `<div class="row" style="--c:${c}"><div class="line ${b > a ? "r" : "l"}" style="left:${l}%;width:${w}%"></div><span class="lbl" style="left:${l + w / 2}%">${num}${label}</span></div>`;
+    }
+  });
+  el.innerHTML = h + `</div></div>`;
+}
+draw("seqA", "A"); draw("seqB", "B");
+</script>
+</body>
+</html>

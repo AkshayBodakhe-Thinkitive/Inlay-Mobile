@@ -4,6 +4,7 @@
 */
 
 import type { Code } from './Code'
+import type { Letterhead } from './Letterhead'
 import type { PracticeLinkedPerson } from './PracticeLinkedPerson'
 import type { Source } from './Source'
 import type { UpdatedBy } from './UpdatedBy'
@@ -60,6 +61,11 @@ export type ImagingReportDetail = {
   readonly interpreters: unknown;
   impression: string;
   impression_codes: unknown;
+  /**
+   * @description The lab's or imaging center's name and contact details, as the EHR sent them.
+   * @type object
+   */
+  readonly letterhead: Letterhead;
   /**
    * @description
    * Format: `date-time`

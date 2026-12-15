@@ -5,6 +5,7 @@
 
 import type { Code } from './Code'
 import type { LabResult } from './LabResult'
+import type { Letterhead } from './Letterhead'
 import type { PracticeLinkedPerson } from './PracticeLinkedPerson'
 import type { Source } from './Source'
 import type { UpdatedBy } from './UpdatedBy'
@@ -64,6 +65,11 @@ export type LabReportDetail = {
   conclusion: string;
   conclusion_codes: unknown;
   results: LabResult[];
+  /**
+   * @description The lab's or imaging center's name and contact details, as the EHR sent them.
+   * @type object
+   */
+  readonly letterhead: Letterhead;
   /**
    * @description
    * Format: `date-time`

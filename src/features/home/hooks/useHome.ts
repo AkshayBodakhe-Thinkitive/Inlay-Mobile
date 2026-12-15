@@ -11,10 +11,11 @@ export function useHome() {
   return {
     data: query.data,
     ...useLoadState(query),
-    /** Pull to refresh: Home, and the patient's account (name, and what Profile shows). */
+    /** Pull to refresh: Home, the bell's count, and the patient's account (name, and what Profile shows). */
     refresh: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: QUERY_ROOTS.home }),
+        client.invalidateQueries({ queryKey: QUERY_ROOTS.notifications }),
         client.invalidateQueries({ queryKey: QUERY_ROOTS.me }),
       ]),
   };

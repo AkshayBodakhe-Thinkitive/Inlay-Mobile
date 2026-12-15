@@ -10,7 +10,8 @@
         "EXPO_PUBLIC_API_BASE_URL_UAT": "https://uat-api.inlay.example.com",
         "EXPO_PUBLIC_API_BASE_URL_PROD": "https://api.inlay.example.com",
         "EXPO_PUBLIC_USE_MOCK": "true",
-        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "true"
+        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "true",
+        "EXPO_PUBLIC_ENABLE_SERVER_SWITCH": "true"
       }
     },
     "qa": {
@@ -22,7 +23,8 @@
         "EXPO_PUBLIC_API_BASE_URL_UAT": "https://uat-api.inlay.example.com",
         "EXPO_PUBLIC_API_BASE_URL_PROD": "https://api.inlay.example.com",
         "EXPO_PUBLIC_USE_MOCK": "false",
-        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false"
+        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false",
+        "EXPO_PUBLIC_ENABLE_SERVER_SWITCH": "false"
       }
     },
     "uat": {
@@ -34,7 +36,8 @@
         "EXPO_PUBLIC_API_BASE_URL_UAT": "https://uat-api.inlay.example.com",
         "EXPO_PUBLIC_API_BASE_URL_PROD": "https://api.inlay.example.com",
         "EXPO_PUBLIC_USE_MOCK": "false",
-        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false"
+        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false",
+        "EXPO_PUBLIC_ENABLE_SERVER_SWITCH": "false"
       }
     },
     "production": {
@@ -45,7 +48,8 @@
         "EXPO_PUBLIC_API_BASE_URL_UAT": "https://uat-api.inlay.example.com",
         "EXPO_PUBLIC_API_BASE_URL_PROD": "https://api.inlay.example.com",
         "EXPO_PUBLIC_USE_MOCK": "false",
-        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false"
+        "EXPO_PUBLIC_ENABLE_FACE_ID_SIGN_IN": "false",
+        "EXPO_PUBLIC_ENABLE_SERVER_SWITCH": "false"
       }
     }
   }

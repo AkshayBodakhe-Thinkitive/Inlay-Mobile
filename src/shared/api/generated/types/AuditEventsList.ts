@@ -99,6 +99,9 @@ export const auditEventsListActionEnum = {
   viewed_timeline: 'viewed_timeline',
   accepted_legal_documents: 'accepted_legal_documents',
   saved_communication_choices: 'saved_communication_choices',
+  started_health_records_login: 'started_health_records_login',
+  connected_health_records: 'connected_health_records',
+  health_records_login_failed: 'health_records_login_failed',
   uploaded_import_file: 'uploaded_import_file',
   validated_import_file: 'validated_import_file',
   viewed_import_row: 'viewed_import_row',
@@ -236,6 +239,9 @@ export type AuditEventsListQuery = {
    * * `viewed_timeline` - Viewed timeline
    * * `accepted_legal_documents` - Accepted legal documents
    * * `saved_communication_choices` - Saved communication choices
+   * * `started_health_records_login` - Started health records login
+   * * `connected_health_records` - Connected health records
+   * * `health_records_login_failed` - Health records login failed
    * * `uploaded_import_file` - Uploaded import file
    * * `validated_import_file` - Validated import file
    * * `viewed_import_row` - Viewed import row

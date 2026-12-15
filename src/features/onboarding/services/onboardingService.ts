@@ -1,90 +1,111 @@
+import { apiError } from '@/shared/api/apiError';
 import { apiClient } from '@/shared/api/client';
-import { USE_MOCK } from '@/shared/config/env';
+import { patientCommunicationConsentCreate } from '@/shared/api/generated/clients/patientCommunicationConsentCreate';
+import { patientCommunicationConsentRetrieve } from '@/shared/api/generated/clients/patientCommunicationConsentRetrieve';
+import { patientConsentsCreate } from '@/shared/api/generated/clients/patientConsentsCreate';
+import { patientConsentsPendingList } from '@/shared/api/generated/clients/patientConsentsPendingList';
+import { patientLegalDocumentsRetrieve } from '@/shared/api/generated/clients/patientLegalDocumentsRetrieve';
+import type { PendingDocument } from '@/shared/api/generated/types/PendingDocument';
+import type { SavedChoice } from '@/shared/api/generated/types/SavedChoice';
+import { USE_MOCK, USE_MOCK_EHR } from '@/shared/config/env';
+import { finishMockStep } from '@/shared/mock/accountMocks';
 import { delay } from '@/shared/utils/delay';
+import { deviceInfo } from '@/shared/utils/deviceInfo';
 
+import { MOCK_CONSENT_DOCS, MOCK_MESSAGING_TERMS } from '../mock/onboardingMocks';
 import {
-  MOCK_LEGAL_DOCS,
-  MOCK_RECORD_SUMMARY,
-  MOCK_RECORD_TYPES,
-  MOCK_SOURCES,
-} from '../mock/onboardingMocks';
-import type {
-  ContactChoices,
-  LegalDoc,
-  LegalDocKey,
-  RecordSource,
-  RecordSourceId,
-  RatedSymptom,
-  RecordSummary,
+  ConsentOutdatedError,
+  type ContactChoices,
+  type LegalDoc,
+  type LegalDocKind,
+  type RatedSymptom,
 } from '../types';
 
 /*
- * Each function checks USE_MOCK first. The endpoint paths are provisional: confirm them
- * against the API schema before turning mock mode off.
+ * First-time setup (patient-consents in the API schema). The consents and the contact choices
+ * follow USE_MOCK_EHR, like connecting records: sample data while the backend's setup isn't ready,
+ * even with a real sign-in (the backend tracks each step, so off, they must reach the real server).
+ * "Is this you?" is in shared/services/patientService; connecting records is in ehrService.
  */
 
-// "Is this you?" (the patient's details and confirming them) is in shared/services/patientService.
-
-/** Every kind of record Inlay collects (shown by "See all"). */
-export async function getRecordTypes(): Promise<string[]> {
-  if (USE_MOCK) return MOCK_RECORD_TYPES;
-  const { data } = await apiClient.get<string[]>('/api/onboarding/record-types');
-  return data;
+/**
+ * The legal documents still to accept (ONB consent screen), one per checkbox, in screen order.
+ * During setup: all of them. Later: only the ones with a new version.
+ */
+export async function getPendingConsents(): Promise<LegalDoc[]> {
+  if (USE_MOCK_EHR) {
+    await delay(300);
+    return MOCK_CONSENT_DOCS;
+  }
+  return (await patientConsentsPendingList()).map(toLegalDoc);
 }
 
-export async function getLegalDoc(key: LegalDocKey): Promise<LegalDoc> {
-  if (USE_MOCK) {
+/** One document's current version (e.g. the messaging terms). */
+export async function getLegalDoc(kind: LegalDocKind): Promise<LegalDoc> {
+  if (USE_MOCK_EHR) {
     await delay(200);
-    return MOCK_LEGAL_DOCS[key];
+    return MOCK_CONSENT_DOCS.find((d) => d.kind === kind) ?? MOCK_MESSAGING_TERMS;
   }
-  const { data } = await apiClient.get<LegalDoc>(`/api/legal/${key}`);
-  return data;
-}
-
-/** Stores the signed records consent and legal agreement. */
-export async function signRecordsConsent() {
-  if (USE_MOCK) {
-    await delay(600);
-    return;
-  }
-  await apiClient.post('/api/onboarding/consent', { authorization: true, legal: true });
-}
-
-/** The record systems a patient can link. Only these two are offered in setup. */
-export async function getRecordSources(): Promise<RecordSource[]> {
-  if (USE_MOCK) return MOCK_SOURCES;
-  const { data } = await apiClient.get<RecordSource[]>('/api/records/sources');
-  return data;
-}
-
-/** Links a record system and returns the time of its first sync (ISO). */
-export async function connectSource(id: RecordSourceId): Promise<string> {
-  if (USE_MOCK) {
-    await delay(1400);
-    return new Date().toISOString();
-  }
-  const { data } = await apiClient.post<{ syncedAt: string }>(`/api/records/sources/${id}/connect`);
-  return data.syncedAt;
-}
-
-/** Stores how the patient allows Inlay to contact them. Signing this starts building the record. */
-export async function signContactConsent(choices: ContactChoices) {
-  if (USE_MOCK) {
-    await delay(600);
-    return;
-  }
-  await apiClient.post('/api/onboarding/contact-consent', choices);
+  return toLegalDoc(await patientLegalDocumentsRetrieve({ path: { kind } }));
 }
 
 /**
- * What the record build pulled from the patient's providers. In mock mode this is a fixed
- * sample and the screen paces the build itself; the real pull is asynchronous and can take
- * minutes, so the real version should be polled for its progress.
+ * "Agree and continue": sends back exactly the versions shown (id and fingerprint), with the phone
+ * as supporting proof. Throws ConsentOutdatedError when a newer version was published meanwhile.
  */
-export async function getRecordSummary(): Promise<RecordSummary> {
-  if (USE_MOCK) return MOCK_RECORD_SUMMARY;
-  const { data } = await apiClient.get<RecordSummary>('/api/records/summary');
-  return data;
+export async function acceptConsents(docs: LegalDoc[]) {
+  if (USE_MOCK_EHR) {
+    await delay(600);
+    finishMockStep('consent');
+    return;
+  }
+  try {
+    await patientConsentsCreate({
+      body: {
+        documents: docs.map((d) => ({ id: d.id, body_hash: d.bodyHash })),
+        device: deviceInfo(),
+      },
+    });
+  } catch (e) {
+    if (apiError(e)?.code === 'consent_outdated') throw new ConsentOutdatedError();
+    throw e;
+  }
+}
+
+// The mock patient's answer, kept for this app run.
+let mockChoices: ContactChoices | null = null;
+
+/** The saved "Updates about your care" answer; null before the first one. */
+export async function getContactChoices(): Promise<ContactChoices | null> {
+  if (USE_MOCK_EHR) {
+    await delay(200);
+    return mockChoices;
+  }
+  const saved: SavedChoice | null = await patientCommunicationConsentRetrieve();
+  return saved ? { text: saved.texts, call: saved.calls, email: saved.emails } : null;
+}
+
+/**
+ * Saves how Inlay may contact the patient. Texts need the messaging terms the patient was shown,
+ * so their current version goes with a yes to texts.
+ */
+export async function saveContactChoices(choices: ContactChoices) {
+  if (USE_MOCK_EHR) {
+    await delay(600);
+    mockChoices = choices;
+    finishMockStep('care_updates');
+    return;
+  }
+  const terms = choices.text ? await getLegalDoc('messaging_terms') : undefined;
+  await patientCommunicationConsentCreate({
+    body: {
+      texts: choices.text,
+      calls: choices.call,
+      emails: choices.email,
+      ...(terms ? { messaging_terms: { id: terms.id, body_hash: terms.bodyHash } } : {}),
+      device: deviceInfo(),
+    },
+  });
 }
 
 /** Saves the symptoms that bother the patient most, each rated 1 to 10 (ONB-12). */
@@ -93,5 +114,18 @@ export async function saveWhatMattersMost(symptoms: RatedSymptom[]) {
     await delay(600);
     return;
   }
+  // TODO: provisional path; not in the API schema yet.
   await apiClient.post('/api/onboarding/what-matters', { symptoms });
+}
+
+function toLegalDoc(doc: PendingDocument): LegalDoc {
+  return {
+    id: doc.id,
+    kind: doc.kind,
+    title: doc.title,
+    body: doc.body,
+    checkboxText: doc.checkbox_text,
+    bodyHash: doc.body_hash,
+    updated: doc.updated,
+  };
 }

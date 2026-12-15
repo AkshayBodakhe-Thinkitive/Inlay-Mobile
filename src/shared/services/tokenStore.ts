@@ -4,14 +4,13 @@ import * as SecureStore from 'expo-secure-store';
  * The signed-in patient's tokens, kept in the Keychain (iOS) / Keystore (Android) and never in
  * plain files. Only the auth service writes them; the API client reads the access token.
  * The web build uses tokenStore.web.ts.
- *
- * The 2FA device token is kept apart: it marks this phone as trusted for 7 days, so it
- * survives Log out and the next sign-in can skip the code.
  */
 
 const ACCESS = 'inlay.access';
 const REFRESH = 'inlay.refresh';
-const DEVICE = 'inlay.device';
+// Earlier builds kept a 2FA "trusted device" token here. Patients now enter the code at every
+// sign-in, so it is only ever deleted.
+const OLD_DEVICE = 'inlay.device';
 const TENANT = 'inlay.tenant';
 
 // Readable only on this device, and only after the phone has been unlocked once since boot.
@@ -50,16 +49,12 @@ export async function getTenant(): Promise<string | null> {
   return tenant;
 }
 
-/** Forgets the session's tokens and practice. The device token stays (see above). */
+/** Forgets the session's tokens and practice. */
 export async function clearTokens() {
   access = null;
   tenant = null;
-  await Promise.all([remove(ACCESS), remove(REFRESH), remove(TENANT)]);
+  await Promise.all([remove(ACCESS), remove(REFRESH), remove(TENANT), remove(OLD_DEVICE)]);
 }
-
-export const getDeviceToken = () => read(DEVICE);
-
-export const saveDeviceToken = (token: string) => SecureStore.setItemAsync(DEVICE, token, options);
 
 // A store that can't be read (rare: a restored backup on a new phone) counts as empty.
 async function read(key: string) {

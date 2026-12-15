@@ -2,18 +2,37 @@ import { onlineManager } from '@tanstack/react-query';
 import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { getBaseUrl } from '@/shared/config/environments';
-import { getTenant, saveTenant } from '@/shared/services/tokenStore';
+import { loadApiServer, saveApiServer } from '@/shared/services/apiServerSetting';
+import { clearTokens, getTenant, saveTenant } from '@/shared/services/tokenStore';
 
 import { client as generatedClient } from './generated/.kubb/client';
+import { isConsentRequired, reportConsentRequired } from './consentGate';
 import { userProfileRetrieve } from './generated/clients/userProfileRetrieve';
 import { getFreshAccessToken, refreshAccessToken } from './tokenRefresh';
 
 /** The one axios instance. Services call it only when mock mode is off. */
 export const apiClient = create({
-  baseURL: getBaseUrl(),
+  // A base URL typed in for testing (setApiServer) wins over the environment's.
+  baseURL: loadApiServer() ?? getBaseUrl(),
   timeout: 10_000,
   headers: { 'Content-Type': 'application/json' },
 });
+
+/** The backend the app talks to now, and the environment's own (.env) one. */
+export function getApiServer() {
+  return { current: apiClient.defaults.baseURL ?? getBaseUrl(), fallback: getBaseUrl() };
+}
+
+/**
+ * TESTING ONLY (ENABLE_SERVER_SWITCH): points every call at another backend from now on, and on
+ * later launches; null goes back to the environment's URL. Any saved sign-in is forgotten: its
+ * tokens and practice belong to the old server.
+ */
+export async function setApiServer(url: string | null) {
+  saveApiServer(url);
+  apiClient.defaults.baseURL = url ?? getBaseUrl();
+  await clearTokens();
+}
 
 /*
  * The generated backend client (src/shared/api/generated, made by `yarn generate:api`) sends
@@ -95,12 +114,17 @@ apiClient.interceptors.response.use(
     // Any answer from the server proves the phone is online, whatever the network events said.
     if (!onlineManager.isOnline()) onlineManager.setOnline(true);
     if (response.status === 401) return (await retryWithFreshToken(response.config)) ?? response;
+    // A legal document changed: RootNavigator opens the consent screen. The call still fails.
+    if (isConsentRequired(response.status, response.data)) reportConsentRequired();
     return response;
   },
   async (error: unknown) => {
     if (isAxiosError(error) && error.response?.status === 401) {
       const retried = await retryWithFreshToken(error.config);
       if (retried) return retried;
+    }
+    if (isAxiosError(error) && isConsentRequired(error.response?.status, error.response?.data)) {
+      reportConsentRequired();
     }
     throw error;
   },

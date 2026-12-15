@@ -57,6 +57,12 @@ export type PracticePatientsListQuery = {
    * @type string | undefined
    */
   status?: PracticePatientsListStatusEnumKey;
+  /**
+   * @description Only patients whose EHR sync failed or needs a reconnect
+   * @default false
+   * @type boolean | undefined
+   */
+  sync_failed?: boolean;
 }
 
 export type PracticePatientsListStatus200 = PaginatedPatientListList

@@ -47,6 +47,11 @@ export function usePrefetchProfile() {
   usePrefetchQuery(connectionsQuery);
 }
 
+/** The patient's photo for Home's header (null shows initials). Shares Profile's account data. */
+export function usePatientPhoto() {
+  return useQuery(meQuery).data?.photoUrl ?? null;
+}
+
 /** "2026-11-23T10:20:00Z" → "Nov 23" this year, "Nov 23, 2025" before it. */
 export function shortDate(iso: string, now = new Date()) {
   const d = new Date(iso);

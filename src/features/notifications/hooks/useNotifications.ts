@@ -33,6 +33,15 @@ export function useNotifications(now = new Date()) {
 }
 
 /**
+ * The bell's number on Home: the inbox's unread count. It shares the feed's query, so reading a
+ * notification updates the bell at once.
+ */
+export function useUnreadNotifications() {
+  const { data } = useQuery({ queryKey: KEY, queryFn: getNotifications });
+  return data?.unreadCount ?? 0;
+}
+
+/**
  * Marking read: the card turns read at once (the feed is updated in place), then the feed and
  * Home's bell are fetched again. A failure puts the server's state back.
  */

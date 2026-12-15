@@ -1,3 +1,5 @@
+import type { AccountStatus } from '@/shared/types/account';
+
 export type ActivationRequest = {
   email: string;
   dateOfBirth: string; // MM/DD/YYYY
@@ -8,13 +10,16 @@ export type ActivationRequest = {
 export type ActivationResult =
   /** A new patient: create a password, sending this token with it. */
   | { next: 'createPassword'; activationToken: string }
-  /** The invitation belongs to a login that already exists: sign in with its password. */
-  | { next: 'signIn' };
+  /**
+   * The invitation belongs to a login that already exists (e.g. from another practice): the
+   * server signed the patient in. `status` says where they belong (setup step, consent or Home).
+   */
+  | { next: 'done'; status: AccountStatus };
 
-/** Where a correct email and password lead. */
+/** Where a password leads. */
 export type SignInResult =
-  /** Signed in (this phone is trusted, so no code was needed). */
-  | { next: 'done' }
+  /** Signed in (Create password needs no code: the invitation code proved the email). */
+  | { next: 'done'; status: AccountStatus }
   /** A code was emailed: enter it on the 2FA screen, sending this token with it. */
   | { next: 'code'; mfaToken: string };
 

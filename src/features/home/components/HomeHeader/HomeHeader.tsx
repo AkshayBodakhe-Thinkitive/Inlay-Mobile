@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconBellOutline } from '@/shared/components/Icons/Icons';
@@ -9,8 +10,10 @@ import { Type } from '@/shared/constants/typography';
 type Props = {
   /** The name to greet by. */
   name: string;
-  /** Shown in the circle until the patient has a photo (no photo API yet). */
+  /** Shown in the circle when there's no photo, or its link has expired. */
   initials: string;
+  /** The patient's photo (a signed link), or null. */
+  photoUrl?: string | null;
   unread: number;
   onProfile?: () => void;
   onNotifications?: () => void;
@@ -22,9 +25,11 @@ export function greetingFor(now: Date = new Date()) {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-/** The white bar on top of Home: the patient's initials, a greeting by the hour, and the bell. */
-export default function HomeHeader({ name, initials, unread, onProfile, onNotifications }: Props) {
+/** The white bar on top of Home: the patient's photo or initials, a greeting by the hour, and the bell. */
+export default function HomeHeader({ name, initials, photoUrl, unread, onProfile, onNotifications }: Props) {
   const insets = useSafeAreaInsets();
+  const [broken, setBroken] = useState<string | null>(null);
+  const photo = photoUrl && photoUrl !== broken ? photoUrl : null;
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -35,7 +40,16 @@ export default function HomeHeader({ name, initials, unread, onProfile, onNotifi
           accessibilityLabel="Your profile"
           hitSlop={4}
           style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}>
-          <Text style={styles.initials}>{initials}</Text>
+          {photo ? (
+            <Image
+              source={{ uri: photo }}
+              style={styles.photo}
+              onError={() => setBroken(photo)}
+              accessibilityIgnoresInvertColors
+            />
+          ) : (
+            <Text style={styles.initials}>{initials}</Text>
+          )}
         </Pressable>
         <View style={styles.names}>
           <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
@@ -89,6 +103,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  photo: { width: '100%', height: '100%' },
   initials: { fontFamily: FontFamily.semibold, fontSize: 15, lineHeight: 20, color: Colors.inkPrimary },
   // minWidth 0 lets a longer greeting wrap instead of pushing the bell off.
   names: { flex: 1, minWidth: 0, gap: 2 },

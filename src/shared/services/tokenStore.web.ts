@@ -5,7 +5,6 @@
 
 let access: string | null = null;
 let refresh: string | null = null;
-let device: string | null = null;
 let tenant: string | null = null;
 
 export async function saveTokens(tokens: { access: string; refresh: string }) {
@@ -33,12 +32,4 @@ export async function clearTokens() {
   access = null;
   refresh = null;
   tenant = null;
-}
-
-export async function getDeviceToken() {
-  return device;
-}
-
-export async function saveDeviceToken(token: string) {
-  device = token;
 }

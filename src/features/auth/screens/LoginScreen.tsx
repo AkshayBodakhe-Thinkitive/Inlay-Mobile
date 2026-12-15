@@ -8,15 +8,14 @@ import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import TextButton from '@/shared/components/TextButton/TextButton';
 import TextInput, { type AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import type { AuthScreenProps } from '@/navigation/types';
+import type { AccountStatus } from '@/shared/types/account';
 
 import { useSignIn } from '../hooks/useSignIn';
 
-type Props = AuthScreenProps<'Login'> & { onSignIn: () => void };
+type Props = AuthScreenProps<'Login'> & { onSignIn: (status: AccountStatus) => void };
 
 export default function LoginScreen({ navigation, route, onSignIn }: Props) {
   const passwordRef = useRef<AppTextInputRef>(null);
-  // Opened from Activate for an account that's already active: the email is filled in.
-  const created = route.params?.created === true;
   // Back from Reset password: say so once ("Password changed"), until the toast has shown.
   const changedAt = route.params?.passwordChangedAt;
   const [noticeShownFor, setNoticeShownFor] = useState<number>();
@@ -29,7 +28,7 @@ export default function LoginScreen({ navigation, route, onSignIn }: Props) {
 
   return (
     <AuthScreen
-      title={created ? 'Sign in' : 'Welcome back'}
+      title="Welcome back"
       error={form.formError}
       onErrorHide={form.clearFormError}
       notice={notice}

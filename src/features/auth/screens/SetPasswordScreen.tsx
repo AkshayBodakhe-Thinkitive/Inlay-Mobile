@@ -6,10 +6,11 @@ import Button from '@/shared/components/Button/Button';
 import PasswordInput from '@/shared/components/PasswordInput/PasswordInput';
 import type { AppTextInputRef } from '@/shared/components/TextInput/TextInput';
 import type { AuthScreenProps } from '@/navigation/types';
+import type { AccountStatus } from '@/shared/types/account';
 
 import { useSetPassword } from '../hooks/useSetPassword';
 
-type Props = AuthScreenProps<'SetPassword'> & { onSignIn: () => void };
+type Props = AuthScreenProps<'SetPassword'> & { onSignIn: (status: AccountStatus) => void };
 
 export default function SetPasswordScreen({ navigation, route, onSignIn }: Props) {
   const confirmRef = useRef<AppTextInputRef>(null);
@@ -19,7 +20,7 @@ export default function SetPasswordScreen({ navigation, route, onSignIn }: Props
   // first-time setup. If the backend asks for a 2FA code first, that comes in between.
   const form = useSetPassword(activationToken, {
     onSignedIn: onSignIn,
-    onCode: (mfaToken) => navigation.navigate('TwoFactor', { mfaToken, email, firstTime: true }),
+    onCode: (mfaToken) => navigation.navigate('TwoFactor', { mfaToken, email }),
   });
 
   return (

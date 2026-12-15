@@ -1,6 +1,6 @@
 # Milestone 1: API reference for the backend team
 
-What the Inlay Health mobile app needs from the backend for Milestone 1: **52 endpoints** covering the 31 Milestone 1 stories. Written 2026-12-04. It is a **proposal from the app side**: the backend team confirms or changes each endpoint, and the app adapts.
+What the Inlay Health mobile app needs from the backend for Milestone 1: **55 endpoints** covering the 31 Milestone 1 stories. Written 2026-12-04. It is a **proposal from the app side**: the backend team confirms or changes each endpoint, and the app adapts.
 
 Related files:
 
@@ -89,36 +89,39 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | [AUTH-03](#auth-03--post-apiv1authpatientsign-in) | POST | `/api/v1/auth/patient/sign-in/` | Sign in | 373 |
 | [AUTH-04](#auth-04--post-apiv1authtwo-factorverify) | POST | `/api/v1/auth/two-factor/verify/` | Verify the 2FA code | 373 |
 | [AUTH-05](#auth-05--post-apiv1authtwo-factorcode) | POST | `/api/v1/auth/two-factor/code/` | Send a new 2FA code | 373 |
-| [AUTH-06](#auth-06--post-apiauthtokenrefresh) | POST | `/api/auth/token/refresh` | Refresh the session | 373 |
+| [AUTH-06](#auth-06--post-apiv1authtokenrefresh) | POST | `/api/v1/auth/token/refresh/` | Refresh the session | 373 |
 | [AUTH-07](#auth-07--post-apiv1authforgot-password) | POST | `/api/v1/auth/forgot-password/` | Start a password reset | 377 |
 | [AUTH-08](#auth-08--post-apiv1authreset-password) | POST | `/api/v1/auth/reset-password/` | Set a new password with the reset code | 377 |
 | [AUTH-09](#auth-09--post-apiv1authlogout) | POST | `/api/v1/auth/logout/` | Log out | 378 |
-| [AUTH-10](#auth-10--post-apimepassword) | POST | `/api/me/password` | Change password | 482 |
-| [ONB-01](#onb-01--get-apionboardingstate) | GET | `/api/onboarding/state` | Where setup left off | 375 |
+| [AUTH-10](#auth-10--post-apiv1authchange-password) | POST | `/api/v1/auth/change-password/` | Change password | 482 |
+| [ONB-01](#onb-01--get-apiv1userprofile) | GET | `/api/v1/user/profile/` | Where setup left off | 375, 379 |
 | [ONB-02](#onb-02--get-apiv1patientme) | GET | `/api/v1/patient/me/` | The patient's details | 372, 375 |
 | [ONB-03](#onb-03--post-apiv1patientmeconfirmation) | POST | `/api/v1/patient/me/confirmation/` | Confirm "Is this you?" | 372, 375 |
-| [ONB-04](#onb-04--get-apilegalkey) | GET | `/api/legal/{key}` | A legal document | 379, 410 |
-| [ONB-05](#onb-05--get-apionboardingrecord-types) | GET | `/api/onboarding/record-types` | What we collect | 379 |
-| [ONB-06](#onb-06--post-apionboardingconsent) | POST | `/api/onboarding/consent` | Sign the records consent | 379, 380 |
-| [ONB-07](#onb-07--get-apirecordssources) | GET | `/api/records/sources` | Record systems | 375 |
-| [ONB-08](#onb-08--post-apirecordssourcesidconnect) | POST | `/api/records/sources/{id}/connect` | Link a record system | 375 |
-| [ONB-09](#onb-09--post-apionboardingcontact-consent) | POST | `/api/onboarding/contact-consent` | Contact choices | 410, 375 |
-| [ONB-10](#onb-10--get-apirecordsbuild) | GET | `/api/records/build` | Record build progress | 376 |
-| [ONB-11](#onb-11--get-apirecordssummary) | GET | `/api/records/summary` | What the record contains | 376 |
+| [ONB-04](#onb-04--get-apiv1patientlegal-documentskind) | GET | `/api/v1/patient/legal-documents/{kind}/` | A legal document | 410 |
+| [ONB-05](#onb-05--get-apiv1patientconsentspending) | GET | `/api/v1/patient/consents/pending/` | Documents to accept | 379 |
+| [ONB-06](#onb-06--post-apiv1patientconsents) | POST | `/api/v1/patient/consents/` | Accept the legal documents | 379, 380 |
+| [ONB-07](#onb-07--get-apiv1patientehrsystems) | GET | `/api/v1/patient/ehr/systems/` | Record systems | 375 |
+| [ONB-08](#onb-08--post-apiv1patientehrconnections) | POST | `/api/v1/patient/ehr/connections/` | Connect a hospital | 375 |
+| [ONB-09](#onb-09--post-apiv1patientcommunication-consent) | POST | `/api/v1/patient/communication-consent/` | Contact choices | 410, 375 |
+| [ONB-10](#onb-10--get-apiv1patientehrrecord-sync) | GET | `/api/v1/patient/ehr/record-sync/` | Building the record | 376 |
+| [ONB-11](#onb-11--get-apiv1patientehrsystemssystem_idhospitals) | GET | `/api/v1/patient/ehr/systems/{system_id}/hospitals/` | Find a hospital | 375 |
 | [ONB-12](#onb-12--post-apionboardingwhat-matters) | POST | `/api/onboarding/what-matters` | What matters most | 671 |
-| [ONB-13](#onb-13--post-apionboardingcomplete) | POST | `/api/onboarding/complete` | Finish setup | 376, 671 |
+| [ONB-13](#onb-13--get-apiv1patientehrconnectionsconnection_id) | GET | `/api/v1/patient/ehr/connections/{connection_id}/` | A connection's status | 375 |
+| [ONB-14](#onb-14--post-apiv1patientehrconnectionsconnection_idlogin) | POST | `/api/v1/patient/ehr/connections/{connection_id}/login/` | A new login link | 375, 483 |
+| [ONB-15](#onb-15--get-apiv1patientehrconnections) | GET | `/api/v1/patient/ehr/connections/` | The patient's connections | 375, 483 |
+| [ONB-16](#onb-16--get-apiv1patientcommunication-consent) | GET | `/api/v1/patient/communication-consent/` | Saved contact choices | 410 |
 | [CON-01](#con-01--get-apimeconsent) | GET | `/api/me/consent` | Sharing status | 380, 483 |
 | [CON-02](#con-02--post-apimeconsentwithdraw) | POST | `/api/me/consent/withdraw` | Withdraw consent | 380 |
 | [ME-01](#me-01--get-apime) | GET | `/api/me` | The patient's account state | 422, 423, 483 |
 | [ME-02](#me-02--get-apiv1patientcare-team) | GET | `/api/v1/patient/care-team/` | Doctor and practice | 484 |
-| [ME-03](#me-03--get-apimeconnections) | GET | `/api/me/connections` | Connected sources | 483 |
+| [ME-03](#me-03--get-apiv1patientehrconnections) | GET | `/api/v1/patient/ehr/connections/` | Connected sources | 483 |
 | [ME-04](#me-04--post-apimerecord-export) | POST | `/api/me/record-export` | Download my record | 483 |
 | [HOME-01](#home-01--get-apihome) | GET | `/api/home` | Home dashboard | 422, 427, 428, 429 |
 | [APPT-01](#appt-01--get-apiappointmentsupcoming) | GET | `/api/appointments/upcoming` | Upcoming appointments | 427 |
 | [APPT-02](#appt-02--get-apiappointmentsid) | GET | `/api/appointments/{id}` | One appointment | 427 |
-| [NOT-01](#not-01--get-apinotifications) | GET | `/api/notifications` | Notifications feed | 429 |
-| [NOT-02](#not-02--post-apinotificationsidread) | POST | `/api/notifications/{id}/read` | Mark one read | 429 |
-| [NOT-03](#not-03--post-apinotificationsread-all) | POST | `/api/notifications/read-all` | Mark all read | 429 |
+| [NOT-01](#not-01--get-apiv1patientnotifications) | GET | `/api/v1/patient/notifications/` | Notifications feed | 429, 422 |
+| [NOT-02](#not-02--post-apiv1patientnotificationsnotification_idread) | POST | `/api/v1/patient/notifications/{notification_id}/read/` | Mark one read | 429 |
+| [NOT-03](#not-03--post-apiv1patientnotificationsread-all) | POST | `/api/v1/patient/notifications/read-all/` | Mark all read | 429 |
 | [NOT-04](#not-04--post-apimepush-tokens) | POST | `/api/me/push-tokens` | Register for push | 376, 429 |
 | [REC-01](#rec-01--get-apirecordtimeline) | GET | `/api/record/timeline` | Chronological record | 452 |
 | [REC-02](#rec-02--get-apirecordbiomarkers) | GET | `/api/record/biomarkers` | Biomarker tracker | 453 |
@@ -147,16 +150,16 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | INLAY-372 | Identity verification | AUTH-01, ONB-02, ONB-03 |
 | INLAY-373 | 2FA / login | AUTH-03, AUTH-04, AUTH-05, AUTH-06 |
 | INLAY-374 | Create Password | AUTH-02 |
-| INLAY-375 | First-Time Setup | ONB-01, ONB-02, ONB-03, ONB-07, ONB-08, ONB-09 |
-| INLAY-376 | Record Building & Ready | ONB-10, ONB-11, ONB-13, NOT-04 |
+| INLAY-375 | First-Time Setup | ONB-01, ONB-02, ONB-03, ONB-07, ONB-08, ONB-09, ONB-11, ONB-13, ONB-14, ONB-15 |
+| INLAY-376 | Record Building & Ready | ONB-10, NOT-04 |
 | INLAY-377 | Forgot Password | AUTH-07, AUTH-08 |
 | INLAY-378 | Log Out | AUTH-09 |
-| INLAY-379 | Sign consent | ONB-04, ONB-05, ONB-06 |
+| INLAY-379 | Sign consent | ONB-01, ONB-05, ONB-06 |
 | INLAY-380 | Withdraw consent | ONB-06, CON-01, CON-02 |
-| INLAY-410 | Updates About Your Care | ONB-04, ONB-09 |
+| INLAY-410 | Updates About Your Care | ONB-04, ONB-09, ONB-16 |
 | INLAY-411 | Connect device (Terra) | DEV-01, DEV-02 |
 | INLAY-412 | Connection status | DEV-03, DEV-04 |
-| INLAY-422 | Home Header | ME-01, HOME-01 |
+| INLAY-422 | Home Header | ME-01, HOME-01, NOT-01 |
 | INLAY-423 | Bottom Navigation | ME-01 |
 | INLAY-427 | Upcoming Appointments | HOME-01, APPT-01, APPT-02 |
 | INLAY-428 | Your Medicines | HOME-01, MED-01 |
@@ -168,9 +171,9 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | INLAY-456 | Record Sections | REC-05, REC-06 |
 | INLAY-457 | Medicines | MED-01, MED-02, MED-03 |
 | INLAY-482 | Change password | AUTH-10 |
-| INLAY-483 | Profile & connections | CON-01, ME-01, ME-03, ME-04 |
+| INLAY-483 | Profile & connections | ONB-14, ONB-15, CON-01, ME-01, ME-03, ME-04 |
 | INLAY-484 | Your Doctor & Practice | ME-02 |
-| INLAY-671 | Record Building & Ready | ONB-12, ONB-13 |
+| INLAY-671 | Record Building & Ready | ONB-12 |
 
 ## 5. Endpoints
 
@@ -271,8 +274,8 @@ Step 1 of activation. Checks the email, date of birth and the 6-digit code from 
 
 | Field | Type | Notes |
 |---|---|---|
-| status | string | `password_setup_required` for a new patient. Anything else means the login already exists: the app opens Sign in. |
-| activation_token | string | Sent to AUTH-02 with the new password. |
+| status | "password_setup_required" \| "authenticated" | `password_setup_required` for a new patient: Create your password (AUTH-02). `authenticated`: the person already has an Inlay login (e.g. from another practice), so they are signed in here, with the same body as AUTH-02 (tokens, `user`, `pending_consents`, `onboarding`), and the app opens where ONB-01's rules say. |
+| activation_token | string | With `password_setup_required`. Kept in memory only and sent to AUTH-02 with the new password. |
 
 **Errors**
 
@@ -319,13 +322,32 @@ Step 2 of activation. Saves the patient's first password, which activates the ac
 {
   "status": "authenticated",
   "access": "eyJhbGciOi...",
-  "refresh": "eyJhbGciOi..."
+  "refresh": "eyJhbGciOi...",
+  "user": {
+    "id": "usr_7c1...",
+    "email": "olivia.bennett@example.com",
+    "organization_id": "org_harborview"
+  },
+  "pending_consents": [],
+  "onboarding": {
+    "step": "confirm_details",
+    "done": false,
+    "steps": [
+      {
+        "code": "confirm_details",
+        "done": false
+      }
+    ]
+  }
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| (AuthResult) |  | Same shape as AUTH-03. `authenticated`: the app keeps the tokens and opens first-time setup. `mfa_required`: the 2FA screen (AUTH-04) first, then setup. |
+| status | "authenticated" | Signed in. No email code: the invitation code already proved the email. |
+| access / refresh | string | Kept in the Keychain / Keystore. |
+| user.organization_id | string | Kept with the tokens and sent as the `Tenant-Name` header on every `/patient/...` call. |
+| pending_consents / onboarding | object | Where the patient goes next: see ONB-01. A new patient gets `onboarding.step: confirm_details` (Is this you?). |
 
 **Errors**
 
@@ -344,7 +366,7 @@ Step 2 of activation. Saves the patient's first password, which activates the ac
 - **Auth:** None (public)
 - **Screens:** Sign in (Welcome back)
 
-Checks email and password. Returns the next step: an emailed 2FA code, or tokens when this phone is trusted.
+Checks email and password. A patient always gets `mfa_required`: a 6-digit code is emailed and checked by AUTH-04, at every password sign-in.
 
 **Used for:** Sign in (Welcome back): the **Sign in** button.
 
@@ -354,8 +376,7 @@ Checks email and password. Returns the next step: an emailed 2FA code, or tokens
 {
   "email": "olivia.bennett@example.com",
   "password": "Correct-horse-battery-9!",
-  "remember_me": true,
-  "device_token": "dt_51a..."
+  "remember_me": true
 }
 ```
 
@@ -364,8 +385,7 @@ Checks email and password. Returns the next step: an emailed 2FA code, or tokens
 | email | string | yes |  |
 | password | string | yes |  |
 | remember_me | boolean | no | The app always sends `true`: a phone stays signed in until Log out. |
-| device_token | string | no | From an earlier AUTH-04 on this phone. Skips 2FA for 7 days. |
-| organization_id | string | no | Only signs in at that practice. The app doesn't send it. |
+| organization_id | string | no | Only signs in at that practice. The patient app doesn't send it. |
 
 **Response `200`**
 
@@ -395,7 +415,8 @@ Checks email and password. Returns the next step: an emailed 2FA code, or tokens
 
 **Notes**
 
-- **Open question:** the response doesn't say whether the patient finished first-time setup. The app opens setup only after activation (AUTH-02); a sign-in goes to Home, so a patient who quit setup half way never returns to it.
+- Patients never get a "trust this device" option, so the app sends no `device_token`.
+- The signed-in answer (AUTH-04) carries `onboarding` and `pending_consents`, so a patient who quit setup half way returns to the right step (ONB-01).
 
 ### AUTH-04 · POST `/api/v1/auth/two-factor/verify/`
 
@@ -430,14 +451,25 @@ Completes a sign-in that asked for a 2FA code.
   "status": "authenticated",
   "access": "eyJhbGciOi...",
   "refresh": "eyJhbGciOi...",
-  "device_token": "dt_51a..."
+  "user": {
+    "id": "usr_7c1...",
+    "email": "olivia.bennett@example.com",
+    "organization_id": "org_harborview"
+  },
+  "pending_consents": [],
+  "onboarding": {
+    "step": null,
+    "done": true,
+    "steps": []
+  }
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
 | access / refresh | string | Kept in the Keychain / Keystore. |
-| device_token | string | Kept on the phone (even after Log out) and sent with the next AUTH-03 to skip 2FA for 7 days. |
+| user.organization_id | string | Sent as the `Tenant-Name` header on every `/patient/...` call. |
+| pending_consents / onboarding | object | Where the patient goes next: the setup step, the consent screen, or Home (ONB-01). |
 
 **Errors**
 
@@ -490,7 +522,7 @@ Emails another code for the same sign-in.
 | 401 | session_expired | The step expired. The patient goes back to Sign in. |
 | 429 | throttled |  |
 
-### AUTH-06 · POST `/api/auth/token/refresh`
+### AUTH-06 · POST `/api/v1/auth/token/refresh/`
 
 **Refresh the session**
 
@@ -498,49 +530,46 @@ Emails another code for the same sign-in.
 - **Auth:** Refresh token in the body
 - **Screens:** App start and session (no screen), Sign in (Welcome back), Session expired
 
-Swaps a refresh token for a new access token. Also the call behind **Sign in with Face ID**: the app keeps the refresh token behind the phone's biometric lock and uses it here.
+Swaps a refresh token for a new access token.
 
-**Used for:** No screen: the app calls it when an access token expires, and when Face ID unlocks the app.
+**Used for:** No screen: the app calls it before a call when the access token expires within 30 seconds, and once after an unexpected 401 (then replays the call). Calls made together share one refresh.
 
 **Request body**
 
 ```json
 {
-  "refreshToken": "rt_9f2c1d...",
-  "deviceId": "6F1C2A9E-..."
+  "refresh": "eyJhbGciOi..."
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| refreshToken | string | yes |  |
-| deviceId | string | yes | Must match the device the token was issued to. |
+| refresh | string | yes | The refresh token from sign-in. |
 
 **Response `200`**
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-  "refreshToken": "rt_9f2c1d...",
-  "expiresIn": 900,
-  "tokenType": "Bearer"
+  "access": "eyJhbGciOi...",
+  "refresh": "eyJhbGciOi..."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| refreshToken | string | A **new** refresh token. The old one stops working (rotation). |
+| access | string | The new access token. |
+| refresh | string | A new refresh token when the server rotates it; the app keeps the old one otherwise. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 401 | SESSION_EXPIRED | Refresh token expired, revoked or reused. The app shows Session expired and goes to Sign in. |
+| 401 | session_expired | Refresh token expired or revoked. The app shows Session expired and goes to Sign in. |
 
 **Notes**
 
 - **Idle timeout:** the spec signs a patient out after 15 minutes with no taps. The app enforces it on the phone; the backend should also expire the session after 15 minutes without an authenticated call.
-- **Face ID** needs no other endpoint: it only unlocks the stored refresh token on the phone.
+- **Face ID** needs no endpoint: it only unlocks the app on the phone.
 
 ### AUTH-07 · POST `/api/v1/auth/forgot-password/`
 
@@ -659,7 +688,7 @@ Ends the session on the server. The refresh token proves the session, so an expi
 
 - The app clears its stored tokens first and makes this call after, so a log out never gets stuck offline. The 2FA device token stays on the phone.
 
-### AUTH-10 · POST `/api/me/password`
+### AUTH-10 · POST `/api/v1/auth/change-password/`
 
 **Change password**
 
@@ -667,7 +696,7 @@ Ends the session on the server. The refresh token proves the session, so an expi
 - **Auth:** Bearer access token
 - **Screens:** Profile
 
-Changes the password for a signed-in patient.
+Changes the password for a signed-in patient. The session is re-checked and a fresh one is returned.
 
 **Used for:** Profile → Change password sheet.
 
@@ -675,63 +704,115 @@ Changes the password for a signed-in patient.
 
 ```json
 {
-  "currentPassword": "Correct-horse-battery-9!",
-  "newPassword": "A-new-Passphrase-42!"
+  "current_password": "Correct-horse-battery-9!",
+  "new_password": "A-new-Passphrase-42!"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| currentPassword | string | yes |  |
-| newPassword | string | yes | Same rules as AUTH-02. Must differ from the current one. |
-
-**Response `204`:** no body.
-
-**Errors**
-
-| Status | Code | When |
-|---|---|---|
-| 422 | INVALID_CURRENT_PASSWORD |  |
-| 422 | WEAK_PASSWORD |  |
-| 422 | SAME_PASSWORD | New equals current. |
-
-**Notes**
-
-- Revoke the refresh tokens of the patient's other devices. Keep this device signed in.
-
-## First-time setup
-
-### ONB-01 · GET `/api/onboarding/state`
-
-**Where setup left off**
-
-- **Stories:** INLAY-375
-- **Auth:** Bearer access token
-- **Screens:** App start and session (no screen)
-
-Tells the app which setup step to open, so a patient who quit part-way reopens where they stopped.
-
-**Used for:** No screen: the app calls it after sign-in (AUTH-03 also returns `onboardingStep`) and on every cold start during setup.
+| current_password | string | yes |  |
+| new_password | string | yes | Same rules as AUTH-02. Must differ from the current one. |
 
 **Response `200`**
 
 ```json
 {
-  "step": "consent",
-  "completedSteps": [
-    "about"
-  ]
+  "access": "eyJhbGciOi...",
+  "refresh": "eyJhbGciOi..."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| step | string | `about` → `consent` → `connect` → `contact` → `yourWhy` → `life` → `records` → `done`. |
-| completedSteps | string[] | Steps already finished. |
+| access / refresh | string | The new session. The app keeps it, so this phone stays signed in. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 4xx | wrong_password | The current password is wrong: shown under Current password. |
+| 4xx | same_password | New equals current: shown under New password. |
+| 400 | validation_error | A password rule (`errors[].field` is `new_password`): shown under New password. |
+| 401 | not_authenticated | No access token. |
 
 **Notes**
 
-- The step advances on the server when the matching call succeeds (ONB-03, ONB-06, ONB-08/ONB-09, ONB-12, ONB-13). The app never sets it directly.
+- **Schema fix needed:** the schema lists no security for this endpoint, but it answers 401 without a token. The app sends the access token anyway.
+- Revoke the refresh tokens of the patient's other devices. Keep this device signed in (the new tokens).
+
+## First-time setup
+
+### ONB-01 · GET `/api/v1/user/profile/`
+
+**Where setup left off**
+
+- **Stories:** INLAY-375, INLAY-379
+- **Auth:** Bearer access token
+- **Screens:** App start and session (no screen)
+
+The signed-in user, with the same `onboarding` and `pending_consents` as the sign-in answer. The app uses those two to decide where a signed-in patient belongs.
+
+**Used for:** No screen: every sign-in answer (AUTH-01 / AUTH-02 / AUTH-04) carries the two fields, and the app calls this on every cold start while signed in.
+
+**Response `200`**
+
+```json
+{
+  "pending_consents": [
+    {
+      "id": "ld_31a...",
+      "kind": "privacy_policy",
+      "title": "Privacy Policy",
+      "version": 3,
+      "updated": true
+    }
+  ],
+  "onboarding": {
+    "step": "connect_records",
+    "done": false,
+    "steps": [
+      {
+        "code": "confirm_details",
+        "done": true
+      },
+      {
+        "code": "consent",
+        "done": true
+      },
+      {
+        "code": "connect_records",
+        "done": false
+      },
+      {
+        "code": "care_updates",
+        "done": false
+      },
+      {
+        "code": "building_record",
+        "done": false
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| onboarding.done | boolean | `false`: open the screen for `onboarding.step`. `true`: setup is finished for good. |
+| onboarding.step | string \| null | `confirm_details` (Is this you?) → `consent` → `connect_records` → `care_updates` → `building_record`. The backend works it out from what exists, so a killed app resumes in the right place. |
+| pending_consents[] | object[] | With `done: true` and a non-empty list: only the consent screen (ONB-05), then Home. `updated: true` → "We updated our privacy policy". |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | token_not_valid | Refreshed once (AUTH-06); a refused refresh shows Session expired. |
+
+**Notes**
+
+- Offline on a cold start, the app falls back to the last screen it saved (Home, or setup from the top).
+- Any `/patient/...` call can answer 403 `consent_required` when a new document version is published: the app then shows the consent screen over Home.
 
 ### ONB-02 · GET `/api/v1/patient/me/`
 
@@ -794,7 +875,7 @@ The details the patient's clinic holds. Read-only. The app loads it once after s
 
 **Notes**
 
-- No way to correct the details in the app (spec).
+- No way to correct the details in the app (spec). Works before the consents are accepted.
 - The app adds `Tenant-Name` itself: the generated client sends only the token. Sign-in saves the practice; an older session looks it up once from `GET /api/v1/user/profile/` (`practice.organization_id`).
 
 ### ONB-03 · POST `/api/v1/patient/me/confirmation/`
@@ -805,7 +886,7 @@ The details the patient's clinic holds. Read-only. The app loads it once after s
 - **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Is this you?
 
-Records that the patient confirmed the details are theirs.
+Records that the patient confirmed the details are theirs. Completes the `confirm_details` step.
 
 **Used for:** Is this you?: the **Continue** button (shows a busy state while saving), then the consent screen.
 
@@ -831,261 +912,295 @@ Records that the patient confirmed the details are theirs.
 
 - Request body: none.
 
-### ONB-04 · GET `/api/legal/{key}`
+### ONB-04 · GET `/api/v1/patient/legal-documents/{kind}/`
 
 **A legal document**
 
-- **Stories:** INLAY-379, INLAY-410
-- **Auth:** Bearer access token
-- **Screens:** Connect your health records (consent), Updates about your care
+- **Stories:** INLAY-410
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Updates about your care
 
-The text of one document, shown in a bottom sheet. Reading is never required.
+One document's current version. The app uses it for the messaging terms, which go with a yes to texts (ONB-09).
 
-**Used for:** Consent and Updates about your care: the links **Read the authorization**, **privacy policy**, **terms of service**, **lab request terms** and **Messaging terms**.
+**Used for:** Updates about your care: the **Messaging terms** link (a bottom sheet). The consent screen's documents come with their text from ONB-05.
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| key (path) | string | One of `authorization`, `privacy`, `terms`, `labRequest`, `messaging`. |
+| kind (path) | string | `ehr_authorization`, `privacy_policy`, `terms_of_service`, `lab_request_terms` or `messaging_terms`. |
 
 **Response `200`**
 
 ```json
 {
-  "key": "privacy",
-  "title": "Privacy policy",
-  "version": "2026-10-01",
+  "id": "ld_31a...",
+  "kind": "messaging_terms",
+  "version": 2,
+  "title": "Messaging Terms",
   "body": "…",
-  "publishedAt": "2026-10-01T00:00:00Z"
+  "checkbox_text": "Inlay can text me about my care.",
+  "body_hash": "9f2c…",
+  "updated": false
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| version | string | Stored with the signed consent (ONB-06) so each signature points at the exact text. |
-| body | string | Plain text with simple paragraphs. No HTML. |
+| id / body_hash | string | Sent back as `messaging_terms` with ONB-09 when texts are on. |
+| body | string | Plain text, line breaks kept. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND | Unknown key. |
+| 404 | not_found | Unknown kind, or none published. |
 
 **Notes**
 
 - Today the text is placeholder. Counsel-approved wording is needed before release.
 
-### ONB-05 · GET `/api/onboarding/record-types`
+### ONB-05 · GET `/api/v1/patient/consents/pending/`
 
-**What we collect**
+**Documents to accept**
 
 - **Stories:** INLAY-379
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Connect your health records (consent)
 
-The kinds of record Inlay collects, for the "What we collect" line and its **See all** sheet.
+The legal documents the patient still has to accept, one per checkbox, in screen order, each with its full text. During setup: all of them. Later: only the ones with a new version.
 
-**Used for:** Consent: **What we collect** ("Visits, labs and 7 more") and the **See all** sheet shown as pills.
+**Used for:** Consent: one checkbox per document (its `checkbox_text`), with a **Read the …** link that opens `body` in a sheet. After setup, when a document changes: the same list under "We updated our privacy policy".
 
 **Response `200`**
 
 ```json
-{
-  "types": [
-    "Visits",
-    "Labs",
-    "Medicines",
-    "Allergies",
-    "Conditions",
-    "Immunizations",
-    "Procedures",
-    "Imaging",
-    "Vital signs"
-  ]
-}
+[
+  {
+    "id": "ld_31a...",
+    "kind": "ehr_authorization",
+    "version": 2,
+    "title": "Health Records Authorization",
+    "body": "…",
+    "checkbox_text": "I authorize Inlay Health to collect my health records.",
+    "body_hash": "9f2c…",
+    "updated": false
+  }
+]
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| types | string[] | Display names, most important first. The app shows the first two and "N more". |
+| checkbox_text | string | The words next to the box. |
+| body_hash | string | Fingerprint of the version shown; sent back with ONB-06. |
+| updated | boolean | An older version was accepted: the screen says "We updated our …". |
 
 **Notes**
 
-- **Changed from the app today:** the app currently expects a bare array. It will read `types`.
+- "What we collect" (Visits, labs and 7 more) is a fixed list in the app: no API.
+- Answers even while other `/patient/...` calls are blocked by `consent_required`.
 
-### ONB-06 · POST `/api/onboarding/consent`
+### ONB-06 · POST `/api/v1/patient/consents/`
 
-**Sign the records consent**
+**Accept the legal documents**
 
 - **Stories:** INLAY-379, INLAY-380
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Connect your health records (consent)
 
-Stores the patient's authorization to collect their records and their agreement to the legal terms. Nothing medical may be read before this succeeds. It is also how a patient who withdrew (CON-02) turns collection back on.
+Accepts exactly the versions the patient was shown. Completes the `consent` step, and lifts `consent_required`.
 
-**Used for:** Consent: the **Agree and continue** button, enabled once both boxes are ticked.
+**Used for:** Consent: **Agree and continue**, once every box is ticked ("Tick each box to agree first." otherwise).
 
 **Request body**
 
 ```json
 {
-  "authorization": true,
-  "legalAccepted": true,
-  "documents": {
-    "authorization": "2026-10-01",
-    "privacy": "2026-10-01",
-    "terms": "2026-10-01",
-    "labRequest": "2026-10-01"
+  "documents": [
+    {
+      "id": "ld_31a...",
+      "body_hash": "9f2c…"
+    }
+  ],
+  "device": {
+    "platform": "ios",
+    "model": "iPhone 16",
+    "os_version": "iOS 18.2",
+    "app_version": "1.0.0"
   }
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| authorization | boolean | yes | Must be `true`. |
-| legalAccepted | boolean | yes | Privacy policy, terms of service and lab request terms. Must be `true`. |
-| documents | object | yes | The version of each document the patient saw (from ONB-04). |
+| documents[] | object[] | yes | `id` and `body_hash` of each document shown (ONB-05). |
+| device | object | no | platform, model, os_version, app_version. Supporting proof only; not checked. |
 
 **Response `201`**
 
 ```json
 {
-  "consentId": "cns_55d",
-  "signedAt": "2026-12-04T10:20:00Z",
-  "signedAs": "Olivia Bennett"
+  "accepted": [
+    {
+      "id": "acc_8d2...",
+      "kind": "ehr_authorization",
+      "version": 2
+    }
+  ],
+  "pending_consents": [],
+  "onboarding": {
+    "step": "connect_records",
+    "done": false,
+    "steps": [
+      {
+        "code": "confirm_details",
+        "done": true
+      },
+      {
+        "code": "consent",
+        "done": true
+      },
+      {
+        "code": "connect_records",
+        "done": false
+      },
+      {
+        "code": "care_updates",
+        "done": false
+      },
+      {
+        "code": "building_record",
+        "done": false
+      }
+    ]
+  }
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| consentId | string | Id of the immutable consent record. |
-| signedAt | string (ISO 8601) |  |
-| signedAs | string | The patient's legal name. |
+| pending_consents / onboarding | object | As ONB-01. The app moves on to the next screen in order. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | CONSENT_INCOMPLETE | A required box is false. |
-| 409 | DOCUMENT_OUTDATED | A newer version of a document exists. The app reloads the text and asks again. |
+| 409 | consent_outdated | A newer version was published while the screen was open: the app reloads ONB-05, clears the ticks and asks again. |
 
 **Notes**
 
 - Store an audit record: who, when, what version, from which device and IP. Needed for HIPAA.
-- Advances `onboarding.step` to `connect`.
 
-### ONB-07 · GET `/api/records/sources`
+### ONB-07 · GET `/api/v1/patient/ehr/systems/`
 
 **Record systems**
 
 - **Stories:** INLAY-375
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Connect your health records
 
-The hospital and clinic record systems the patient can link, and the state of each.
+The record systems the practice can read from. Epic MyChart today; Oracle Health later.
 
-**Used for:** Connect your health records: one card per system, showing **Connect**, or a green dot and the sync time once linked.
+**Used for:** Connect your health records: one card per system, with **Connect**, or a green dot and the sync time once a hospital on it is connected (from ONB-15).
 
 **Response `200`**
 
 ```json
-{
-  "sources": [
-    {
-      "id": "epic",
-      "name": "Epic MyChart",
-      "description": "Hospitals and clinics on Epic",
-      "status": "disconnected",
-      "syncedAt": null
-    },
-    {
-      "id": "oracle",
-      "name": "Oracle Health",
-      "description": "Hospitals and clinics on Cerner",
-      "status": "connected",
-      "syncedAt": "2026-12-04T10:24:00Z"
-    }
-  ]
-}
+[
+  {
+    "id": "sys_01a2...",
+    "ehr": "epic",
+    "name": "Epic MyChart"
+  }
+]
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| id | string | `epic` or `oracle`. |
-| status | "disconnected" \| "connected" \| "error" |  |
-| syncedAt | string \| null | Last successful sync. |
+| id | string (uuid) | Sent as `system_id` to ONB-11 and ONB-08. |
+| ehr | string | Vendor. The app adds the card line ("Hospitals and clinics on Epic"). |
 
-**Notes**
+**Errors**
 
-- Only these two systems are offered in setup. Devices are not part of setup (spec).
+| Status | Code | When |
+|---|---|---|
+| 503 | ehr_unavailable / ehr_not_ready | "Connecting isn't available right now." |
 
-### ONB-08 · POST `/api/records/sources/{id}/connect`
+### ONB-08 · POST `/api/v1/patient/ehr/connections/`
 
-**Link a record system**
+**Connect a hospital**
 
 - **Stories:** INLAY-375
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Connect your health records
 
-Starts linking one system. The patient signs in to the system and shares their data through a SMART on FHIR (OAuth) flow.
+Starts connecting a hospital: a pending connection and the hospital's patient-portal login link (valid 15 minutes).
 
-**Used for:** Connect your health records: tapping **Connect** opens a popup with a loader, then "connected".
-
-**Parameters**
-
-| Name | Type | Notes |
-|---|---|---|
-| id (path) | string | `epic` or `oracle`. |
+**Used for:** Find your hospital: tapping a hospital opens its login in the system browser, with the "Connecting to …" popup over the screen.
 
 **Request body**
 
 ```json
 {
-  "redirectUri": "inlay://records/callback"
+  "system_id": "sys_01a2...",
+  "hospital_id": "hosp_4411"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| redirectUri | string | yes | Where the system sends the patient back to the app. |
+| system_id | string (uuid) | yes | From ONB-07. |
+| hospital_id | string | yes | From ONB-11. |
 
-**Response `200`**
+**Response `201`**
 
 ```json
 {
-  "authorizationUrl": "https://fhir.epic.com/oauth2/authorize?...",
-  "state": "st_91b"
+  "connection": {
+    "id": "con_019...",
+    "system": {
+      "id": "sys_01a2...",
+      "ehr": "epic",
+      "name": "Epic MyChart"
+    },
+    "hospital_name": "Scripps Memorial Hospital",
+    "status": "pending",
+    "error_code": null,
+    "connected_at": null,
+    "last_synced_at": null,
+    "sync": null
+  },
+  "login_url": "https://mychart.example.org/oauth2/authorize?..."
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| authorizationUrl | string | The app opens it in an in-app browser. |
-| state | string | Echoed back in the redirect. |
+| login_url | string | Opened in the system browser (ASWebAuthenticationSession / Custom Tabs), never a web view. |
+| connection | object | Polled with ONB-13 until it settles. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 409 | ALREADY_CONNECTED |  |
-| 502 | SOURCE_UNAVAILABLE | The record system is down. |
+| 409 | already_connected | `meta.connection_id`: the app reads that connection and shows it connected. |
+| 503 | ehr_unavailable / ehr_not_ready | "Connecting isn't available right now." |
+| 429 | throttled | 10 login links a minute: "Too many tries. Wait a minute." |
 
 **Notes**
 
-- **Flow:** the backend finishes the OAuth exchange and redirects to `inlay://records/callback?source=epic&status=success` (or `status=error`). The app then calls ONB-07 again to show the green dot.
-- **Changed from the app today:** the app currently simulates this with a 1.4 s timer and expects `{ syncedAt }`. It will open `authorizationUrl` instead.
-- At least one system must be connected before the patient can continue.
+- The callback page says Connected / Not connected. Until `EHR_APP_RETURN_URL` is set to the app's link (`inlay://ehr-connect`), the patient closes the browser; the app then polls ONB-13.
+- Continue stays off until one hospital is connected: the backend keeps the step at `connect_records` until then (skipping is an open question).
 
-### ONB-09 · POST `/api/onboarding/contact-consent`
+### ONB-09 · POST `/api/v1/patient/communication-consent/`
 
 **Contact choices**
 
 - **Stories:** INLAY-410, INLAY-375
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Updates about your care
 
-Saves how Inlay may contact the patient about their care. All three choices are optional. Signing this also **starts building the record**.
+Saves how Inlay may contact the patient about their care. All three are optional. Completes the `care_updates` step.
 
 **Used for:** Updates about your care: the **Agree and continue** button.
 
@@ -1093,160 +1208,80 @@ Saves how Inlay may contact the patient about their care. All three choices are 
 
 ```json
 {
-  "text": true,
-  "call": false,
-  "email": true,
-  "messagingTermsVersion": "2026-10-01"
+  "texts": true,
+  "calls": false,
+  "emails": true,
+  "messaging_terms": {
+    "id": "ld_77c...",
+    "body_hash": "c1e4…"
+  },
+  "device": {
+    "platform": "ios",
+    "model": "iPhone 16",
+    "os_version": "iOS 18.2",
+    "app_version": "1.0.0"
+  }
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| text | boolean | yes | May text about care (results, reminders). |
-| call | boolean | yes |  |
-| email | boolean | yes |  |
-| messagingTermsVersion | string | yes | Version of the messaging terms (ONB-04). |
+| texts / calls / emails | boolean | yes | Calls are stored only. |
+| messaging_terms | object | with texts | `id` and `body_hash` of the messaging terms (ONB-04). Required when `texts` is true. |
+| device | object | no | As ONB-06. |
 
 **Response `201`**
 
 ```json
 {
-  "signedAt": "2026-12-04T10:26:00Z",
-  "recordBuild": {
-    "jobId": "job_c41",
-    "status": "queued"
-  }
+  "texts": true,
+  "calls": false,
+  "emails": true,
+  "saved_at": "2026-12-04T10:26:00Z"
 }
 ```
 
-| Field | Type | Notes |
-|---|---|---|
-| recordBuild.jobId | string | The job that pulls the record (see ONB-10). |
-| recordBuild.status | string | `queued`. |
 
 **Notes**
 
-- The choices must be stored and honoured whenever a message is sent. A text, call or email must never contain a health detail.
-- Advances `onboarding.step` to `yourWhy`.
+- A text, call or email must never contain a health detail.
 
-### ONB-10 · GET `/api/records/build`
+### ONB-10 · GET `/api/v1/patient/ehr/record-sync/`
 
-**Record build progress**
+**Building the record**
 
 - **Stories:** INLAY-376
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Building your record / Your record is ready
 
-Where the record build is. The app polls it while the patient watches "Building your record", and once on every open until the status is `ready`.
+How the first record pull is going, and what it brought. Polled every 4 s while "Building your record" is open and the status is `running`.
 
-**Used for:** Building your record: the progress bar, the stage line, the running count and the per-source rows.
+**Used for:** Building your record: the stage line, running count and the hospital row. Your record is ready: "N records from N providers", the share bar and the chips.
 
 **Response `200`**
 
 ```json
 {
   "status": "running",
-  "stage": "collecting",
-  "percent": 62,
-  "recordsSoFar": 94,
-  "stillSearching": true,
-  "providers": [
+  "records_total": 16,
+  "hospitals_connected": 1,
+  "groups": {
+    "lab_results": 2,
+    "vitals": 243,
+    "visits": 5,
+    "medications": 1,
+    "conditions": 7,
+    "allergies": 1,
+    "imaging": 1,
+    "other": 5
+  },
+  "connections": [
     {
-      "name": "Harborview Longevity Clinic",
-      "kind": "clinic",
-      "status": "done",
-      "records": 94
-    },
-    {
-      "name": "Apple Health",
-      "kind": "device",
-      "status": "importing",
-      "records": 0
-    }
-  ],
-  "startedAt": "2026-12-04T10:26:05Z",
-  "readyAt": null
-}
-```
-
-| Field | Type | Notes |
-|---|---|---|
-| status | "queued" \| "running" \| "ready" \| "failed" |  |
-| stage | "finding" \| "collecting" \| "organizing" \| "done" | Drives the stage line. |
-| percent | number (0-100) |  |
-| recordsSoFar | number |  |
-| stillSearching | boolean | Shows "Still searching" while other providers may still answer. |
-| providers[] | object[] | One row per source with its status (`searching`, `importing`, `done`, `error`) and its record count. |
-
-**Errors**
-
-| Status | Code | When |
-|---|---|---|
-| 404 | NO_BUILD | No build started yet (contact consent not signed). |
-
-**Notes**
-
-- **It can take minutes, sometimes up to a day.** The patient may leave. When `ready`, send a push notification (no health detail, e.g. "Your record is ready").
-- Suggested polling: every 3 s while the screen is open.
-- **Changed from the app today:** the app paces the build with timers and never calls the server. It will switch to this call.
-
-### ONB-11 · GET `/api/records/summary`
-
-**What the record contains**
-
-- **Stories:** INLAY-376
-- **Auth:** Bearer access token
-- **Screens:** Building your record / Your record is ready
-
-The finished record by type: totals, providers and the share of each type.
-
-**Used for:** Your record is ready: "168 records from 3 providers", the share bar and legend, and the record-type chips (with a dimmed Imaging chip).
-
-**Response `200`**
-
-```json
-{
-  "total": 168,
-  "providers": [
-    "Harborview Longevity Clinic",
-    "Scripps Memorial Hospital",
-    "Quest Diagnostics"
-  ],
-  "kinds": [
-    {
-      "key": "Observation.lab",
-      "label": "Lab results",
-      "count": 86
-    },
-    {
-      "key": "Observation.vital",
-      "label": "Vitals",
-      "count": 32
-    },
-    {
-      "key": "Encounter",
-      "label": "Visits",
-      "count": 14
-    },
-    {
-      "key": "MedicationStatement",
-      "label": "Medications",
-      "count": 6
-    },
-    {
-      "key": "Condition",
-      "label": "Conditions",
-      "count": 5
-    },
-    {
-      "key": "AllergyIntolerance",
-      "label": "Allergies",
-      "count": 2
-    },
-    {
-      "key": "DocumentReference",
-      "label": "Documents",
-      "count": 11
+      "id": "con_019...",
+      "hospital_name": "Epic Sandbox",
+      "status": "connected",
+      "sync_status": "running",
+      "records_received": 16
     }
   ]
 }
@@ -1254,15 +1289,68 @@ The finished record by type: totals, providers and the share of each type.
 
 | Field | Type | Notes |
 |---|---|---|
-| total | number | Sum of all counts. |
-| providers | string[] | Names, the patient's clinic first. |
-| kinds[] | object[] | `key` is the FHIR resource, `label` the display name, `count` the number of records. Include kinds with zero records so the app can dim them (Imaging). |
+| status | "running" \| "done" \| "failed" \| "not_connected" | `done`: Your record is ready. `failed`: "We couldn't get your records yet. We'll keep trying." (the patient can continue). |
+| groups | object | Records per group. The app shows the non-zero ones; Imaging stays dimmed at zero. |
+| connections[].hospital_name | string | The providers line and the clinic row. |
+
+**Notes**
+
+- A first pull takes 20 s to a few minutes. "Continue while it builds" is fine: a push says "Your health record is ready" (NOT-04).
+- Once the first pull is done, `onboarding.done` becomes true for good.
+
+### ONB-11 · GET `/api/v1/patient/ehr/systems/{system_id}/hospitals/`
+
+**Find a hospital**
+
+- **Stories:** INLAY-375
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Connect your health records
+
+Hospitals and clinics on a record system that match a search.
+
+**Used for:** Find your hospital (a bottom sheet from **Connect**): the search field and the list. A hospital already connected shows "Connected" and can't be picked.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| system_id (path) | string | From ONB-07. |
+| search | string | What the patient typed (sent 300 ms after typing stops). |
+| limit | integer | The app sends 20. |
+
+**Response `200`**
+
+```json
+{
+  "items": [
+    {
+      "id": "hosp_4411",
+      "name": "Scripps Memorial Hospital",
+      "city": "La Jolla",
+      "state": "CA",
+      "logo_url": "",
+      "already_connected": false
+    }
+  ],
+  "has_more": false
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| has_more | boolean | More matches: "Keep typing to narrow the list." |
+| logo_url | string | Empty: the app shows a hospital icon. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 409 | NOT_READY | The build is still running (see ONB-10). |
+| 503 | ehr_unavailable / ehr_not_ready | "Connecting isn't available right now." |
+| 429 | throttled | 10 login links a minute: "Too many tries. Wait a minute." |
+
+**Notes**
+
+- Not in the design: the prototype connects without asking for a hospital. Built with the app's sheet and list rows.
 
 ### ONB-12 · POST `/api/onboarding/what-matters`
 
@@ -1317,34 +1405,174 @@ Saves the up to three symptoms the patient says bother them most, each rated 1 t
 
 **Notes**
 
-- Advances `onboarding.step` to `records`. Stored as patient-reported and shared with the care team.
+- **Not in the backend schema yet**: the path is provisional. Stored as patient-reported and shared with the care team.
 - The app sends every symptom once, when the patient taps **Looks right, continue** on the read-back card.
 
-### ONB-13 · POST `/api/onboarding/complete`
+### ONB-13 · GET `/api/v1/patient/ehr/connections/{connection_id}/`
 
-**Finish setup**
+**A connection's status**
 
-- **Stories:** INLAY-376, INLAY-671
-- **Auth:** Bearer access token
-- **Screens:** Building your record / Your record is ready
+- **Stories:** INLAY-375
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Connect your health records
 
-Marks setup finished so the next sign-in opens Home.
+One connection, polled after the hospital login: every 2.5 s, for 2 minutes at most.
 
-**Used for:** Your record is ready: the **See what my record does** button.
+**Used for:** The connect popup: "Waiting for your hospital…", then "<hospital> connected" or "We couldn't connect <hospital>" with **Try again**.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| connection_id (path) | string (uuid) | From ONB-08 or ONB-14. |
+
+**Response `200`**
+
+```json
+{
+  "id": "con_019...",
+  "system": {
+    "id": "sys_01a2...",
+    "ehr": "epic",
+    "name": "Epic MyChart"
+  },
+  "hospital_name": "Scripps Memorial Hospital",
+  "status": "connected",
+  "error_code": null,
+  "connected_at": "2026-12-04T10:24:00Z",
+  "last_synced_at": null,
+  "sync": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| status | "pending" \| "connected" \| "error" \| "needs_reconnect" | `pending` keeps the poll going. No answer after 2 minutes: "We didn't hear back from your hospital." |
+| error_code | string \| null | With `error`: login_cancelled, link_expired, login_failed / code_rejected / patient_missing, different_patient, ehr_account_in_use, ehr_unavailable / ehr_error, too_many_attempts. Each has its own sentence in the app. |
+
+### ONB-14 · POST `/api/v1/patient/ehr/connections/{connection_id}/login/`
+
+**A new login link**
+
+- **Stories:** INLAY-375, INLAY-483
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Connect your health records
+
+A new login link for a connection that failed or needs reconnecting.
+
+**Used for:** The connect popup: **Try again**. Later, Connections: **Reconnect** / **Try again**.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| connection_id (path) | string (uuid) |  |
 
 **Request body:** none.
 
-**Response `204`:** no body.
+**Response `200`**
+
+```json
+{
+  "connection": {
+    "id": "con_019...",
+    "system": {
+      "id": "sys_01a2...",
+      "ehr": "epic",
+      "name": "Epic MyChart"
+    },
+    "hospital_name": "Scripps Memorial Hospital",
+    "status": "pending",
+    "error_code": null,
+    "connected_at": null,
+    "last_synced_at": null,
+    "sync": null
+  },
+  "login_url": "https://mychart.example.org/oauth2/authorize?..."
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| login_url | string | Same flow as ONB-08. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 409 | SETUP_INCOMPLETE | A required step (consent or a connected source) is missing. |
+| 409 | already_connected | It is connected: the app shows it connected. |
+| 503 | ehr_unavailable / ehr_not_ready | "Connecting isn't available right now." |
+| 429 | throttled | 10 login links a minute: "Too many tries. Wait a minute." |
 
 **Notes**
 
-- Sets `onboarding.step` to `done`.
+- Request body: none.
+
+### ONB-15 · GET `/api/v1/patient/ehr/connections/`
+
+**The patient's connections**
+
+- **Stories:** INLAY-375, INLAY-483
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Connect your health records
+
+Every connected hospital, oldest first, each with its latest pull.
+
+**Used for:** Connect your health records: the green dot and sync time on a system's card. Later, the Connections screen.
+
+**Response `200`**
+
+```json
+[
+  {
+    "id": "con_019...",
+    "system": {
+      "id": "sys_01a2...",
+      "ehr": "epic",
+      "name": "Epic MyChart"
+    },
+    "hospital_name": "Scripps Memorial Hospital",
+    "status": "connected",
+    "error_code": null,
+    "connected_at": "2026-12-04T10:24:00Z",
+    "last_synced_at": "2026-12-05T00:05:00Z",
+    "sync": {
+      "status": "done",
+      "records_received": 168,
+      "started_at": "2026-12-05T00:01:00Z",
+      "finished_at": "2026-12-05T00:05:00Z"
+    }
+  }
+]
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| last_synced_at | string \| null | Shown as the sync time ("16:46"). Records refresh every night on their own. |
+
+### ONB-16 · GET `/api/v1/patient/communication-consent/`
+
+**Saved contact choices**
+
+- **Stories:** INLAY-410
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Updates about your care
+
+The patient's last "Updates about your care" answer; null before the first one.
+
+**Used for:** Updates about your care: the boxes start ticked as saved, for a patient who comes back to this step.
+
+**Response `200`**
+
+```json
+{
+  "texts": true,
+  "calls": false,
+  "emails": true,
+  "saved_at": "2026-12-04T10:26:00Z"
+}
+```
+
 
 ## Consent and sharing
 
@@ -1445,7 +1673,7 @@ Stops collecting the patient's records. What is already collected stays, and the
 - **Auth:** Bearer access token
 - **Screens:** Home, Profile
 
-The account state that decides which tabs and offers the app shows, and the patient's photo. **Not in the backend yet.** The name and email now come from ONB-02 (`GET /api/v1/patient/me/`).
+The account state that decides which tabs and offers the app shows. **Not in the backend yet.** The name and email come from ONB-02 (`GET /api/v1/patient/me/`), and the photo from `photo_url` on `GET /api/v1/user/profile/` (ONB-01: a signed link, valid 15 minutes, null when there's none).
 
 **Used for:** Home header (photo), the bottom tab bar (the Plan tab reads "Plan" or an upgrade offer by membership), and Profile (photo, membership, sharing).
 
@@ -1466,7 +1694,7 @@ The account state that decides which tabs and offers the app shows, and the pati
 
 | Field | Type | Notes |
 |---|---|---|
-| photoUrl | string \| null | The app shows initials when null (Home and Profile show initials today). |
+| photoUrl | string \| null | Not needed here any more: the app takes `photo_url` from ONB-01 and shows initials when it's null or its link has expired. |
 | membership.status | "free" \| "active" \| "paused" \| "cancelled" | Free patients see the upgrade offer; a paused member does not. |
 | sharing.enabled | boolean | Drives the "sharing turned off" banner. |
 
@@ -1516,50 +1744,56 @@ The patient's physician, practice, and the phone of the location they're seen at
 | 400 | tenant_header_missing |  |
 | 401 |  | Missing or expired token. |
 
-### ME-03 · GET `/api/me/connections`
+### ME-03 · GET `/api/v1/patient/ehr/connections/`
 
 **Connected sources**
 
 - **Stories:** INLAY-483
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Access (sharing and connections)
 
-Everything the patient's record is connected to: record systems and (later) devices.
+Everything the patient's record is connected to. The same endpoint as ONB-15: the patient's hospital connections. Devices come later (DEV-03).
 
-**Used for:** Profile → Access: the **Health records** list (name, system, last sync) and the connected count shown on Profile.
+**Used for:** Profile → Access: the **Health records** list (hospital, system, last sync) and the connected count shown on Profile.
 
 **Response `200`**
 
 ```json
-{
-  "records": [
-    {
-      "id": "epic",
-      "name": "Epic MyChart",
-      "system": "Epic",
-      "status": "connected",
-      "syncedAt": "2026-12-04T10:24:00Z"
+[
+  {
+    "id": "<connection id>",
+    "system": {
+      "id": "<system id>",
+      "ehr": "epic",
+      "name": "Epic MyChart"
     },
-    {
-      "id": "clinic",
-      "name": "Harborview Longevity Clinic",
-      "system": "athenahealth",
-      "status": "connected",
-      "syncedAt": "2026-12-04T10:20:00Z"
-    }
-  ],
-  "devices": []
-}
+    "hospital_name": "Scripps Memorial Hospital",
+    "status": "connected",
+    "error_code": null,
+    "connected_at": "2026-12-04T10:24:00Z",
+    "last_synced_at": "2026-12-05T00:05:00Z",
+    "sync": null
+  }
+]
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| records[] | object[] | Same fields as ONB-07, plus the underlying `system` name. |
-| devices[] | object[] | Same shape as DEV-03. |
+| hospital_name | string | The row's name (the system's name when empty). |
+| status | "pending" \| "connected" \| "needs_reconnect" \| "error" | The app shows pending as syncing, and needs_reconnect or error as a problem. |
+| last_synced_at | string \| null | The row's last sync. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 400 | tenant_header_missing |  |
+| 401 |  | Missing or expired token. |
 
 **Notes**
 
 - Nothing can be disconnected one by one in Milestone 1 (spec). To stop collection altogether use CON-02.
+- Devices (a member's watch, ring or scale) aren't in the backend yet; the app shows none.
 
 ### ME-04 · POST `/api/me/record-export`
 
@@ -1766,6 +2000,10 @@ Appointments, reviews and booked tests in the next 30 days, soonest first, and t
 | preparation | string \| null | e.g. fasting instructions for a booked test. |
 | status | "scheduled" \| "booked" \| "overdue" |  |
 
+**Notes**
+
+- **Missing for patients (2026-12-14):** the backend has `GET /api/v1/practice/patients/{patient_id}/appointments/` (`when`, `source`, `search`), but it needs the providers' `chart.view` permission, so a patient's token can't use it. The app needs a patient-scoped endpoint, e.g. `GET /api/v1/patient/appointments/?when=upcoming`.
+
 ### APPT-02 · GET `/api/appointments/{id}`
 
 **One appointment**
@@ -1809,63 +2047,73 @@ The detail for one upcoming item.
 
 ## Notifications
 
-### NOT-01 · GET `/api/notifications`
+### NOT-01 · GET `/api/v1/patient/notifications/`
 
 **Notifications feed**
 
-- **Stories:** INLAY-429
-- **Auth:** Bearer access token
+- **Stories:** INLAY-429, INLAY-422
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Notifications
 
-What Inlay has told the patient, newest first. The app groups by day (Today, Yesterday, Earlier).
+What Inlay has told the patient, newest first, one page at a time, with the inbox's unread count. The app groups by day (Today, Yesterday, Earlier).
 
-**Used for:** Notifications: the list of cards and the red bell count on Home.
+**Used for:** Notifications: the list of cards. Home: the red bell count (`unread_count`).
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| limit | number | Default 30. |
-| cursor | string |  |
+| unread | boolean | Only unread ones. The app doesn't send it. |
 
 **Response `200`**
 
 ```json
 {
-  "unreadCount": 5,
-  "items": [
+  "count": 12,
+  "next": null,
+  "previous": null,
+  "unread_count": 5,
+  "results": [
     {
-      "id": "ntf_71",
+      "id": "<uuid>",
+      "category": "tests",
       "title": "New lab results",
       "body": "Your lipid panel is in.",
-      "createdAt": "2026-12-04T08:30:00Z",
-      "read": false,
-      "link": {
-        "type": "biomarker",
-        "id": "ldl"
-      }
+      "target_type": "lab_result",
+      "target_id": "<uuid>",
+      "created_at": "2026-12-04T08:30:00Z",
+      "read_at": null
     }
-  ],
-  "nextCursor": null
+  ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| unreadCount | number | The bell's number. |
-| items[].link | object \| null | Where tapping goes: `type` is `biomarker`, `medication`, `appointment`, `record_item`, `record` or `todo`, with its `id`. Null when it goes nowhere. |
-| items[].body | string | No health detail beyond what the screen already shows to a signed-in patient. |
+| unread_count | number | The bell's number. |
+| results[].read_at | string \| null | Null while unread. |
+| results[].target_type / target_id | string / uuid \| null | What tapping opens. The app opens `biomarker` / `lab_result`, `medication`, `appointment` and `record_item` targets; otherwise the category decides (record news opens the Record tab, tasks and reminders open To do). |
+| results[].body | string | Catalog text, never PHI. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 400 | tenant_header_missing |  |
+| 401 |  | Missing or expired token. |
 
 **Notes**
 
 - Empty feed: the app shows "No notifications yet".
+- **Question for the backend:** list the `target_type` values the app should expect.
+- Only the first page is loaded; `next` is kept for paging later.
 
-### NOT-02 · POST `/api/notifications/{id}/read`
+### NOT-02 · POST `/api/v1/patient/notifications/{notification_id}/read/`
 
 **Mark one read**
 
 - **Stories:** INLAY-429
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Notifications
 
 Marks one notification as read.
@@ -1876,24 +2124,35 @@ Marks one notification as read.
 
 | Name | Type | Notes |
 |---|---|---|
-| id (path) | string |  |
+| notification_id (path) | uuid |  |
 
 **Request body:** none.
 
-**Response `204`:** no body.
+**Response `200`**
+
+```json
+{
+  "id": "<uuid>",
+  "read_at": "2026-12-04T09:00:00Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| (body) | object | The notification, as in NOT-01's `results[]`. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND |  |
+| 404 | not_found |  |
 
-### NOT-03 · POST `/api/notifications/read-all`
+### NOT-03 · POST `/api/v1/patient/notifications/read-all/`
 
 **Mark all read**
 
 - **Stories:** INLAY-429
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Notifications
 
 Marks every notification as read and clears the bell count.
@@ -1902,7 +2161,17 @@ Marks every notification as read and clears the bell count.
 
 **Request body:** none.
 
-**Response `204`:** no body.
+**Response `200`**
+
+```json
+{
+  "updated": 5
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| updated | number | How many were marked read. |
 
 ### NOT-04 · POST `/api/me/push-tokens`
 
@@ -2549,6 +2818,7 @@ Every medicine and supplement, each with every list that mentions it. Where the 
 
 **Notes**
 
+- **Missing for patients (2026-12-14):** the backend has `GET /api/v1/practice/patients/{patient_id}/medications/` (`when`, `source`, `search`), but it needs the providers' `chart.view` permission, so a patient's token can't use it. The app needs a patient-scoped endpoint, e.g. `GET /api/v1/patient/medications/`.
 - The app decides **Records differ** itself: a medicine not on the doctor's list (unless the patient added it), or with a different dose on another list.
 - **Changed from the app today:** the app names each list from `origin`; it will use `source` once this is live.
 
@@ -2815,28 +3085,26 @@ Disconnects one device and stops its data.
 
 The app's mock service layer was written before this contract. These are the app-side changes it implies, so nothing here needs to be changed by the backend to match the app:
 
-- Send the activation token from AUTH-01 to AUTH-02 (today the password call sends only the password).
-- Convert the date of birth to `YYYY-MM-DD` before AUTH-01.
-- Read tokens from sign-in and add an `Authorization: Bearer` interceptor to the shared axios client, with a refresh on `401 SESSION_EXPIRED`.
-- Add a device id (generated once per install) to sign-in, refresh and sign-out.
-- Read `types` from ONB-05 (today a bare array) and `onboardingStep` from sign-in.
-- Replace the connect timer with the OAuth redirect flow for ONB-08.
-- Replace the build timers with polling ONB-10.
 - Rename `unreadCount` to `unreadNotifications` in the Home response.
+- Register the phone for push (`POST /patient/push-devices/`) and remove it on sign-out, once push is set up.
+- Move "What matters most" (ONB-12) to a backend endpoint once one exists.
 
 ## 7. Open questions
 
 | Topic | Question |
 |---|---|
-| 2FA rules | Is 2FA required on every sign-in, or only on a new device? Which channel (SMS, email)? The contract assumes a code, optionally trusted for 30 days (AUTH-03, AUTH-04). |
+| Skipping Connect your records | The prototype lets the patient continue without connecting; the backend keeps `onboarding.step` at `connect_records` until a hospital is connected. Is skipping allowed (a "skipped" flag)? (ONB-08) |
+| Return to the app after the hospital login | `EHR_APP_RETURN_URL` isn't set yet. The app is ready for `inlay://ehr-connect?status=ok&connection_id=…`; until then the patient closes the browser and the app polls (ONB-13). |
+| Oracle Health | Shown in the prototype, not offered by the backend yet (ONB-07). |
 | Password reset | A 6-digit code in the app, or an email link? The contract assumes a code (AUTH-07, AUTH-08). |
 | Token lifetimes | Proposed: access token 15 minutes, rotating refresh token (30 days), and the session ends after 15 minutes with no authenticated call. Confirm. |
 | Date format | Dates of birth travel as `YYYY-MM-DD`. The app shows MM/DD/YYYY and converts. |
 | Who may connect devices | The spec shows devices as part of the paid plan, but INLAY-411 is a Milestone 1 patient story (DEV-01 to DEV-04). |
 | Apple Health | The building screen shows an "Apple Health" source. Is it a Terra provider or read on the phone? It decides who sends its records (ONB-10). |
+| Push notifications | "Your health record is ready" is pushed (FCM). The app has no push setup yet: it needs expo-notifications, Firebase config and a new build before `POST /patient/push-devices/` can be wired. |
 | Home as one call | Keep `GET /api/home` as one composite call, or split it into ME-01, APPT-01, MED-01 and NOT-01? The app can do either. |
 | Clinical status words | Out-of-range, borderline and in-range status, targets and the "Above target" wording must come from the clinic's data, not be computed in the app (REC-02, REC-03). |
-| Legal documents | Where the authorization, privacy, terms, lab request and messaging texts are maintained and versioned (ONB-04, ONB-06). The wording is placeholder today. |
+| Legal documents | Maintained and versioned in the HOL portal (ONB-04, ONB-05). The wording is placeholder today. |
 | Who calls the invitation API | The practice portal, the EHR integration, or an admin tool (INV-01)? |
 | Image and report URLs | Photos and report images should be short-lived signed URLs (ME-01, REC-04). |
 

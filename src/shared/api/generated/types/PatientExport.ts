@@ -41,6 +41,12 @@ export type PatientExport = {
    */
   primary_provider?: string;
   /**
+   * @description Only patients whose EHR sync failed or needs a reconnect
+   * @default false
+   * @type boolean | undefined
+   */
+  sync_failed?: boolean;
+  /**
    * @description The patients picked in the list
    * @type array | undefined
    */

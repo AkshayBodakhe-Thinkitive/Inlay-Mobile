@@ -8,6 +8,7 @@ import type { LocationName } from './LocationName'
 import type { NullEnum } from './NullEnum'
 import type { PatientCombinedStatusEnumKey } from './PatientCombinedStatusEnum'
 import type { ProviderName } from './ProviderName'
+import type { RecordsSyncStatusEnumKey } from './RecordsSyncStatusEnum'
 import type { SexAtBirthEnumKey } from './SexAtBirthEnum'
 
 export type PatientListItem = {
@@ -69,4 +70,23 @@ export type PatientListItem = {
    * @type string
    */
   readonly last_login_at: string | null;
+  /**
+   * @description Summary of the patient's EHR connections ('Last sync' column)
+   *
+   * * `not_connected` - Not connected
+   * * `consent_needed` - Consent needed
+   * * `syncing` - Syncing
+   * * `synced` - Synced
+   * * `failed` - Failed
+   * * `needs_reconnect` - Needs reconnect
+   * @type string
+   */
+  readonly records_sync_status: RecordsSyncStatusEnumKey;
+  /**
+   * @description Latest finished EHR pull; null = never
+   *
+   * Format: `date-time`
+   * @type string
+   */
+  readonly records_synced_at: string | null;
 }

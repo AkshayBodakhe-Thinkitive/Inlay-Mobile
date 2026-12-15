@@ -19,7 +19,8 @@ import HomeHeader from '../components/HomeHeader/HomeHeader';
 import RecordRow from '../components/RecordRow/RecordRow';
 import TrendGrid from '../components/TrendGrid/TrendGrid';
 import UpgradeBanner from '../components/UpgradeBanner/UpgradeBanner';
-import { usePrefetchProfile } from '@/features/profile/hooks/useProfile';
+import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
+import { usePatientPhoto, usePrefetchProfile } from '@/features/profile/hooks/useProfile';
 
 import { useHome } from '../hooks/useHome';
 
@@ -35,6 +36,8 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
   // Profile's data loads here, so Profile opens without loading.
   usePrefetchProfile();
   const { data: patient } = usePatientDetails();
+  const unread = useUnreadNotifications();
+  const photoUrl = usePatientPhoto();
   const clearance = useTabBarClearance();
   const [allTrends, setAllTrends] = useState(false);
 
@@ -51,7 +54,8 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
       <HomeHeader
         name={greetingName(patient)}
         initials={patientInitials(patient)}
-        unread={data?.patient.unreadCount ?? 0}
+        photoUrl={photoUrl}
+        unread={unread}
         onProfile={() => navigation.navigate('Profile')}
         onNotifications={() => navigation.navigate('Notifications')}
       />
