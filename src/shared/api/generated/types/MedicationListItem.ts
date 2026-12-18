@@ -4,6 +4,7 @@
 */
 
 import type { Code } from './Code'
+import type { PatientAnswer } from './PatientAnswer'
 import type { PracticeLinkedPerson } from './PracticeLinkedPerson'
 import type { Source } from './Source'
 import type { UpdatedBy } from './UpdatedBy'
@@ -81,4 +82,10 @@ export type MedicationListItem = {
    * @type string
    */
   end_date: string | null;
+  /**
+   * @description Another health system's list disagrees with ours; null = cannot be told
+   * @type boolean
+   */
+  readonly records_differ: boolean | null;
+  readonly patient_answer: PatientAnswer | null;
 }

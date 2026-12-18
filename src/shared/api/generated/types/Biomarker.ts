@@ -5,6 +5,7 @@
 
 import type { BiomarkerCategoryEnumKey } from './BiomarkerCategoryEnum'
 import type { BiomarkerUnitEnumKey } from './BiomarkerUnitEnum'
+import type { UnitConversion } from './UnitConversion'
 
 export type Biomarker = {
   /**
@@ -70,14 +71,26 @@ export type Biomarker = {
    * * `mL/min/1.73m2` - mL/min/1.73m2
    * * `x10^3/uL` - x10^3/uL
    * * `index` - index
+   * * `mmol/mol` - mmol/mol
    * @type string
    */
   canonical_unit: BiomarkerUnitEnumKey;
   /**
-   * @description Other units results may arrive in; conversions come with scoring.
+   * @description Other units results may arrive in; unit_conversions holds their factors.
    * @type array | undefined
    */
   also_accepted_units?: BiomarkerUnitEnumKey[];
+  /**
+   * @description Other LOINC codes matched to this biomarker (not the primary loinc_code)
+   * @type array
+   */
+  readonly match_loinc_codes: string[];
+  readonly unit_conversions: UnitConversion[];
+  /**
+   * @description What it is, in the patient's words; shown on the detail screen.
+   * @type string | undefined
+   */
+  patient_description?: string;
   /**
    * @description False = retired.
    * @type boolean | undefined

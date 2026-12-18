@@ -5,10 +5,10 @@ Every backend API the app calls for real, as a curl you can paste into Postman (
 **Base URL.** The curls use `{{baseUrl}}`. In Postman, create an environment with `baseUrl` set to the current dev backend:
 
 ```
-https://hereditary-magically-lamar.ngrok-free.dev
+https://analyst-prices-courier-cookbook.trycloudflare.com
 ```
 
-This is an ngrok tunnel, so the host changes whenever the backend team restarts it. When it does, update `baseUrl` here, `EXPO_PUBLIC_API_BASE_URL_DEV` in `.env`, and `DEV_URL` in `scripts/generate-api.sh`.
+This is a Cloudflare quick tunnel, so the host changes whenever the backend team restarts it. When it does, update `baseUrl` here, `EXPO_PUBLIC_API_BASE_URL_DEV` in `.env`, and `DEV_URL` in `scripts/generate-api.sh`.
 
 **Values.** Replace anything in `<angle brackets>`. Tokens from one response go into the next request: save them as Postman variables (`{{activationToken}}`, `{{mfaToken}}`, `{{access}}`, `{{refresh}}`, `{{tenant}}`) or paste them in. A successful sign-in (AUTH-02, AUTH-03 or AUTH-04 with `status: "authenticated"`) returns `access`, `refresh` and `user.organization_id`: that last one is `{{tenant}}`.
 
@@ -54,6 +54,16 @@ The sign-in requests (AUTH-…) need no `Tenant-Name` header or bearer token. Th
 | NOT-03 | `POST /api/v1/patient/notifications/read-all/` | Notifications: Mark all read | Integrated; tested by the developer (2026-12-15) |
 | ME-03 | `GET /api/v1/patient/ehr/connections/` (as ONB-15) | Access: Health records; Profile: connected count | Wired 2026-12-14; not tested with a real session |
 | (photo) | `photo_url` on `GET /api/v1/user/profile/` (as ONB-01) | Home header and Profile: the photo | Integrated; tested by the developer (2026-12-15) |
+| HOME-01 | `GET /api/v1/patient/home/` | Home: Upcoming, New in your record, Your medicines | Integrated 2026-12-17 (`USE_MOCK_RECORD` off); tested against the dev backend |
+| REC-02 | `GET /api/v1/patient/biomarkers/` | Record → Biomarkers | Integrated 2026-12-17; tested against the dev backend |
+| REC-03 | `GET /api/v1/patient/biomarkers/{id}/` | Biomarker page | Integrated 2026-12-17; tested against the dev backend |
+| REC-05 | `GET /api/v1/patient/record/categories/` | Record: the section chips | Integrated 2026-12-17; tested against the dev backend |
+| REC-06 | `GET /api/v1/patient/record/items/?kind=` | Record: a section's list | Integrated 2026-12-17; tested against the dev backend |
+| REC-07 | `GET /api/v1/patient/record/items/{kind}/{id}/` | Record item details (also Home's outside visits, the timeline) | Integrated 2026-12-17; tested against the dev backend |
+| REC-08 | `GET /api/v1/patient/record/timeline/` | Timeline | Integrated 2026-12-17; tested against the dev backend |
+| MED-01 | `GET /api/v1/patient/medications/` | Record → Medicines, Your medicines | Integrated 2026-12-17; tested against the dev backend |
+| MED-02 | `GET /api/v1/patient/medications/{id}/` | Medicine details | Integrated 2026-12-17; tested against the dev backend |
+| MED-03 | `POST /api/v1/patient/medications/{id}/answer/` | Your medicines and Medicine details: the answer | Integrated 2026-12-17; tested against the dev backend |
 
 ---
 
@@ -588,3 +598,220 @@ curl --location --request POST '{{baseUrl}}/api/v1/patient/notifications/read-al
 ### ME-03 Connected record systems (Access)
 
 Access → Health records and the connected count on Profile use the same call as ONB-15 (above): each connection's `hospital_name`, `system.name`, `status` and `last_synced_at`.
+
+## Home, Record and medicines
+
+Wired 2026-12-17 behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`). The lists are **paged**: `?page=` and `?page_size=` (default 15, max 100), with `{ count, next, previous, results }`; Swagger wrongly shows them as plain arrays. Missing text is `""`, decimals are strings, a `date` is a calendar day to show as is. `outside_clinic`, `outside_visits` and `records_differ` are `null` until the practice's own health system is set up.
+
+### HOME-01 Home cards
+
+Home: Upcoming, New in your record (outside visits), Your medicines and the supplements line.
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/home/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:**
+
+```json
+{
+  "upcoming": {
+    "id": "<appointment id>", "title": "Annual physical", "type": "Physical",
+    "start_at": "2026-12-22T17:30:00Z", "utc_offset": "-08:00",
+    "provider_name": "<provider>", "location_name": "<location>"
+  },
+  "outside_visits": [ { "id": "<visit id>", "title": "Urgent care visit", "date": "2026-12-05", "source_name": "<health system>" } ],
+  "medicines": { "items": [], "active_count": 4, "action_needed_count": 1 },
+  "supplements": ["Vitamin D"]
+}
+```
+
+`medicines.items` has the MED-01 shape. **Errors:** `400 tenant_header_missing`, `401 token_not_valid`, `403 consent_required`.
+
+### REC-02 Biomarkers
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/biomarkers/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+Optional query: `category` (`cardiometabolic`, `lipids`, `hormones`, `thyroid`, `inflammation`, `liver`, `kidney`, `blood_count`, `nutrients`) and `watch=true`. Not paged.
+
+**200:**
+
+```json
+{
+  "score": { "value": 60, "graded": 4, "in_range": 1, "borderline": 1, "out_of_range": 2, "history": [] },
+  "counts": { "total": 5, "to_watch": 3, "in_range": 1, "borderline": 1, "out_of_range": 2 },
+  "categories": [ { "value": "lipids", "label": "Lipids", "score": 33, "count": 3 } ],
+  "biomarkers": [
+    {
+      "id": "<biomarker id>", "code": "ldl_c", "name": "LDL cholesterol", "category": "lipids", "unit": "mg/dL",
+      "latest": { "value": "162.00", "collected_at": "2026-08-14T10:00:00Z", "status": "out_of_range", "not_graded_reason": "",
+                  "lab_flag": "above", "needs_review": false, "original_value": "162.00", "original_unit": "mg/dL",
+                  "source_name": "Sample Lab", "source_type": "lab" },
+      "previous": { "...": "same shape as latest" },
+      "recent": [ "up to 6 results like latest, newest first" ],
+      "target": { "low": null, "high": "100.00", "source": "optimal" },
+      "lab_range": { "low": null, "high": "129.00" },
+      "movement": "rising", "meaning": "away", "watch_rank": 1, "count": 3
+    }
+  ]
+}
+```
+
+A result's `status` is `""` when it couldn't be graded. **Errors:** `400 tenant_header_missing`, `401 token_not_valid`, `403 consent_required`.
+
+### REC-03 One biomarker
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/biomarkers/<biomarker id>/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:** a REC-02 biomarker plus `patient_description`, `optimal_range`, `physician_range`, `first` and `points` (every result, newest first, at most 200). **Errors:** `404 not_found`.
+
+### REC-05 Record sections
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/record/categories/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:** `{ "categories": [ { "key": "biomarkers", "label": "Biomarkers", "count": 24 }, … ] }`: all six (`biomarkers`, `tests`, `medicines`, `conditions`, `visits`, `allergies`), in display order.
+
+### REC-06 A section's items
+
+`kind` is `tests`, `conditions`, `visits` or `allergies` (required). The app asks for 100 a page and follows `next`.
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/record/items/?kind=tests&page=1&page_size=100' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:**
+
+```json
+{
+  "count": 1, "next": null, "previous": null,
+  "results": [
+    { "id": "<item id>", "kind": "lab_report", "title": "Lipid panel", "meta": "<lab>", "date": "2026-11-30",
+      "source_name": "<health system>", "outside_clinic": false }
+  ]
+}
+```
+
+A row's `kind` (`lab_report`, `imaging_report`, `condition`, `visit`, `allergy`) is what REC-07 takes.
+
+### REC-07 One record item
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/record/items/lab_report/<item id>/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:**
+
+```json
+{
+  "id": "<item id>", "kind": "lab_report", "title": "Lipid panel", "date": "2026-11-30", "outside_clinic": false, "text": "",
+  "facts": [ { "key": "collected", "label": "Collected", "value": "2026-11-30", "value_type": "date" } ],
+  "results": [
+    { "name": "LDL cholesterol", "value": "162", "value_text": "", "unit": "mg/dL", "normal_range": "0-99",
+      "flag_name": "High", "status": "out_of_range", "biomarker_id": "<biomarker id>" }
+  ],
+  "source": { "name": "<health system>", "last_updated": "2026-12-01T09:00:00Z" }
+}
+```
+
+**Errors:** `404 not_found` (not this patient's, or doesn't exist).
+
+### REC-08 Timeline
+
+`kind` (optional): `labs`, `vitals`, `medicines`, `imaging` or `visits`.
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/record/timeline/?page=1&page_size=100' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:**
+
+```json
+{
+  "count": 1, "next": null, "previous": null,
+  "results": [
+    {
+      "id": "<item id>", "kind": "labs", "date": "2026-11-30", "title": "Lipid panel", "detail": "<lab>",
+      "source_name": "<health system>", "outside_clinic": false,
+      "readings": [ { "name": "LDL cholesterol", "value": "162", "unit": "mg/dL", "status": "out_of_range", "biomarker_id": "<biomarker id>" } ],
+      "opens": { "kind": "lab_report", "id": "<item id>" }
+    }
+  ]
+}
+```
+
+`opens`: `null` for vitals; `kind: "medicine"` → MED-02; any other kind → REC-07.
+
+### MED-01 Medicines and supplements
+
+`status` (optional): `action_needed`, `active` or `past`. `kind` (optional): `medicine` or `supplement`. The app loads all and splits them into its chips.
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/medications/?page=1&page_size=100' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:**
+
+```json
+{
+  "count": 1, "next": null, "previous": null,
+  "counts": { "action_needed": 1, "active": 4, "past": 2 },
+  "results": [
+    {
+      "id": "<medication id>", "kind": "medicine", "name": "Atorvastatin 20 mg tablet", "is_current": true,
+      "dose": "20", "dose_unit": "mg", "dose_text": "", "frequency": "Once daily", "prescriber_name": "<prescriber>",
+      "records_differ": true, "difference": "dose_or_frequency", "needs_answer": true, "answer": null,
+      "versions": [
+        { "id": "<medication id>", "origin": "your_clinic", "source_name": "<clinic>", "name": "Atorvastatin 20 mg tablet",
+          "is_current": true, "dose": "20", "dose_unit": "mg", "dose_text": "", "frequency": "Once daily",
+          "instructions": "", "prescriber_name": "<prescriber>", "date": "2026-10-01", "end_date": null, "stop_reason": "", "notes": [] }
+      ]
+    }
+  ]
+}
+```
+
+### MED-02 One medicine
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/medications/<medication id>/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}'
+```
+
+**200:** one MED-01 item. **Errors:** `404 not_found`.
+
+### MED-03 How the patient takes it
+
+`detail` only with `differently` (required then); `stopped_reason` only with `stopped` (required then: `doctor_told_me`, `ran_out`, `side_effect`, `other`); `note` always optional. Anything else is a 400.
+
+```bash
+curl --location '{{baseUrl}}/api/v1/patient/medications/<medication id>/answer/' \
+--header 'Authorization: Bearer {{access}}' \
+--header 'Tenant-Name: {{tenant}}' \
+--header 'Content-Type: application/json' \
+--data '{ "answer": "stopped", "stopped_reason": "side_effect", "note": "Felt dizzy" }'
+```
+
+**201:** `{ "answered_at": "2026-12-17T10:00:00Z" }`. **Errors:** `400 validation_error`, `404 not_found`.

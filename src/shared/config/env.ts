@@ -63,6 +63,19 @@ export const USE_MOCK_EHR =
     ? USE_MOCK_AUTH
     : process.env.EXPO_PUBLIC_USE_MOCK_EHR === 'true';
 
+/**
+ * Mock mode for the patient's record and medicines: the Home cards (next appointment, outside
+ * visits, medicines), the Record tab's sections, items, item details and timeline, and the
+ * medicines with the patient's answers. When the key is missing it follows USE_MOCK_AUTH (they
+ * need the real sign-in's token). Biomarkers and imaging report pages aren't covered: their
+ * patient APIs aren't in the app yet, so they stay on USE_MOCK. Only the home, record and
+ * medication services read it. Remove it together with USE_MOCK.
+ */
+export const USE_MOCK_RECORD =
+  process.env.EXPO_PUBLIC_USE_MOCK_RECORD === undefined
+    ? USE_MOCK_AUTH
+    : process.env.EXPO_PUBLIC_USE_MOCK_RECORD === 'true';
+
 /* ----------------------------------- feature flags ---------------------------------- */
 
 /**

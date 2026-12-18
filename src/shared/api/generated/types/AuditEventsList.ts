@@ -88,6 +88,7 @@ export const auditEventsListActionEnum = {
   viewed_diagnoses: 'viewed_diagnoses',
   viewed_diagnosis: 'viewed_diagnosis',
   viewed_medications: 'viewed_medications',
+  viewed_supplements: 'viewed_supplements',
   viewed_allergies: 'viewed_allergies',
   viewed_vitals: 'viewed_vitals',
   viewed_vitals_set: 'viewed_vitals_set',
@@ -97,6 +98,11 @@ export const auditEventsListActionEnum = {
   viewed_imaging_report: 'viewed_imaging_report',
   viewed_family_history: 'viewed_family_history',
   viewed_timeline: 'viewed_timeline',
+  viewed_biomarkers: 'viewed_biomarkers',
+  viewed_biomarker: 'viewed_biomarker',
+  viewed_other_lab_results: 'viewed_other_lab_results',
+  answered_medicine: 'answered_medicine',
+  added_supplement: 'added_supplement',
   accepted_legal_documents: 'accepted_legal_documents',
   saved_communication_choices: 'saved_communication_choices',
   started_health_records_login: 'started_health_records_login',
@@ -228,6 +234,7 @@ export type AuditEventsListQuery = {
    * * `viewed_diagnoses` - Viewed diagnoses
    * * `viewed_diagnosis` - Viewed diagnosis
    * * `viewed_medications` - Viewed medications
+   * * `viewed_supplements` - Viewed supplements
    * * `viewed_allergies` - Viewed allergies
    * * `viewed_vitals` - Viewed vitals
    * * `viewed_vitals_set` - Viewed vitals set
@@ -237,6 +244,11 @@ export type AuditEventsListQuery = {
    * * `viewed_imaging_report` - Viewed imaging report
    * * `viewed_family_history` - Viewed family history
    * * `viewed_timeline` - Viewed timeline
+   * * `viewed_biomarkers` - Viewed biomarkers
+   * * `viewed_biomarker` - Viewed biomarker
+   * * `viewed_other_lab_results` - Viewed other lab results
+   * * `answered_medicine` - Answered medicine
+   * * `added_supplement` - Added supplement
    * * `accepted_legal_documents` - Accepted legal documents
    * * `saved_communication_choices` - Saved communication choices
    * * `started_health_records_login` - Started health records login

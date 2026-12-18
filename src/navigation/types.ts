@@ -46,7 +46,8 @@ export type AppStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Biomarker: { id: string };
   Report: { id: string };
-  RecordItem: { id: string };
+  /** `kind` is the backend's item kind (lab_report, visit…); missing for mock data. */
+  RecordItem: { id: string; kind?: 'lab_report' | 'imaging_report' | 'condition' | 'visit' | 'allergy' };
   Medications: { id?: string } | undefined;
   Medicine: { id: string };
   Timeline: undefined;

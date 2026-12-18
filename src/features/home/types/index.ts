@@ -1,5 +1,5 @@
 /** One result on the trend line. `severity` runs 0 (at the edge of its range, yellow) to 1 (well beyond it, red). */
-export type TrendPoint = { value: number; severity: number; level?: 'out' | 'borderline' | 'in' };
+export type TrendPoint = { value: number; severity: number; level?: 'out' | 'borderline' | 'in' | 'none' };
 
 export type Trend = {
   id: string;
@@ -27,6 +27,8 @@ export type HomeRow = {
   tag?: { label: string; tone: 'muted' | 'clay' };
   /** "Records differ" beside a medicine. */
   differs?: boolean;
+  /** A record item the row opens (an outside visit). */
+  opens?: { kind: 'visit'; id: string };
 };
 
 export type HomeData = {
@@ -34,7 +36,8 @@ export type HomeData = {
   biologicalAge: { calendar: number; biological: number; drivers: number };
   trends: Trend[];
   upcoming: HomeRow[];
-  newInRecord: { rows: HomeRow[]; note: string };
+  /** `note` is missing when the screen words it (it names the patient's doctor). */
+  newInRecord: { rows: HomeRow[]; note?: string };
   medicines: { rows: HomeRow[]; supplements?: string };
   todo: HomeRow[];
   /** Share of this week's AI credit used, 0 to 1. */

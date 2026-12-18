@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Mask, Path, Rect, Stop } from 'react-native-svg';
 
+import { Colors } from '@/shared/constants/colors';
+
 import type { TrendPoint } from '../../types';
 
 const EDGE = 6;
@@ -23,7 +25,8 @@ export const severityColor = (severity: number) => mix(YELLOW, RED, Math.min(Mat
 const GREEN = [0x34, 0xa8, 0x62];
 
 /** A point's colour: green in range, otherwise yellow shading to red. */
-export const pointTone = (p: TrendPoint) => (p.level === 'in' ? mix(GREEN, GREEN, 0) : severityColor(p.severity));
+export const pointTone = (p: TrendPoint) =>
+  p.level === 'none' ? Colors.muted : p.level === 'in' ? mix(GREEN, GREEN, 0) : severityColor(p.severity);
 
 type Props = { series: TrendPoint[]; width: number; height?: number };
 

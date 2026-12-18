@@ -7,12 +7,19 @@ import type { CodeSetImport } from './CodeSetImport'
 import type { CodeSetImportResult } from './CodeSetImportResult'
 import type { ErrorEnvelope } from './ErrorEnvelope'
 
+export const codeSetsImportsCreateCodeSystemEnum = {
+  nucc_taxonomy: 'nucc_taxonomy',
+  rxnorm_drugs: 'rxnorm_drugs',
+} as const;
+
+export type CodeSetsImportsCreateCodeSystemEnumKey = (typeof codeSetsImportsCreateCodeSystemEnum)[keyof typeof codeSetsImportsCreateCodeSystemEnum]
+
 export type CodeSetsImportsCreatePath = {
   /**
    * @description Which code list the file is
    * @type string
    */
-  code_system: 'nucc_taxonomy';
+  code_system: CodeSetsImportsCreateCodeSystemEnumKey;
 }
 
 export type CodeSetsImportsCreateStatus200 = CodeSetImportResult

@@ -83,7 +83,7 @@ export default function MedicinesView({ items, needs, onAnswer, onOpen, onAddSup
                 <PillTile />
                 <View style={styles.words}>
                   <Text style={[Type.title, { color: Colors.detail }]}>{m.name}</Text>
-                  <Text style={Type.label}>{`${line.dose}, ${shortDate(line.date)}`}</Text>
+                  <Text style={Type.label}>{[line.dose, line.date && shortDate(line.date)].filter(Boolean).join(', ')}</Text>
                   {m.ended ? <Text style={Type.label}>{m.ended}</Text> : null}
                 </View>
                 <IconChevronRight size={16} color={Colors.chevron} />

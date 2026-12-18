@@ -1,17 +1,27 @@
-import type { Medicine, MedicineOrigin, SavedAnswer } from '../types';
+import type { Medicine, MedicineList, MedicineOrigin, SavedAnswer } from '../types';
 
-// TODO: the hospital's name comes with the record API; it's the mock's for now.
+/** Another provider's list by its name ("Scripps Memorial"); the mock's lists have no name. */
+const otherName = (source?: string) => source || 'Scripps Memorial';
+
 /** Whose list a line comes from, as a card names it: "Dr. Patel’s list". */
-export const listName = (origin: MedicineOrigin, doctor: string) =>
-  origin === 'doctor' ? `${doctor}’s list` : origin === 'hospital' ? 'Scripps Memorial' : 'Told by you';
+export const listName = (origin: MedicineOrigin, doctor: string, source?: string) =>
+  origin === 'doctor' ? `${doctor}’s list` : origin === 'hospital' ? otherName(source) : 'Told by you';
+
+/** The same for one list line. */
+export const nameOf = (l: MedicineList, doctor: string) => listName(l.origin, doctor, l.source);
 
 /** Who a line comes from, at the end of a row: "10 mg when needed, Dr. Patel". */
-const fromName = (origin: MedicineOrigin, doctor: string) =>
-  origin === 'doctor' ? doctor : origin === 'hospital' ? 'Scripps Memorial' : 'told by you';
+const fromName = (l: MedicineList, doctor: string) =>
+  l.origin === 'doctor' ? doctor : l.origin === 'hospital' ? otherName(l.source) : 'told by you';
 
-/** The doctor's list is the true one: anything only elsewhere, or with a different dose, is a difference the doctor settles. */
+/**
+ * Whether the lists disagree. The backend says so (`recordsDiffer`; null when it can't tell yet,
+ * so no tag). For mock data the doctor's list is the true one: anything only elsewhere, or with a
+ * different dose, is a difference the doctor settles.
+ */
 export function differs(m: Medicine): boolean {
   if (m.ended) return false;
+  if (m.recordsDiffer !== undefined) return m.recordsDiffer === true;
   const doctor = m.lists.find((l) => l.origin === 'doctor');
   const others = m.lists.filter((l) => l.origin !== 'doctor');
   if (!doctor) return !others.some((l) => l.origin === 'you');
@@ -24,7 +34,7 @@ export const mainList = (m: Medicine) => m.lists.find((l) => l.origin === 'docto
 /** "20 mg once a day, Dr. Patel". */
 export const lineOf = (m: Medicine, doctor: string) => {
   const line = mainList(m);
-  return `${line.dose}, ${fromName(line.origin, doctor)}`;
+  return `${line.dose}, ${fromName(line, doctor)}`;
 };
 
 /** The patient's answer in their own words, for "You said". */

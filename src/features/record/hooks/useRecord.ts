@@ -12,7 +12,7 @@ import {
   getReport,
   getTimeline,
 } from '../services/recordService';
-import type { RecordKind } from '../types';
+import type { ItemDetailKind, RecordKind } from '../types';
 
 export const recordKeys = {
   categories: [...QUERY_ROOTS.record, 'categories'] as const,
@@ -20,7 +20,7 @@ export const recordKeys = {
   biomarker: (id: string) => [...QUERY_ROOTS.record, 'biomarker', id] as const,
   report: (id: string) => [...QUERY_ROOTS.record, 'report', id] as const,
   items: (kind: RecordKind) => [...QUERY_ROOTS.record, 'items', kind] as const,
-  item: (id: string) => [...QUERY_ROOTS.record, 'item', id] as const,
+  item: (id: string, kind?: ItemDetailKind) => [...QUERY_ROOTS.record, 'item', kind ?? '', id] as const,
   timeline: [...QUERY_ROOTS.record, 'timeline'] as const,
 };
 
@@ -57,9 +57,9 @@ export function useRecordItems(kind: RecordKind) {
   return useResult(useQuery({ queryKey: recordKeys.items(kind), queryFn: () => getRecordItems(kind) }));
 }
 
-export function useRecordItem(id: string) {
+export function useRecordItem(id: string, kind?: ItemDetailKind) {
   return useResult(
-    useQuery({ queryKey: recordKeys.item(id), queryFn: orNull(() => getRecordItem(id)) }),
+    useQuery({ queryKey: recordKeys.item(id, kind), queryFn: orNull(() => getRecordItem(id, kind)) }),
   );
 }
 

@@ -5,13 +5,13 @@
 
 import type { ErrorEnvelope } from './ErrorEnvelope'
 import type { PatchedProfileUpdate } from './PatchedProfileUpdate'
-import type { UserProfile } from './UserProfile'
+import type { ProfileUpdate } from './ProfileUpdate'
 
 /**
- * @description The signed-in user, for every portal (plan B.5.16). No DOB, phone or address.
+ * @description The fields sent are saved; which ones a portal may edit is the service's rule (B.5.3).
  * @type object
  */
-export type UserProfilePartialUpdateStatus200 = UserProfile
+export type UserProfilePartialUpdateStatus200 = ProfileUpdate
 
 /**
  * @description The body of every 4xx / 5xx response (core/error_envelope.py).
@@ -32,13 +32,32 @@ export type UserProfilePartialUpdateStatusDefault = ErrorEnvelope
  * @description The fields sent are saved; which ones a portal may edit is the service's rule (B.5.3).
  * @type object | undefined
  */
-export type UserProfilePartialUpdateBody = PatchedProfileUpdate | undefined
+export type UserProfilePartialUpdateBodyFormData = PatchedProfileUpdate | undefined
+
+/**
+ * @description The fields sent are saved; which ones a portal may edit is the service's rule (B.5.3).
+ * @type object | undefined
+ */
+export type UserProfilePartialUpdateBodyJson = PatchedProfileUpdate | undefined
+
+export type UserProfilePartialUpdateBody = UserProfilePartialUpdateBodyFormData | UserProfilePartialUpdateBodyJson
 
 export type UserProfilePartialUpdateOptions = {
-  body?: UserProfilePartialUpdateBody;
+  body?: UserProfilePartialUpdateBodyFormData;
   path?: never;
   query?: never;
   headers?: never;
+  contentType?: 'multipart/form-data' | {
+    request: 'multipart/form-data';
+  };
+} | {
+  body?: UserProfilePartialUpdateBodyJson;
+  path?: never;
+  query?: never;
+  headers?: never;
+  contentType: 'application/json' | {
+    request: 'application/json';
+  };
 }
 
 export type UserProfilePartialUpdateResponses = {

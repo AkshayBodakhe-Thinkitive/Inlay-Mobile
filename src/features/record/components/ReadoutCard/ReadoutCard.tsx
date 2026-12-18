@@ -46,7 +46,7 @@ export default function ReadoutCard({ biomarker: b, doctor = 'Your doctor', prac
         {takeaway ? <Text style={styles.takeaway}>{takeaway}</Text> : null}
         {b.zones && zone ? (
           <ZoneBar zones={b.zones} value={latest.value} at={zone} status={b.status} />
-        ) : (
+        ) : b.target.low === undefined && b.target.high === undefined ? null : (
           <RangeBar value={latest.value} low={b.target.low} high={b.target.high} status={b.status} valueText={valueText} />
         )}
       </View>

@@ -8,7 +8,7 @@
 #   file    a schema exported from the backend, e.g. ./api_schema.yaml
 set -euo pipefail
 
-DEV_URL="https://hereditary-magically-lamar.ngrok-free.dev"
+DEV_URL="https://analyst-prices-courier-cookbook.trycloudflare.com"
 target="${1:-dev}"
 
 case "$target" in

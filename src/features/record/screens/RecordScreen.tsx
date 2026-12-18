@@ -178,7 +178,7 @@ function Items({ kind, navigation }: { kind: RecordKind; navigation: Navigation 
               onPress={() =>
                 item.reportId
                   ? navigation.navigate('Report', { id: item.reportId })
-                  : navigation.navigate('RecordItem', { id: item.id })
+                  : navigation.navigate('RecordItem', { id: item.id, kind: item.detailKind })
               }
             />
           ))}

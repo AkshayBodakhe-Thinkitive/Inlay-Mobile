@@ -133,7 +133,7 @@ def build():
             continue
         if "Need" in rows[0]:
             backend = [{"need": r["Need"], "stories": r.get("Stories", ""), "endpoint": inline_md(r.get("Backend endpoint", "")),
-                        "has": r.get("Backend") == DONE, "app": inline_md(r.get("App", ""))} for r in rows]
+                        "has": r.get("Backend", "").startswith(DONE), "app": inline_md(r.get("App", ""))} for r in rows]
             continue
         if "Work" in rows[0]:
             across = [{"work": r["Work"], "ui": r.get("Static UI") == DONE,

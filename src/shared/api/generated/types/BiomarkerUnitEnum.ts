@@ -23,6 +23,7 @@ export const biomarkerUnitEnum = {
   'mL/min/1.73m2': 'mL/min/1.73m2',
   'x10^3/uL': 'x10^3/uL',
   index: 'index',
+  'mmol/mol': 'mmol/mol',
 } as const;
 
 export type BiomarkerUnitEnumKey = (typeof biomarkerUnitEnum)[keyof typeof biomarkerUnitEnum]

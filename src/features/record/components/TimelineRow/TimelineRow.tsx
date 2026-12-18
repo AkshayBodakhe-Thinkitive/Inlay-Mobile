@@ -37,7 +37,7 @@ type Props = {
   onToggle: () => void;
   /** A visit, medicine, scan…: opens its page. */
   onOpen: () => void;
-  /** One of the day's results: opens its biomarker. */
+  /** One of the day's results: opens its biomarker (results without one don't open). */
   onOpenResult: (biomarkerId: string) => void;
 };
 
@@ -94,21 +94,25 @@ export default function TimelineRow({ entry, expanded, onToggle, onOpen, onOpenR
 
       {opensResults && expanded ? (
         <View style={styles.results}>
-          {results.map((r) => (
-            <Pressable
-              key={r.biomarkerId}
-              onPress={() => onOpenResult(r.biomarkerId)}
-              accessibilityRole="button"
-              accessibilityLabel={`${r.name}, ${r.value}${r.level === 'in' ? '' : r.level === 'out' ? ', out of range' : ', borderline'}`}
-              style={({ pressed }) => [styles.result, pressed && styles.pressed]}>
-              <View style={[styles.dot, { backgroundColor: LEVEL[r.level].mark }]} />
-              <Text style={[Type.label, styles.resultName]} numberOfLines={1}>
-                {r.name}
-              </Text>
-              <Text style={[Type.captionStrong, styles.resultValue]}>{r.value}</Text>
-              <IconChevronRight size={14} color={Colors.chevron} />
-            </Pressable>
-          ))}
+          {results.map((r, i) => {
+            const id = r.biomarkerId;
+            return (
+              <Pressable
+                key={`${r.name}-${i}`}
+                onPress={id ? () => onOpenResult(id) : undefined}
+                disabled={!id}
+                accessibilityRole={id ? 'button' : 'text'}
+                accessibilityLabel={`${r.name}, ${r.value}${r.level === 'out' ? ', out of range' : r.level === 'borderline' ? ', borderline' : ''}`}
+                style={({ pressed }) => [styles.result, pressed && styles.pressed]}>
+                <View style={[styles.dot, { backgroundColor: r.level ? LEVEL[r.level].mark : Colors.rule }]} />
+                <Text style={[Type.label, styles.resultName]} numberOfLines={1}>
+                  {r.name}
+                </Text>
+                <Text style={[Type.captionStrong, styles.resultValue]}>{r.value}</Text>
+                {id ? <IconChevronRight size={14} color={Colors.chevron} /> : null}
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>

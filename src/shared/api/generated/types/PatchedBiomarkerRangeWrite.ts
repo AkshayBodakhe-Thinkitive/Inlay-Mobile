@@ -79,6 +79,20 @@ export type PatchedBiomarkerRangeWrite = {
    * @type string | undefined
    */
   optimal_high?: string | null;
+  /**
+   * @description
+   * Format: `decimal`
+   * @pattern ^-?\d{0,8}(?:\.\d{0,4})?$
+   * @type string | undefined
+   */
+  review_low?: string | null;
+  /**
+   * @description
+   * Format: `decimal`
+   * @pattern ^-?\d{0,8}(?:\.\d{0,4})?$
+   * @type string | undefined
+   */
+  review_high?: string | null;
   display?: boolean;
   scoring?: boolean;
   is_active?: boolean;

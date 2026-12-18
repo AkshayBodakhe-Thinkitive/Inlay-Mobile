@@ -102,6 +102,7 @@ export type ErrorEnvelope = {
    * * `too_many_reminders` - too_many_reminders
    * * `biomarker_code_taken` - biomarker_code_taken
    * * `biomarker_name_taken` - biomarker_name_taken
+   * * `loinc_code_taken` - loinc_code_taken
    * * `code_read_only` - code_read_only
    * * `code_set_busy` - code_set_busy
    * * `invalid_biomarker_file` - invalid_biomarker_file
@@ -109,6 +110,7 @@ export type ErrorEnvelope = {
    * * `range_overlap` - range_overlap
    * * `unit_in_use` - unit_in_use
    * * `unknown_biomarker` - unknown_biomarker
+   * * `supplement_exists` - supplement_exists
    * * `document_locked` - document_locked
    * * `draft_exists` - draft_exists
    * * `kind_read_only` - kind_read_only

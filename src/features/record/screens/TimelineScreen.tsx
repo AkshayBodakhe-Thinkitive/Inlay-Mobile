@@ -57,7 +57,7 @@ export default function TimelineScreen({ navigation }: AppStackScreenProps<'Time
     if (!target) return;
     if (target.target === 'report') navigation.navigate('Report', { id: target.id });
     else if (target.target === 'medicine') navigation.navigate('Medicine', { id: target.id });
-    else navigation.navigate('RecordItem', { id: target.id });
+    else navigation.navigate('RecordItem', { id: target.id, kind: target.kind });
   };
 
   const chips = data

@@ -1,7 +1,8 @@
-/** How a result stands against its range, as the clinic decides it. */
-export type Level = 'out' | 'borderline' | 'in';
+/** How a result stands against its range, as the clinic decides it. `none`: the backend couldn't grade it (no range, or no number). */
+export type Level = 'out' | 'borderline' | 'in' | 'none';
 
-export type BodySystemKey = 'blood_sugar' | 'cholesterol' | 'pressure_weight' | 'vitamins';
+/** The sample data's body systems; the backend's categories (cardiometabolic, lipids…) are any string. */
+export type BodySystemKey = 'blood_sugar' | 'cholesterol' | 'pressure_weight' | 'vitamins' | (string & {});
 
 export type ResultPoint = {
   /** ISO date of the result. */
@@ -47,6 +48,22 @@ export type BodySystem = { key: BodySystemKey; label: string };
 
 export type RecordKind = 'conditions' | 'visits' | 'allergies' | 'immunizations' | 'procedures' | 'tests';
 
+/** The backend's kind for one item, which its detail is fetched by (`record/items/{kind}/{id}/`). */
+export type ItemDetailKind = 'lab_report' | 'imaging_report' | 'condition' | 'visit' | 'allergy';
+
+/** One result in a lab report. `level` is missing when the lab didn't grade it (no colour). */
+export type ItemResult = {
+  name: string;
+  /** The value with its unit, ready to show: "162 mg/dL", "<5", "Negative". */
+  value: string;
+  level?: Level;
+  /** The lab's flag and range, e.g. "High", "0-99". */
+  flag?: string;
+  range?: string;
+  /** Opens the biomarker. */
+  biomarkerId?: string;
+};
+
 export type RecordItem = {
   id: string;
   kind: RecordKind;
@@ -60,6 +77,12 @@ export type RecordItem = {
   source?: { name: string; lastUpdated: string };
   /** Opens an imaging report in place of the details page. */
   reportId?: string;
+  /** The backend's kind, which the details page is fetched by. Missing in mock mode. */
+  detailKind?: ItemDetailKind;
+  /** A lab report's results. */
+  results?: ItemResult[];
+  /** A lab or imaging report's conclusion. */
+  text?: string;
   /**
    * When it happened, ISO: a day (2026-08-12), or 2025-10 / 1999 when the record only holds that.
    * Places it on the timeline; items with no date (conditions, allergies) aren't on it.
@@ -80,7 +103,14 @@ export type TimelineKind =
   | 'immunizations';
 
 /** One result taken on a timeline day; opens its biomarker. */
-export type TimelineResult = { biomarkerId: string; name: string; value: string; level: Level };
+export type TimelineResult = {
+  /** Opens the biomarker; missing for vitals and results not linked to one. */
+  biomarkerId?: string;
+  name: string;
+  value: string;
+  /** Missing when the result isn't graded (vitals): no colour. */
+  level?: Level;
+};
 
 /** Something that happened in the patient's record, on a date (INLAY-452). */
 export type TimelineEntry = {
@@ -94,7 +124,7 @@ export type TimelineEntry = {
   /** Labs and vitals: every result taken that day, each opening its biomarker. */
   results?: TimelineResult[];
   /** What a tap on the entry opens. Labs and vitals open their results instead. */
-  opens?: { target: 'item' | 'report' | 'medicine'; id: string };
+  opens?: { target: 'item' | 'report' | 'medicine'; id: string; kind?: ItemDetailKind };
 };
 
 export type Report = {
@@ -110,7 +140,14 @@ export type Report = {
 
 export type MedicineOrigin = 'doctor' | 'hospital' | 'you';
 
-export type MedicineList = { origin: MedicineOrigin; dose: string; date: string };
+export type MedicineList = {
+  origin: MedicineOrigin;
+  dose: string;
+  /** Display date: "Aug 12, 2026". */
+  date: string;
+  /** The list's name, e.g. "Scripps Memorial". Missing in mock mode. */
+  source?: string;
+};
 
 export type Medicine = {
   id: string;
@@ -121,6 +158,10 @@ export type Medicine = {
   ended?: string;
   /** What the patient said they take, once they have answered. */
   answer?: SavedAnswer;
+  /** From the backend: the lists disagree (null: can't be told yet). The app works it out in mock mode. */
+  recordsDiffer?: boolean | null;
+  /** From the backend: ask the patient how they take it. The app works it out in mock mode. */
+  needsAnswer?: boolean;
 };
 
 export type MedicineAnswer =

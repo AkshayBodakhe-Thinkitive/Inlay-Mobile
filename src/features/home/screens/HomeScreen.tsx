@@ -22,6 +22,8 @@ import UpgradeBanner from '../components/UpgradeBanner/UpgradeBanner';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 import { usePatientPhoto, usePrefetchProfile } from '@/features/profile/hooks/useProfile';
 
+import { useDoctor } from '@/features/record/hooks/usePractice';
+
 import { useHome } from '../hooks/useHome';
 
 /** Tiles shown before "See all". */
@@ -40,6 +42,7 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
   const photoUrl = usePatientPhoto();
   const clearance = useTabBarClearance();
   const [allTrends, setAllTrends] = useState(false);
+  const doctor = useDoctor();
 
   // TODO: wire these once their screens exist: the biological age
   // drivers sheet, a visit, an appointment, a to-do, and the assistant.
@@ -117,10 +120,18 @@ export default function HomeScreen({ navigation }: AppScreenProps<'Home'>) {
               {data.newInRecord.rows.length > 0 ? (
                 <Appear delay={rise(4)} lift={8}>
                   <Section title="New in your record">
-                    <RowCard footnote={data.newInRecord.note}>
-                      {data.newInRecord.rows.slice(0, 2).map((row) => (
-                        <RecordRow key={row.id} row={row} chevron={false} onPress={() => {}} />
-                      ))}
+                    <RowCard footnote={data.newInRecord.note ?? `Now in your record. ${doctor} can see it.`}>
+                      {data.newInRecord.rows.slice(0, 2).map((row) => {
+                        const opens = row.opens;
+                        return (
+                          <RecordRow
+                            key={row.id}
+                            row={row}
+                            chevron={!!opens}
+                            onPress={opens ? () => navigation.navigate('RecordItem', opens) : () => {}}
+                          />
+                        );
+                      })}
                     </RowCard>
                   </Section>
                 </Appear>

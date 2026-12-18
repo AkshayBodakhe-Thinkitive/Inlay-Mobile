@@ -11,6 +11,7 @@ const mix = (a: number[], b: number[], k: number) => hex(a.map((v, i) => v + (b[
 
 /** A result's colour: green in range, yellow at the edge, shading to red well beyond it. */
 export function pointColor(level: Level, severity: number) {
+  if (level === 'none') return Colors.muted;
   if (level === 'in') return hex(GREEN);
   if (level === 'borderline') return hex(YELLOW);
   return mix(YELLOW, RED, Math.min(Math.max(severity, 0), 1));
@@ -21,4 +22,5 @@ export const LEVEL = {
   out: { mark: Colors.high, text: '#B42318' },
   borderline: { mark: '#F28A1E', text: '#B54708' },
   in: { mark: Colors.ok, text: '#067647' },
+  none: { mark: Colors.muted, text: Colors.muted },
 } as const;

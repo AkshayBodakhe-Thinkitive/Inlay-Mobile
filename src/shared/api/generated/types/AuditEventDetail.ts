@@ -115,6 +115,7 @@ export type AuditEventDetail = {
    * * `viewed_diagnoses` - Viewed diagnoses
    * * `viewed_diagnosis` - Viewed diagnosis
    * * `viewed_medications` - Viewed medications
+   * * `viewed_supplements` - Viewed supplements
    * * `viewed_allergies` - Viewed allergies
    * * `viewed_vitals` - Viewed vitals
    * * `viewed_vitals_set` - Viewed vitals set
@@ -124,6 +125,11 @@ export type AuditEventDetail = {
    * * `viewed_imaging_report` - Viewed imaging report
    * * `viewed_family_history` - Viewed family history
    * * `viewed_timeline` - Viewed timeline
+   * * `viewed_biomarkers` - Viewed biomarkers
+   * * `viewed_biomarker` - Viewed biomarker
+   * * `viewed_other_lab_results` - Viewed other lab results
+   * * `answered_medicine` - Answered medicine
+   * * `added_supplement` - Added supplement
    * * `accepted_legal_documents` - Accepted legal documents
    * * `saved_communication_choices` - Saved communication choices
    * * `started_health_records_login` - Started health records login

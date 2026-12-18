@@ -8,8 +8,9 @@ import type { PracticePatientsVitalsLatestListOptions, PracticePatientsVitalsLat
 import { client, unwrapResult } from '../.kubb/client'
 
 /**
- * @description GET needs `chart.view` (providers). Sets `self.patient` after the permission check, so
- * another practice's patient is a 404 and nothing leaks before the check.
+ * @description GET needs `chart.view` (providers) unless a subclass names another permission. Sets
+ * `self.patient` after the permission check, so another practice's patient is a 404 and
+ * nothing leaks before the check.
  * @summary Vitals cards (latest and previous of each vital)
  * {@link /api/v1/practice/patients/:patient_id/vitals/latest/}
  */

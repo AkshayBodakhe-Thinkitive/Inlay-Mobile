@@ -45,8 +45,13 @@ export function useMedications() {
   const [answeredHere, setAnsweredHere] = useState<string[]>([]);
   const [saveError, setSaveError] = useState<string>();
 
+  // The backend says which to ask about (`needsAnswer`); mock data works it out from the lists.
   const needs = (items ?? [])
-    .filter((m) => differs(m) && (!m.answer || answeredHere.includes(m.id)))
+    .filter((m) =>
+      answeredHere.includes(m.id)
+        ? differs(m) || !!m.needsAnswer
+        : (m.needsAnswer ?? (differs(m) && !m.answer)),
+    )
     .map((m) => m.id);
 
   const answer = useCallback(

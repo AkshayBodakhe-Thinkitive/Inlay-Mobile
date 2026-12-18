@@ -48,6 +48,7 @@ export type BiomarkerRef = {
    * * `mL/min/1.73m2` - mL/min/1.73m2
    * * `x10^3/uL` - x10^3/uL
    * * `index` - index
+   * * `mmol/mol` - mmol/mol
    * @type string
    */
   canonical_unit: BiomarkerUnitEnumKey;

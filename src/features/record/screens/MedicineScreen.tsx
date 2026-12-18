@@ -13,7 +13,7 @@ import UpdateSheet from '../components/UpdateSheet/UpdateSheet';
 import { useMedication } from '../hooks/useMedicines';
 import { fullDate, shortDate } from '../utils/dates';
 import { useDoctor } from '../hooks/usePractice';
-import { listName, mainList, saidOf } from '../utils/medicines';
+import { mainList, nameOf, saidOf } from '../utils/medicines';
 
 /** One medicine: what it is, the dose, who listed it and what other lists say. A current one lets the patient update what they take. */
 export default function MedicineScreen({ route, navigation }: AppStackScreenProps<'Medicine'>) {
@@ -27,9 +27,11 @@ export default function MedicineScreen({ route, navigation }: AppStackScreenProp
         return [
           { label: 'Medication', value: m.name },
           { label: 'Dose', value: line.dose },
-          { label: 'Listed by', value: listName(line.origin, doctor) },
-          { label: 'Date', value: line.date },
-          ...m.lists.filter((l) => l !== line).map((l) => ({ label: listName(l.origin, doctor), value: `${l.dose}, ${shortDate(l.date)}` })),
+          { label: 'Listed by', value: nameOf(line, doctor) },
+          ...(line.date ? [{ label: 'Date', value: line.date }] : []),
+          ...m.lists
+            .filter((l) => l !== line)
+            .map((l) => ({ label: nameOf(l, doctor), value: [l.dose, l.date && shortDate(l.date)].filter(Boolean).join(', ') })),
           ...(m.answer
             ? [
                 { label: 'You said', value: saidOf(m.answer) },

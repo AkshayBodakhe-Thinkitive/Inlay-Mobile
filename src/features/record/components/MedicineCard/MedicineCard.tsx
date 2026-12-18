@@ -8,7 +8,7 @@ import { Type } from '@/shared/constants/typography';
 import type { Medicine, MedicineAnswer, SavedAnswer } from '../../types';
 import { shortDate } from '../../utils/dates';
 import { useDoctor } from '../../hooks/usePractice';
-import { lineOf, listName } from '../../utils/medicines';
+import { lineOf, nameOf } from '../../utils/medicines';
 import ConfirmControl from '../ConfirmControl/ConfirmControl';
 
 /** The pill on its round teal tile. */
@@ -38,7 +38,8 @@ export function MedicineCard({ medicine: m, saved, onAnswer, practice }: CardPro
           <PillTile />
           <Text style={[Type.title, { color: Colors.detail }]}>{m.name}</Text>
         </View>
-        {!saved ? (
+        {/* The backend sends null when it can't tell yet: no tag then. */}
+        {!saved && m.recordsDiffer !== null ? (
           <View style={styles.differ}>
             <View style={styles.ring} />
             <Text style={[Type.captionStrong, { color: Colors.detail }]}>Records differ</Text>
@@ -51,15 +52,17 @@ export function MedicineCard({ medicine: m, saved, onAnswer, practice }: CardPro
       <View style={styles.sources}>
         {m.lists.map((l) => (
           <View
-            key={`${l.origin}-${l.dose}`}
+            key={`${l.origin}-${l.source}-${l.dose}`}
             style={styles.source}
             accessible
-            accessibilityLabel={`${l.dose}, ${listName(l.origin, doctor)}, ${shortDate(l.date)}`}>
+            accessibilityLabel={[l.dose, nameOf(l, doctor), l.date && shortDate(l.date)].filter(Boolean).join(', ')}>
             <PageGround />
             <Text style={[Type.title, { color: Colors.detail }]} numberOfLines={1}>
               {l.dose}
             </Text>
-            <Text style={Type.label} numberOfLines={1}>{`${listName(l.origin, doctor)}, ${shortDate(l.date)}`}</Text>
+            <Text style={Type.label} numberOfLines={1}>
+              {[nameOf(l, doctor), l.date && shortDate(l.date)].filter(Boolean).join(', ')}
+            </Text>
           </View>
         ))}
       </View>

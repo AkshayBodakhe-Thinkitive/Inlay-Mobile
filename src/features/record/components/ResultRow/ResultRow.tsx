@@ -35,7 +35,7 @@ export default function ResultRow({ biomarker: b, onPress }: { biomarker: Biomar
             {valueOf(latest)}
             {unit ? <Text style={styles.unit}>{unit}</Text> : null}
           </Text>
-          {b.status !== 'in' ? (
+          {b.status === 'out' || b.status === 'borderline' ? (
             <View style={styles.arrow}>
               <Arrow size={16} color={LEVEL[b.status].mark} />
             </View>
@@ -44,7 +44,7 @@ export default function ResultRow({ biomarker: b, onPress }: { biomarker: Biomar
       </View>
       <ResultSparkline results={b.results} minChange={b.minChange} />
       <View style={styles.status}>
-        <Tag tone={b.status === 'in' ? 'ok' : 'clay'}>{b.statusWord}</Tag>
+        <Tag tone={b.status === 'in' ? 'ok' : b.status === 'none' ? 'muted' : 'clay'}>{b.statusWord}</Tag>
         <Text style={styles.date} numberOfLines={1}>
           {monthYear(latest.at)}
         </Text>

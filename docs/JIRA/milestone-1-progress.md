@@ -2,7 +2,7 @@
 
 Tracks the development of every Milestone 1 story, one row each. Only Milestone 1 is tracked for now: screens started early for later milestones (To do, Care) are left out. The story list and full user-story text are in [milestone-1-mobile-tickets.md](milestone-1-mobile-tickets.md).
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-17.
 
 ## How to read it
 
@@ -18,7 +18,7 @@ Last updated: 2026-12-15.
 | | Done | Of |
 |---|---|---|
 | Static UI | **25** | 29 |
-| BE integration | **14** | 27 |
+| BE integration | **21** | 27 |
 
 | Area | Static UI | BE integration |
 |---|---|---|
@@ -26,8 +26,8 @@ Last updated: 2026-12-15.
 | Consent | 2 / 2 | 2 / 2 |
 | First-time setup | 4 / 4 | 3 / 4 |
 | Devices | 0 / 2 | 0 / 2 |
-| Home & navigation | 5 / 5 | 2 / 4 |
-| Record | 6 / 6 | 0 / 6 |
+| Home & navigation | 5 / 5 | 4 / 4 |
+| Record | 6 / 6 | 5 / 6 |
 | Profile & account | 2 / 3 | 1 / 3 |
 
 ## Getting in
@@ -73,20 +73,20 @@ Last updated: 2026-12-15.
 |---|---|---|---|---|---|---|
 | INLAY-422 | Home Header | INLAY-436 | ✅ | ✅ | `home/components/HomeHeader` | Greeting by the hour, photo, bell with unread count. The photo opens Profile and the bell opens Notifications (INLAY-429). **APIs wired (2026-12-14, not tested against the backend):** the bell counts the real inbox (`unread_count` from NOT-01, shared with Notifications, so reading one updates it) and the photo is `photo_url` from `GET /api/v1/user/profile/` (initials when there's none or its 15-minute link has expired). The name was already real (ONB-02). **Done, UI and BE (2026-12-15):** confirmed by the developer; the header's name (ONB-02), bell (NOT-01) and photo (`photo_url`, ONB-01) work against the backend. (The BE contract also links ME-01 and HOME-01 to this story; the header uses neither, and neither is in the backend: Home's own cards stay on sample data under their stories.) |
 | INLAY-423 | Bottom Navigation | INLAY-438 | ✅ | ➖ | `shared/components/GlassTabBar` | Glass bar with Home, To do, Record, Plan and Care, plus the AI orb. All five tabs are built: the Plan tab is the free "What an optimization plan adds" page, and Care is the catalog (both from mock data). No BE work: the tab bar calls no API (each tab's data is counted under its own story). |
-| INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ⬜ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab, and the appointment itself opens nothing. **Blocked on the backend (checked 2026-12-14):** the only appointments API is `GET /api/v1/practice/patients/{patient_id}/appointments/`, which needs the providers' `chart.view` permission, so a patient's token can't call it. Needs a patient endpoint (e.g. `GET /api/v1/patient/appointments/?when=upcoming`); asked in the contract (APPT-01). |
-| INLAY-428 | Your Medicines | INLAY-448 | ✅ | ⬜ | `home/screens/HomeScreen` | The Your medicines card is on Home. The row and "See all" open Your medicines (INLAY-457). **Blocked on the backend (checked 2026-12-14):** the only medicines API is `GET /api/v1/practice/patients/{patient_id}/medications/`, which needs the providers' `chart.view` permission, so a patient's token can't call it. Needs a patient endpoint (e.g. `GET /api/v1/patient/medications/`); asked in the contract (MED-01). |
+| INLAY-427 | Upcoming Appointments | INLAY-446 | ✅ | ✅ | `home/screens/HomeScreen` | The Upcoming card is on Home. "See all" opens the To do tab, and the appointment itself opens nothing. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** the card comes from `upcoming` on `GET /api/v1/patient/home/` (HOME-01): title, the time on the clinic's clock (`start_at` + `utc_offset`), provider and place, and the calendar block (weekday within 6 days, else the month); hidden when `null`. behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. `GET appointments/` (APPT-01, 02) exist too but no Milestone 1 screen uses them (no appointments list or page is designed). |
+| INLAY-428 | Your Medicines | INLAY-448 | ✅ | ✅ | `home/screens/HomeScreen` | The Your medicines card is on Home. The row and "See all" open Your medicines (INLAY-457). **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** the card comes from `medicines` on `GET /api/v1/patient/home/` (HOME-01): the first active medicine (those needing an answer first) with its dose and prescriber, "Records differ" when the server says so, and the supplements line. The **New in your record** card comes from `outside_visits` (hidden when `[]` or `null`) and now opens the visit (REC-07). behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. |
 | INLAY-429 | Notifications | INLAY-450 | ✅ | ✅ | `notifications/screens/NotificationsScreen` | The bell on Home opens Notifications: cards grouped by Today, Yesterday and Earlier, unread on a faint teal ground. Tapping one marks it read and opens what it's about (a result, a medicine, a record item, the Record tab, or To do for reminders and appointments). **Mark all read** clears them and the bell's count. Empty state "No notifications yet". **APIs wired (2026-12-14, not tested against the backend):** the feed is `GET /api/v1/patient/notifications/` (NOT-01), tapping marks read with `POST …/{id}/read/` (NOT-02) and **Mark all read** is `POST …/read-all/` (NOT-03). A tap opens the item for a known `target_type` (biomarker / lab result, medication, record item), otherwise by category: record news opens Record, tasks and reminders open To do. Only the first page is loaded (no paging yet), and push notifications (NOT-04) aren't built. **Done, UI and BE (2026-12-15):** confirmed by the developer; NOT-01, NOT-02 and NOT-03 integrated. Still open: the backend to list its `target_type` values (unknown ones open by category). Push notifications (NOT-04) need push set up first (expo-notifications, Firebase, a new build). |
 
 ## Record
 
 | Story | Title | Frontend subtask | Static UI | BE integration | Where | Notes |
 |---|---|---|---|---|---|---|
-| INLAY-452 | Chronological record | INLAY-462 | ✅ | ⬜ | `record/screens/TimelineScreen` | **Timeline**, opened from the Record header (no design yet, so the Record tab is unchanged): labs, vitals, medicines, imaging (CT, and a sample DEXA scan), visits, procedures and immunizations, newest first in years, with kind chips. A day of results opens in place, each result a tap from its biomarker; other entries open their pages. REC-08 (`GET /api/record/timeline`) added to the contract; not in the backend yet, so BE stays ⬜. |
-| INLAY-453 | Biomarker tracker | INLAY-464 | ✅ | ⬜ | `record/screens/RecordScreen` | Biomarkers chip: every result with its value, trend arrow, small chart, status and date, out of range first, with body-system chips. |
-| INLAY-454 | Biomarker Details | INLAY-466 | ✅ | ⬜ | `record/screens/BiomarkerScreen` | Status and trend badges, value, takeaway, range bar (a zone bar for HbA1c) and the Over time chart. The "Every result" list is for members only (spec) and isn't built. Blood pressure charts the top number only. |
-| INLAY-455 | Record tabs Details | INLAY-468 | ✅ | ⬜ | `record/screens/RecordItemScreen`, `ReportScreen` | Item details (facts and source), and the imaging report (facts, plain words, images with a full-screen view). |
-| INLAY-456 | Record Sections | INLAY-470 | ✅ | ⬜ | `record/screens/RecordScreen` | Category chips: Tests and orders, Medicines, Conditions, Visits, Allergies, Immunizations, Procedures, each opening its items. "Add to your record" is Milestone 2 and does nothing yet. |
-| INLAY-457 | Medicines | INLAY-472 | ✅ | ⬜ | `record/screens/MedicationsScreen`, `MedicineScreen` | Action needed / Active / Past, the "Records differ" cards with Taking as listed / differently, and the details page with "Update what you take". Answers are kept in memory (mock). The doctor's name on the lists and cards ("Dr. Patel's list") comes from the care team (ME-02) instead of being hard-coded, with "Your doctor" when it's missing. A failed answer shows "You're offline…" or "Can't reach the server…" under the list. |
+| INLAY-452 | Chronological record | INLAY-462 | ✅ | ✅ | `record/screens/TimelineScreen` | **Timeline**, opened from the Record header (no design yet, so the Record tab is unchanged): labs, vitals, medicines, imaging (CT, and a sample DEXA scan), visits, procedures and immunizations, newest first in years, with kind chips. A day of results opens in place, each result a tap from its biomarker; other entries open their pages. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** `GET /api/v1/patient/record/timeline/` (REC-08), every page: labs and vitals open in place (ungraded vitals have no colour and don't open a biomarker), medicines open MED-02, the rest open the item (REC-07). The backend has no procedures or immunizations yet, so those chips only show on sample data. behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. Results open their biomarker pages (INLAY-454). |
+| INLAY-453 | Biomarker tracker | INLAY-464 | ✅ | ✅ | `record/screens/RecordScreen` | Biomarkers chip: every result with its value, trend arrow, small chart, status and date, out of range first, with body-system chips. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** REC-02 `GET /api/v1/patient/biomarkers/` (shape from the regenerated schema), behind `USE_MOCK_RECORD`. The chips are the backend's categories (Lipids, Cardiometabolic…) that hold a result; rows are sorted out of range, borderline, in range, then **Not graded** (grey, for results the backend can't grade). Biomarkers without a numeric result aren't listed. Tested against the dev backend (rows, tags, arrows, chips, filter). The score, counts and `watch` filter aren't used yet; Home's trends card still uses sample data. |
+| INLAY-454 | Biomarker Details | INLAY-466 | ✅ | ✅ | `record/screens/BiomarkerScreen` | Status and trend badges, value, takeaway, range bar (a zone bar for HbA1c) and the Over time chart. The "Every result" list is for members only (spec) and isn't built. Blood pressure charts the top number only. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** REC-03 `GET /api/v1/patient/biomarkers/{id}/`: every result from `points`, the range bar from `target` (no bar when there's no range), the trend from `movement`, and "will review this result" from `needs_review`. Tested against the dev backend (LDL, HDL, an ungraded result). The backend has no clinical zones (HbA1c), home-kit results or method notes, so those appear only in sample data. |
+| INLAY-455 | Record tabs Details | INLAY-468 | ✅ | ⬜ | `record/screens/RecordItemScreen`, `ReportScreen` | Item details (facts and source), and the imaging report (facts, plain words, images with a full-screen view). **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** `GET /api/v1/patient/record/items/{kind}/{id}/` (REC-07) for lab reports, imaging reports, conditions, visits and allergies: the facts in the backend's order (dates formatted), "Outside your clinic", a lab report's **Results** (value or `value_text`, flag, range, coloured by status, each opening its biomarker) and the report's **Conclusion**, then Source. Imaging reports open this page: the backend can't serve report files yet, so the image viewer (REC-04) stays on sample data. behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. **BE stays ⬜:** REC-07 works against the dev backend, but imaging report files (REC-04) aren't in the backend yet, so an imaging report shows its details and conclusion only. |
+| INLAY-456 | Record Sections | INLAY-470 | ✅ | ✅ | `record/screens/RecordScreen` | Category chips: Tests and orders, Medicines, Conditions, Visits, Allergies, Immunizations, Procedures, each opening its items. "Add to your record" is Milestone 2 and does nothing yet. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** the chips come from `GET /api/v1/patient/record/categories/` (REC-05: Biomarkers, Tests and orders, Medicines, Conditions, Visits, Allergies; the backend has no immunizations or procedures yet) and each list from `GET /api/v1/patient/record/items/?kind=` (REC-06, every page), with the date and the "Outside your clinic" badge. behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. The Biomarkers chip is still sample data (INLAY-453). |
+| INLAY-457 | Medicines | INLAY-472 | ✅ | ✅ | `record/screens/MedicationsScreen`, `MedicineScreen` | Action needed / Active / Past, the "Records differ" cards with Taking as listed / differently, and the details page with "Update what you take". Answers are kept in memory (mock). The doctor's name on the lists and cards ("Dr. Patel's list") comes from the care team (ME-02) instead of being hard-coded, with "Your doctor" when it's missing. A failed answer shows "You're offline…" or "Can't reach the server…" under the list. **Integrated 2026-12-17 (tested against the dev backend, `USE_MOCK_RECORD` off):** `GET /api/v1/patient/medications/` (MED-01, every page) and `medications/{id}/` (MED-02): the server's merged medicines, each list named by its source ("Dr. Patel's list" for the clinic), **Action needed** from `needs_answer`, "Records differ" only when `records_differ` is true, past ones with their stop reason; an answer the lists have moved on from is asked again. Answers go to `POST medications/{id}/answer/` (MED-03) with only the fields that answer allows (`stopped` always sends a `stopped_reason`). behind `EXPO_PUBLIC_USE_MOCK_RECORD` (missing: follows `EXPO_PUBLIC_USE_MOCK_AUTH`); tested against the dev backend. Not used yet: `POST supplements/` (Add, Milestone 2). |
 
 ## Profile & account
 
@@ -98,7 +98,7 @@ Last updated: 2026-12-15.
 
 ## Backend APIs for Milestone 1
 
-What the backend offers for each Milestone 1 need, from its OpenAPI schema (scanned 2026-12-14, checked again the same day). **Backend** ✅ = the endpoint exists, ❌ = missing. **App** says how far the app uses it. Per-API status is in the [API integration page](../BE_docs/screens/milestone-1-api-integration.html).
+What the backend offers for each Milestone 1 need, from its OpenAPI schema (scanned 2026-12-14) and the backend's record and medicines release notes (2026-12-17). **Backend** ✅ = the endpoint exists, ❌ = missing. **App** says how far the app uses it. Per-API status is in the [API integration page](../BE_docs/screens/milestone-1-api-integration.html).
 
 | Need | Stories | Backend endpoint | Backend | App |
 |---|---|---|---|---|
@@ -123,14 +123,16 @@ What the backend offers for each Milestone 1 need, from its OpenAPI schema (scan
 | Connected record systems on Access | 483 | `GET /api/v1/patient/ehr/connections/` | ✅ | Wired, not tested (sample data while `EXPO_PUBLIC_USE_MOCK_EHR=true`) |
 | Withdraw consent / stop sharing | 380 | none | ❌ | Mocked (`/api/me/consent/withdraw`) |
 | What matters most | 671 | none | ❌ | Mocked (`/api/onboarding/what-matters`) |
-| Home summary | 422, 427, 428 | none | ❌ | Mocked (`/api/home`) |
-| Appointments | 427 | none for patients: `GET /api/v1/practice/patients/{id}/appointments/` is providers only (`chart.view`) | ❌ | Mocked |
-| Medicines and answers | 428, 457 | none for patients: `GET /api/v1/practice/patients/{id}/medications/` is providers only (`chart.view`); no endpoint for the answers | ❌ | Mocked (`/api/medications`) |
-| Record: sections, items, biomarkers, reports, timeline | 452 to 456 | none | ❌ | Mocked (`/api/record/…`) |
+| Home cards (Upcoming, outside visits, medicines) | 427, 428 | `GET /api/v1/patient/home/` | ✅ (2026-12-17) | Integrated 2026-12-17 (tested against the dev backend) |
+| Appointments list and page | 427 | `GET /api/v1/patient/appointments/?when=`, `{id}/` | ✅ (2026-12-17) | Not used: no Milestone 1 screen for them |
+| Medicines and answers | 428, 457 | `GET /api/v1/patient/medications/`, `{id}/`, `POST {id}/answer/` | ✅ (2026-12-17) | Integrated 2026-12-17 (tested against the dev backend) |
+| Record: sections, items, item details, timeline | 452, 455, 456 | `GET /api/v1/patient/record/categories/`, `items/?kind=`, `items/{kind}/{id}/`, `timeline/` | ✅ (2026-12-17) | Integrated 2026-12-17 (tested against the dev backend) |
+| Biomarkers | 453, 454 | `GET /api/v1/patient/biomarkers/`, `{id}/` | ✅ | Integrated 2026-12-17 (tested against the dev backend) |
+| Imaging report files | 455 | none (report files can't be viewed or downloaded yet) | ❌ | Sample data |
 | Devices (Terra) | 411, 412 | none | ❌ | Not built |
 | Membership, download my record | 483 | none | ❌ | Mocked (`/api/me`, `/api/me/record-export`) |
 
-Also in the backend, with no Milestone 1 screen yet: `logout-all`, notification preferences (`/api/v1/patient/notification-preferences/`) and settings (`/api/v1/patient/settings/`, weight and length units).
+Also in the backend, with no Milestone 1 screen yet: vitals (`GET /api/v1/patient/vitals/`, `vitals/{vital_type}/`), add a supplement (`POST /api/v1/patient/supplements/`, Milestone 2), `logout-all`, notification preferences (`/api/v1/patient/notification-preferences/`) and settings (`/api/v1/patient/settings/`, weight and length units).
 
 ## Across the app (no single story)
 

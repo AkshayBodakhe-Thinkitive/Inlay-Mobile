@@ -125,7 +125,7 @@ export default function OverTimeChart({ biomarker: b }: { biomarker: Biomarker }
         <Text style={[Type.title, { color: Colors.detail }]} accessibilityRole="header">
           Over time
         </Text>
-        <Text style={Type.label}>{`${n} results`}</Text>
+        <Text style={Type.label}>{n === 1 ? '1 result' : `${n} results`}</Text>
       </View>
 
       <View style={styles.readout}>
@@ -139,7 +139,7 @@ export default function OverTimeChart({ biomarker: b }: { biomarker: Biomarker }
       </View>
 
       <View style={styles.plotWrap}>
-        <View onLayout={onLayout} style={{ height: H }} accessible accessibilityLabel={`${b.name}, ${n} results over time. Latest ${withUnit(valueOf(latest), b.unit)}.`}>
+        <View onLayout={onLayout} style={{ height: H }} accessible accessibilityLabel={`${b.name}, ${n === 1 ? '1 result' : `${n} results`} over time. Latest ${withUnit(valueOf(latest), b.unit)}.`}>
           <Svg width={W} height={H}>
             <Defs>
               <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">

@@ -16,6 +16,7 @@ export const permissionEnum = {
   'employers.manage': 'employers.manage',
   'patient_flags.manage': 'patient_flags.manage',
   'chart.view': 'chart.view',
+  'biomarkers.view': 'biomarkers.view',
 } as const;
 
 export type PermissionEnumKey = (typeof permissionEnum)[keyof typeof permissionEnum]

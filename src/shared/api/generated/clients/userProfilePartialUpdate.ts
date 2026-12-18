@@ -9,11 +9,10 @@ import { client, unwrapResult } from '../.kubb/client'
 
 /**
  * @description No `Tenant-Name` header: the practice comes from the signed token, re-checked.
- * @summary Edit my profile
  * {@link /api/v1/user/profile/}
  */
 export function userProfilePartialUpdate<ThrowOnError extends boolean = true>(options: Options<UserProfilePartialUpdateOptions, ThrowOnError> = {}): Promise<UnwrappedResult<UserProfilePartialUpdateResponses, ThrowOnError>> {
   const { client: request = client, ...config } = options
 
-  return unwrapResult(request({ method: 'PATCH', url: '/api/v1/user/profile/', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'application/json' }, ...config, throwOnError: config.throwOnError ?? true }), config.throwOnError ?? true) as Promise<UnwrappedResult<UserProfilePartialUpdateResponses, ThrowOnError>>
+  return unwrapResult(request<UserProfilePartialUpdateOptions['body']>({ method: 'PATCH', url: '/api/v1/user/profile/', security: [{ type: 'http', scheme: 'bearer' }], contentType: { request: 'multipart/form-data' }, ...config, throwOnError: config.throwOnError ?? true }), config.throwOnError ?? true) as Promise<UnwrappedResult<UserProfilePartialUpdateResponses, ThrowOnError>>
 }

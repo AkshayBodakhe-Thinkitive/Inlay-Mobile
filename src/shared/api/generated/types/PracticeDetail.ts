@@ -82,6 +82,10 @@ export type PracticeDetail = {
    */
   twilio_number?: string;
   /**
+   * @description FHIR base URL of the practice's own health system; blank = not set, so no record is marked as outside the clinic.
+   */
+  health_system_url?: string | string;
+  /**
    * @description How often HOL invoices the practice.
    *
    * * `weekly` - Weekly

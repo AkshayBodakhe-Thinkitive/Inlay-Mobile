@@ -55,7 +55,7 @@ export default function RangeBar({ value, low, high, status, valueText, format =
 
   const a = low !== undefined ? x(low) : undefined;
   const b = high !== undefined ? x(high) : undefined;
-  const beyond = status === 'in' ? Colors.track : status === 'borderline' ? Colors.zoneBorderline : Colors.zoneOut;
+  const beyond = status === 'in' || status === 'none' ? Colors.track : status === 'borderline' ? Colors.zoneBorderline : Colors.zoneOut;
   const zones: { from: number; to: number; fill: string }[] = [];
   if (a !== undefined) zones.push({ from: 0, to: a, fill: value < (low ?? -Infinity) ? beyond : Colors.track });
   zones.push({ from: a ?? 0, to: b ?? W, fill: Colors.targetZone });

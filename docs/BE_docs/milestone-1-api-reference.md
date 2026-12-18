@@ -116,24 +116,24 @@ Every error uses the same body. The app maps `code` to its own patient-friendly 
 | [ME-02](#me-02--get-apiv1patientcare-team) | GET | `/api/v1/patient/care-team/` | Doctor and practice | 484 |
 | [ME-03](#me-03--get-apiv1patientehrconnections) | GET | `/api/v1/patient/ehr/connections/` | Connected sources | 483 |
 | [ME-04](#me-04--post-apimerecord-export) | POST | `/api/me/record-export` | Download my record | 483 |
-| [HOME-01](#home-01--get-apihome) | GET | `/api/home` | Home dashboard | 422, 427, 428, 429 |
-| [APPT-01](#appt-01--get-apiappointmentsupcoming) | GET | `/api/appointments/upcoming` | Upcoming appointments | 427 |
-| [APPT-02](#appt-02--get-apiappointmentsid) | GET | `/api/appointments/{id}` | One appointment | 427 |
+| [HOME-01](#home-01--get-apiv1patienthome) | GET | `/api/v1/patient/home/` | Home cards | 422, 427, 428, 429 |
+| [APPT-01](#appt-01--get-apiv1patientappointments) | GET | `/api/v1/patient/appointments/` | Appointments | 427 |
+| [APPT-02](#appt-02--get-apiv1patientappointmentsid) | GET | `/api/v1/patient/appointments/{id}/` | One appointment | 427 |
 | [NOT-01](#not-01--get-apiv1patientnotifications) | GET | `/api/v1/patient/notifications/` | Notifications feed | 429, 422 |
 | [NOT-02](#not-02--post-apiv1patientnotificationsnotification_idread) | POST | `/api/v1/patient/notifications/{notification_id}/read/` | Mark one read | 429 |
 | [NOT-03](#not-03--post-apiv1patientnotificationsread-all) | POST | `/api/v1/patient/notifications/read-all/` | Mark all read | 429 |
 | [NOT-04](#not-04--post-apimepush-tokens) | POST | `/api/me/push-tokens` | Register for push | 376, 429 |
 | [REC-01](#rec-01--get-apirecordtimeline) | GET | `/api/record/timeline` | Chronological record | 452 |
-| [REC-02](#rec-02--get-apirecordbiomarkers) | GET | `/api/record/biomarkers` | Biomarker tracker | 453 |
-| [REC-03](#rec-03--get-apirecordbiomarkersid) | GET | `/api/record/biomarkers/{id}` | Biomarker details | 454 |
+| [REC-02](#rec-02--get-apiv1patientbiomarkers) | GET | `/api/v1/patient/biomarkers/` | Biomarker tracker | 453 |
+| [REC-03](#rec-03--get-apiv1patientbiomarkersid) | GET | `/api/v1/patient/biomarkers/{id}/` | Biomarker details | 454 |
 | [REC-04](#rec-04--get-apirecordreportsid) | GET | `/api/record/reports/{id}` | Imaging report | 454, 455 |
-| [REC-05](#rec-05--get-apirecordcategories) | GET | `/api/record/categories` | Record sections and counts | 456 |
-| [REC-06](#rec-06--get-apirecorditems) | GET | `/api/record/items` | A section's items | 456 |
-| [REC-07](#rec-07--get-apirecorditemsid) | GET | `/api/record/items/{id}` | Record item details | 455 |
-| [REC-08](#rec-08--get-apirecordtimeline) | GET | `/api/record/timeline` | The record's timeline | 452 |
-| [MED-01](#med-01--get-apimedications) | GET | `/api/medications` | Medicines and supplements | 428, 457 |
-| [MED-02](#med-02--get-apimedicationsid) | GET | `/api/medications/{id}` | One medicine | 457 |
-| [MED-03](#med-03--post-apimedicationsidanswer) | POST | `/api/medications/{id}/answer` | What the patient takes | 457 |
+| [REC-05](#rec-05--get-apiv1patientrecordcategories) | GET | `/api/v1/patient/record/categories/` | Record sections and counts | 456 |
+| [REC-06](#rec-06--get-apiv1patientrecorditems) | GET | `/api/v1/patient/record/items/` | A section's items | 456 |
+| [REC-07](#rec-07--get-apiv1patientrecorditemskindid) | GET | `/api/v1/patient/record/items/{kind}/{id}/` | Record item details | 455 |
+| [REC-08](#rec-08--get-apiv1patientrecordtimeline) | GET | `/api/v1/patient/record/timeline/` | The record's timeline | 452 |
+| [MED-01](#med-01--get-apiv1patientmedications) | GET | `/api/v1/patient/medications/` | Medicines and supplements | 428, 457 |
+| [MED-02](#med-02--get-apiv1patientmedicationsid) | GET | `/api/v1/patient/medications/{id}/` | One medicine | 457 |
+| [MED-03](#med-03--post-apiv1patientmedicationsidanswer) | POST | `/api/v1/patient/medications/{id}/answer/` | How the patient takes it | 457 |
 | [DEV-01](#dev-01--get-apidevicesproviders) | GET | `/api/devices/providers` | Wearable providers | 411 |
 | [DEV-02](#dev-02--post-apidevicesconnections) | POST | `/api/devices/connections` | Connect a device | 411 |
 | [DEV-03](#dev-03--get-apidevicesconnections) | GET | `/api/devices/connections` | Connected devices and sync status | 412 |
@@ -1845,176 +1845,137 @@ Starts an export of the patient's record. A copy is emailed to them.
 
 ## Home
 
-### HOME-01 · GET `/api/home`
+### HOME-01 · GET `/api/v1/patient/home/`
 
-**Home dashboard**
+**Home cards**
 
 - **Stories:** INLAY-422, INLAY-427, INLAY-428, INLAY-429
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Home
 
-One call that fills the Home screen: the header, and the cards below it. The header, Upcoming and Your medicines cards are Milestone 1; the other cards are listed so the shape is agreed, and belong to later milestones.
+The Milestone 1 cards on Home in one call: the next appointment, outside visits from the last 30 days, and up to three active medicines. Merged to the backend's `dev` on 2026-12-17 (PR #39, tags `patient-record` and `patient-medicines`).
 
-**Used for:** Home: **header** (greeting, photo, bell count), **Upcoming**, **New in your record**, **Your medicines**. Later: biological age, **Your trends**, **To do**, **Ask about your results**.
+**Used for:** Home: **Upcoming**, **New in your record** (a tap opens the visit, REC-07) and **Your medicines** (with the supplements line). The greeting, photo and bell count come from ONB-02, ONB-01 and NOT-01; biological age, trends, To do and Ask about your results are later milestones and stay on sample data.
 
 **Response `200`**
 
 ```json
 {
-  "patient": {
-    "preferredName": "Liv",
-    "photoUrl": "https://cdn.inlay.example.com/p/pat_01HV8Y.jpg",
-    "unreadNotifications": 5
+  "upcoming": {
+    "id": "<appointment id>",
+    "title": "Annual physical",
+    "type": "Physical",
+    "start_at": "2026-12-22T17:30:00Z",
+    "utc_offset": "-08:00",
+    "provider_name": "Dr. Sample",
+    "location_name": "Main clinic"
   },
-  "upcoming": [
+  "outside_visits": [
     {
-      "id": "apt_91",
-      "title": "Record review by Dr. Patel",
-      "note": "No visit needed",
-      "startsAt": "2026-12-08T00:00:00Z",
-      "allDay": true
+      "id": "<visit id>",
+      "title": "Urgent care visit",
+      "date": "2026-12-05",
+      "source_name": "Sample Health"
     }
   ],
-  "newInRecord": {
-    "items": [
-      {
-        "id": "rec_17",
-        "title": "Urgent care visit",
-        "meta": "Scripps Memorial Hospital, Jun 3",
-        "outsideClinic": true
-      }
-    ],
-    "note": "Now in your record. Dr. Patel can see it."
-  },
   "medicines": {
-    "items": [
-      {
-        "id": "med_4",
-        "name": "Atorvastatin",
-        "meta": "20 mg once a day, Dr. Patel",
-        "recordsDiffer": true
-      }
-    ],
-    "supplements": "Vitamin D3, Fish oil"
+    "items": [],
+    "active_count": 4,
+    "action_needed_count": 1
   },
-  "biologicalAge": {
-    "calendar": 45,
-    "biological": 53,
-    "drivers": 4
-  },
-  "trends": [
-    {
-      "id": "ldl",
-      "name": "LDL cholesterol",
-      "value": "162",
-      "unit": "mg/dL",
-      "direction": "up",
-      "statusWord": "Above target",
-      "series": [
-        {
-          "value": 110,
-          "severity": 1
-        },
-        {
-          "value": 130,
-          "severity": 1
-        },
-        {
-          "value": 162,
-          "severity": 1
-        }
-      ]
-    }
-  ],
-  "todo": [
-    {
-      "id": "td_2",
-      "title": "Book your mammogram",
-      "meta": "Dr. Patel ordered it on Mar 4",
-      "tag": "Overdue"
-    }
-  ],
-  "aiCreditUsed": 0
+  "supplements": [
+    "Vitamin D"
+  ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| patient | object | **Milestone 1.** `preferredName`, `photoUrl`, `unreadNotifications` (the bell's red number). |
-| upcoming[] | object[] | **Milestone 1.** Only the next one (the card shows one row). The rest come from APPT-01. |
-| newInRecord | object | Outside visits that arrived and have not been opened, two at most, plus the reassurance note. Omit when empty. |
-| medicines | object | **Milestone 1.** One medicine (those whose records differ first) and the supplements line. Omit when empty. |
-| biologicalAge, trends, todo, aiCreditUsed |  | **Later milestones** (INLAY-419 to 421, 593, 612). Shapes are indicative. |
+| upcoming | object \| null | `null` when nothing is coming up. `start_at` is UTC; the app shows it on the clinic's clock with `utc_offset` (`""`: the phone's clock). |
+| outside_visits | object[] \| null | Last 30 days, at most 2. `[]`: none. `null`: can't be told yet (the practice's own health system isn't set up), so the card is hidden. |
+| medicines.items | object[] | At most 3 active medicines, those needing an answer first. The same shape as MED-01. The counts leave out supplements. |
+| supplements | string[] | Names of the active supplements; the card's footnote. |
 
-**Notes**
+**Errors**
 
-- Each section is **left out** when it has nothing to show; the app hides the matching card.
-- **Changed from the app today:** the app's mock calls this one endpoint and already uses these fields (with `patient.preferredName` and `unreadCount`). Rename `unreadCount` to `unreadNotifications`.
-- A single composite call keeps Home to one round trip. If the backend prefers, it can be split into ME-01, APPT-01, MED-01 and NOT-01 and the app will call them in parallel.
+| Status | Code | When |
+|---|---|---|
+| 400 | tenant_header_missing |  |
+| 401 | token_not_valid | Refresh the token. |
+| 403 | consent_required | Open the consent screen, then retry. |
 
-### APPT-01 · GET `/api/appointments/upcoming`
+### APPT-01 · GET `/api/v1/patient/appointments/`
 
-**Upcoming appointments**
+**Appointments**
 
 - **Stories:** INLAY-427
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Home
 
-Appointments, reviews and booked tests in the next 30 days, soonest first, and tests ordered that are not due yet.
+Upcoming (earliest first) or past (newest first) appointments, with both tab counts. Merged to the backend's `dev` on 2026-12-17 (PR #39, tags `patient-record` and `patient-medicines`).
 
-**Used for:** Home → Upcoming → **See all** (opens the full list).
+**Used for:** Not used by a Milestone 1 screen yet: Home → Upcoming → **See all** opens the To do tab, and Home's card comes from HOME-01.
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| limit | number | Default 20. |
-| cursor | string | From the previous page's `nextCursor`. |
+| when | "upcoming" \| "past" | Default `upcoming`. |
+| page / page_size | number | Default 15, max 100. |
 
 **Response `200`**
 
 ```json
 {
-  "items": [
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "counts": {
+    "upcoming": 2,
+    "past": 9
+  },
+  "results": [
     {
-      "id": "apt_91",
-      "kind": "review",
-      "title": "Record review by Dr. Patel",
-      "note": "No visit needed",
-      "startsAt": "2026-12-08T00:00:00Z",
-      "allDay": true,
-      "location": null,
-      "preparation": null,
-      "status": "scheduled"
+      "id": "<appointment id>",
+      "title": "Annual physical",
+      "type": "Physical",
+      "start_at": "2026-12-22T17:30:00Z",
+      "utc_offset": "-08:00",
+      "provider_name": "Dr. Sample",
+      "location_name": "Main clinic",
+      "status": "booked",
+      "end_at": "2026-12-22T18:00:00Z",
+      "care_setting": "",
+      "reason": "Yearly check",
+      "preparation": "Do not eat for 8 hours before.",
+      "source_name": "Sample Health",
+      "outside_clinic": false
     }
-  ],
-  "nextCursor": null
+  ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| kind | "appointment" \| "review" \| "test" \| "order" | An `order` has no date yet: send `dueBy` instead of `startsAt`. |
-| startsAt | string \| null | The app shows a calendar block (weekday within 6 days, otherwise the month) over the day. |
-| allDay | boolean | Hide the time when true. |
-| preparation | string \| null | e.g. fasting instructions for a booked test. |
-| status | "scheduled" \| "booked" \| "overdue" |  |
+| start_at / end_at | string \| null | UTC. Show on the clinic's clock with `utc_offset`. |
+| status | string | `proposed`, `pending`, `booked`, `arrived`, `checked-in`, `waitlist`, `fulfilled`, `cancelled`, `noshow`. A cancelled or missed one is in **past** even if its date is ahead. |
+| care_setting | string | Usually `""` today; don't depend on it. |
 
 **Notes**
 
-- **Missing for patients (2026-12-14):** the backend has `GET /api/v1/practice/patients/{patient_id}/appointments/` (`when`, `source`, `search`), but it needs the providers' `chart.view` permission, so a patient's token can't use it. The app needs a patient-scoped endpoint, e.g. `GET /api/v1/patient/appointments/?when=upcoming`.
+- Paged: `?page=` and `?page_size=` (default 15, max 100); the body is `{ count, next, previous, results }`. **Swagger shows a plain array** and leaves out `page`, `page_size` and `counts`, so the app calls it by hand, not through the generated client.
 
-### APPT-02 · GET `/api/appointments/{id}`
+### APPT-02 · GET `/api/v1/patient/appointments/{id}/`
 
 **One appointment**
 
 - **Stories:** INLAY-427
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Home
 
-The detail for one upcoming item.
+One appointment, the same shape as an APPT-01 item.
 
-**Used for:** Home → Upcoming: tapping the row.
+**Used for:** Not used by a Milestone 1 screen yet (Home's Upcoming row opens nothing).
 
 **Parameters**
 
@@ -2026,15 +1987,20 @@ The detail for one upcoming item.
 
 ```json
 {
-  "id": "apt_91",
-  "kind": "review",
-  "title": "Record review by Dr. Patel",
-  "note": "No visit needed",
-  "startsAt": "2026-12-08T00:00:00Z",
-  "allDay": true,
-  "provider": "Dr. Maya Patel",
-  "location": null,
-  "preparation": null
+  "id": "<appointment id>",
+  "title": "Annual physical",
+  "type": "Physical",
+  "start_at": "2026-12-22T17:30:00Z",
+  "utc_offset": "-08:00",
+  "provider_name": "Dr. Sample",
+  "location_name": "Main clinic",
+  "status": "booked",
+  "end_at": "2026-12-22T18:00:00Z",
+  "care_setting": "",
+  "reason": "Yearly check",
+  "preparation": "Do not eat for 8 hours before.",
+  "source_name": "Sample Health",
+  "outside_clinic": false
 }
 ```
 
@@ -2043,7 +2009,7 @@ The detail for one upcoming item.
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND |  |
+| 404 | not_found | Not this patient's, or doesn't exist. |
 
 ## Notifications
 
@@ -2220,7 +2186,7 @@ Registers the phone for push notifications. Needed to say "Your record is ready"
 
 The patient's whole record in date order: labs, vitals, medicines, visits, imaging (including DEXA) and more, each with where it came from.
 
-**Used for:** Record tab: the chronological list.
+**Used for:** Replaced by REC-08 (the Timeline). Kept for the numbering.
 
 **Parameters**
 
@@ -2271,69 +2237,97 @@ The patient's whole record in date order: labs, vitals, medicines, visits, imagi
 | source.kind | "clinic" \| "outside" \| "lab" \| "patient" | `patient` means added by the patient (Milestone 2). |
 | valueText | string \| null | Display value for results. |
 
-### REC-02 · GET `/api/record/biomarkers`
+### REC-02 · GET `/api/v1/patient/biomarkers/`
 
 **Biomarker tracker**
 
 - **Stories:** INLAY-453
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Record
 
-Every biomarker with its latest value, target, trend and status, out-of-range first, then borderline.
+The patient's biomarkers with their newest results, the score, the counts and the categories. Not paged.
 
-**Used for:** Record tab → Biomarkers: one row per result (name, latest value and unit, trend arrow, small chart, status label, date) and the body-system chips.
+**Used for:** Record tab → Biomarkers: one row per biomarker (name, latest value and unit, arrow, small chart, status tag, date) and the category chips. Out of range first, then borderline, in range and not graded (the app sorts).
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| group | string | A body-system key (blood_sugar, cholesterol, …). Omit for all. |
-| status | "out" \| "borderline" \| "in" | Omit for all. |
+| category | "cardiometabolic" \| "lipids" \| "hormones" \| "thyroid" \| "inflammation" \| "liver" \| "kidney" \| "blood_count" \| "nutrients" | Omit for all. The app filters on the device and doesn't send it. |
+| watch | boolean | Only the biomarkers to watch. Not used by the app yet. |
 
 **Response `200`**
 
 ```json
 {
-  "groups": [
+  "score": {
+    "value": 60,
+    "graded": 4,
+    "in_range": 1,
+    "borderline": 1,
+    "out_of_range": 2,
+    "history": [
+      {
+        "date": "2026-08-14",
+        "value": 60
+      }
+    ]
+  },
+  "counts": {
+    "total": 5,
+    "to_watch": 3,
+    "in_range": 1,
+    "borderline": 1,
+    "out_of_range": 2
+  },
+  "categories": [
     {
-      "key": "cholesterol",
-      "label": "Cholesterol"
+      "value": "lipids",
+      "label": "Lipids",
+      "score": 33,
+      "count": 3
     }
   ],
-  "items": [
+  "biomarkers": [
     {
-      "id": "ldl",
+      "id": "<biomarker id>",
+      "code": "ldl_c",
       "name": "LDL cholesterol",
-      "group": "cholesterol",
+      "category": "lipids",
       "unit": "mg/dL",
+      "latest": {
+        "value": "162.00",
+        "collected_at": "2026-08-14T10:00:00Z",
+        "status": "out_of_range",
+        "not_graded_reason": "",
+        "lab_flag": "above",
+        "needs_review": true,
+        "original_value": "162.00",
+        "original_unit": "mg/dL",
+        "source_name": "Sample Lab",
+        "source_type": "lab"
+      },
+      "previous": {
+        "value": "150.00",
+        "collected_at": "2024-05-14T10:00:00Z",
+        "status": "out_of_range"
+      },
+      "recent": [
+        "<up to 6 results like latest, newest first>"
+      ],
       "target": {
         "low": null,
-        "high": 100,
-        "text": "Below 100"
+        "high": "100.00",
+        "source": "optimal"
       },
-      "status": "out",
-      "side": "above",
-      "direction": "up",
-      "statusWord": "Above target",
-      "minChange": null,
-      "results": [
-        {
-          "at": "2024-05-14",
-          "value": 150,
-          "source": "Quest Diagnostics",
-          "method": "lab",
-          "level": "out",
-          "severity": 1
-        },
-        {
-          "at": "2026-08-14",
-          "value": 162,
-          "source": "Quest Diagnostics",
-          "method": "lab",
-          "level": "out",
-          "severity": 1
-        }
-      ]
+      "lab_range": {
+        "low": null,
+        "high": "129.00"
+      },
+      "movement": "rising",
+      "meaning": "away",
+      "watch_rank": 1,
+      "count": 3
     }
   ]
 }
@@ -2341,106 +2335,78 @@ Every biomarker with its latest value, target, trend and status, out-of-range fi
 
 | Field | Type | Notes |
 |---|---|---|
-| status | "out" \| "borderline" \| "in" | The latest result's standing. Decided by the clinic, not the app. |
-| side | "above" \| "below" \| null | Gives "Above target" or "Below target", and the arrow's direction. |
-| direction | "up" \| "down" \| "steady" | The trend badge. |
-| statusWord | string | "Above target", "Below target" or "Borderline". |
-| target | object | `low`/`high` (either may be null) and a display `text`. |
-| results[] | object[] | At least the last 5 results, **oldest first**. The list row draws the last 5. |
-| results[].shown | string | Display text when it isn't the plain number (blood pressure: "134/86"). |
-| results[].method | "lab" \| "home_kit" | Home-kit results are drawn hollow and never joined to the line. |
-| results[].level / severity | string / number 0-1 | Each result's own standing, and how far beyond its range (0 at the edge, 1 well beyond). Colours the line from green through yellow to red. |
-| minChange | number \| null | The smallest change that counts as moving, so a smaller change stays a ripple on the chart. |
+| categories[] | object[] | `value` and `label` make the chips; the app shows only categories with a biomarker that has a result. |
+| target | {low, high, source} \| null | "Your range" (physician, else HOL optimal, else lab). Either side may be null. Gives the range bar and "Above / Below target". |
+| recent[] | ResultPoint[] | Newest 6 results with a number, **newest first**. The list row draws them as the small chart. |
+| ResultPoint.status | "in_range" \| "borderline" \| "out_of_range" \| "" | "" = not graded (`not_graded_reason` says why): the app shows "Not graded" in grey. |
+| ResultPoint.value | decimal string \| null | In the biomarker's unit; null when it couldn't be converted. The app skips results without a number. |
+| movement | "rising" \| "falling" \| "steady" \| "unknown" | The trend badge and arrow. |
+| latest.needs_review | boolean | Shows "Dr. Patel will review this result." on the biomarker page. |
 
 **Notes**
 
+- Integrated 2026-12-17 (`USE_MOCK_RECORD` off), tested against the dev backend. Shapes from the generated schema (`PatientBiomarkerList`).
+- A biomarker with no numeric result isn't listed (nothing to draw).
+- Not used yet: `score`, `counts`, `meaning`, `watch_rank`, `lab_range`. Home's trends card still uses sample data.
 - **Free patients** only get out-of-range and borderline results here; in-range results are for members (spec). The backend should apply this by `membership.status`.
-- Status words and ranges must come from the clinic.
 
-### REC-03 · GET `/api/record/biomarkers/{id}`
+### REC-03 · GET `/api/v1/patient/biomarkers/{id}/`
 
 **Biomarker details**
 
 - **Stories:** INLAY-454
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Biomarker details
 
-One biomarker: where the latest value sits against its range, how it has changed, and every result with its date and source.
+One biomarker with its results, newest first (at most 200).
 
-**Used for:** Marker page (e.g. LDL cholesterol): the status and trend badges, the value, the takeaway ("Up from 128 in Apr 2022, across 4 results."), the range bar, and the **Over time** chart.
+**Used for:** Marker page (e.g. LDL cholesterol): the status and trend badges, the value, the takeaway ("Up from 128 in Apr 2022, across 3 results."), the range bar and the **Over time** chart.
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| id (path) | string |  |
+| id (path) | string | A REC-02 biomarker's `id`. |
 
 **Response `200`**
 
 ```json
 {
-  "id": "vitd",
-  "name": "Vitamin D, 25 hydroxy",
-  "group": "vitamins",
-  "unit": "ng/mL",
-  "target": {
-    "low": 30,
-    "high": 100,
-    "text": "30 to 100"
+  "(same as a REC-02 biomarker)": "…",
+  "patient_description": "",
+  "optimal_range": {
+    "low": null,
+    "high": "100.00"
   },
-  "status": "out",
-  "side": "below",
-  "direction": "down",
-  "statusWord": "Below target",
-  "minChange": 4.5,
-  "zones": null,
-  "needsReview": false,
-  "methodNote": "One result is from a home finger prick kit, measured differently from a blood draw, so it is shown but not joined to the line.",
-  "results": [
-    {
-      "at": "2024-05-14",
-      "value": 24,
-      "source": "Quest Diagnostics",
-      "method": "lab",
-      "level": "out",
-      "severity": 0.8
-    },
-    {
-      "at": "2026-03-21",
-      "value": 19,
-      "source": "You, home finger prick kit",
-      "method": "home_kit",
-      "level": "out",
-      "severity": 1
-    },
-    {
-      "at": "2026-08-14",
-      "value": 21,
-      "source": "Quest Diagnostics",
-      "method": "lab",
-      "level": "out",
-      "severity": 1
-    }
+  "physician_range": null,
+  "first": {
+    "value": "128.00",
+    "collected_at": "2022-04-19T10:00:00Z",
+    "status": "borderline"
+  },
+  "points": [
+    "<every result like latest, newest first>"
   ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| (same as a REC-02 item) |  | With **every** result, oldest first. |
-| zones | object[] \| null | Clinical ranges (HbA1c: Normal, Prediabetes, Diabetes), each `{ name, range, below }`. Replaces the range bar with a zone bar. |
-| needsReview | boolean | Shows "Dr. Patel will review this result." and a **Call** link. |
-| methodNote | string \| null | A caveat shown under the chart. |
+| points[] | ResultPoint[] | Every result, newest first. The app draws the ones with a number, oldest to newest. |
+| patient_description | string | Not shown yet. |
+| optimal_range / physician_range | {low, high} \| null | Not shown yet; `target` is the one the app draws. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND | Unknown id. The app shows "We couldn't find that result". |
+| 404 | not_found | Unknown id. The app shows "We couldn't find that result". |
 
 **Notes**
 
-- The app works out the takeaway sentence and the trend words from `results` and `direction`.
+- Integrated 2026-12-17 (`USE_MOCK_RECORD` off), tested against the dev backend.
+- The app works out the takeaway sentence from the results and `movement`. A biomarker without a `target` gets no range bar.
+- Not in the backend: clinical zones (HbA1c Normal / Prediabetes / Diabetes), home-kit results and a method note. The app shows them only in sample data.
 
 ### REC-04 · GET `/api/record/reports/{id}`
 
@@ -2490,17 +2456,17 @@ One imaging report written up for the patient.
 |---|---|---|
 | 404 | NOT_FOUND |  |
 
-### REC-05 · GET `/api/record/categories`
+### REC-05 · GET `/api/v1/patient/record/categories/`
 
 **Record sections and counts**
 
 - **Stories:** INLAY-456
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Record
 
-The sections of the record the patient can move between, with a count for each.
+All six sections of the record in display order, with a count each (0 included). Merged to the backend's `dev` on 2026-12-17 (PR #39, tags `patient-record` and `patient-medicines`).
 
-**Used for:** Record tab: the category pills (Biomarkers, Tests and orders, Medicines, Conditions, Visits, Allergies, Immunizations, Procedures).
+**Used for:** Record tab: the category chips (Biomarkers, Tests and orders, Medicines, Conditions, Visits, Allergies).
 
 **Response `200`**
 
@@ -2510,7 +2476,17 @@ The sections of the record the patient can move between, with a count for each.
     {
       "key": "biomarkers",
       "label": "Biomarkers",
-      "count": 9
+      "count": 24
+    },
+    {
+      "key": "tests",
+      "label": "Tests and orders",
+      "count": 6
+    },
+    {
+      "key": "medicines",
+      "label": "Medicines",
+      "count": 7
     },
     {
       "key": "conditions",
@@ -2526,16 +2502,6 @@ The sections of the record the patient can move between, with a count for each.
       "key": "allergies",
       "label": "Allergies",
       "count": 2
-    },
-    {
-      "key": "immunizations",
-      "label": "Immunizations",
-      "count": 9
-    },
-    {
-      "key": "procedures",
-      "label": "Procedures",
-      "count": 3
     }
   ]
 }
@@ -2543,267 +2509,191 @@ The sections of the record the patient can move between, with a count for each.
 
 | Field | Type | Notes |
 |---|---|---|
-| key | string | Also the value of `kind` in REC-06. |
-| count | number | Imaging appears for members only; "Added by you" appears once the patient has added something (Milestone 2). |
+| key | string | `biomarkers` → REC-02; `medicines` → MED-01; the others → REC-06 `?kind=<key>`. |
+| count | number | `medicines` counts active and past medicines and supplements. |
 
-### REC-06 · GET `/api/record/items`
+**Notes**
+
+- Immunizations and procedures aren't in the backend yet: the app has no chips for them.
+
+### REC-06 · GET `/api/v1/patient/record/items/`
 
 **A section's items**
 
 - **Stories:** INLAY-456
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Record
 
-The items in one section of the record.
+The items in one section, newest first; items without a date come last.
 
-**Used for:** Record tab: the list under each chip (tests and orders, conditions, visits, allergies, immunizations, procedures).
+**Used for:** Record tab: the list under each chip (Tests and orders, Conditions, Visits, Allergies).
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| kind | string | `tests`, `conditions`, `visits`, `allergies`, `immunizations`, `procedures`. |
-| limit | number | Default 30. |
-| cursor | string |  |
+| kind | "tests" \| "conditions" \| "visits" \| "allergies" | Required. |
+| page / page_size | number | Default 15, max 100. |
 
 **Response `200`**
 
 ```json
 {
-  "items": [
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
     {
-      "id": "sulfa",
-      "kind": "allergies",
-      "title": "Sulfa drugs",
-      "meta": "Rash, Scripps Memorial only",
-      "caution": "Records differ",
-      "providedBy": null,
-      "reportId": null
-    },
-    {
-      "id": "ct-chest",
-      "kind": "tests",
-      "title": "CT chest",
-      "meta": "Scripps Memorial, Sep 24, 2024",
-      "caution": null,
-      "providedBy": null,
-      "reportId": "ct-chest-2024-09-24"
+      "id": "<item id>",
+      "kind": "lab_report",
+      "title": "Lipid panel",
+      "meta": "Sample Lab",
+      "date": "2026-11-30",
+      "source_name": "Sample Health",
+      "outside_clinic": false
     }
-  ],
-  "nextCursor": null
+  ]
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| meta | string | The facts line under the title. |
-| caution | string \| null | e.g. "Records differ" when the clinic's list and another disagree. |
-| providedBy | string \| null | A badge on the details page, e.g. "Outside your clinic" or "Told by you". |
-| reportId | string \| null | When set, tapping the row opens the imaging report (REC-04) instead of the details page. |
+| kind | "lab_report" \| "imaging_report" \| "condition" \| "visit" \| "allergy" | **Not the section's kind**: the row's own kind, which REC-07 is fetched by. |
+| meta | string | The line under the title; may be `""`. The app adds the date. |
+| date | string \| null | A calendar day to show as is. |
+| outside_clinic | boolean \| null | `true`: the "Outside your clinic" badge. `false` or `null` (can't be told yet): no badge. |
 
-### REC-07 · GET `/api/record/items/{id}`
+**Notes**
+
+- Paged: `?page=` and `?page_size=` (default 15, max 100); the body is `{ count, next, previous, results }`. **Swagger shows a plain array** and leaves out `page`, `page_size` and `counts`, so the app calls it by hand, not through the generated client.
+
+### REC-07 · GET `/api/v1/patient/record/items/{kind}/{id}/`
 
 **Record item details**
 
 - **Stories:** INLAY-455
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Record item details
 
-One item from the record (a visit, condition, allergy, procedure, …) with its facts and source.
+One item (lab report, imaging report, condition, visit, allergy), all in one shape so one screen shows them all.
 
-**Used for:** Record item details: the badge for who provided it, the facts card, and the **Source** card.
+**Used for:** Record item details: the "Outside your clinic" badge, the facts card, a lab report's **Results** (each opening its biomarker), a report's **Conclusion**, and the **Source** card. Also opened from Home's outside visits and the timeline.
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
+| kind (path) | string | The row's `kind` from REC-06 or the timeline's `opens.kind`. |
 | id (path) | string |  |
 
 **Response `200`**
 
 ```json
 {
-  "id": "penicillin",
-  "kind": "allergies",
-  "title": "Penicillin",
-  "providedBy": null,
+  "id": "<item id>",
+  "kind": "lab_report",
+  "title": "Lipid panel",
+  "date": "2026-11-30",
+  "outside_clinic": false,
+  "text": "",
   "facts": [
     {
-      "label": "Reaction",
-      "value": "Hives"
+      "key": "collected",
+      "label": "Collected",
+      "value": "2026-11-30",
+      "value_type": "date"
     },
     {
-      "label": "Type",
-      "value": "Drug allergy"
-    },
+      "key": "lab",
+      "label": "Lab",
+      "value": "Sample Lab",
+      "value_type": "text"
+    }
+  ],
+  "results": [
     {
-      "label": "On Dr. Patel's list",
-      "value": "Yes"
+      "name": "LDL cholesterol",
+      "value": "162",
+      "value_text": "",
+      "unit": "mg/dL",
+      "normal_range": "0-99",
+      "flag_name": "High",
+      "status": "out_of_range",
+      "biomarker_id": "<biomarker id>"
     }
   ],
   "source": {
-    "name": "Harborview Longevity Clinic and Scripps Memorial Hospital",
-    "lastUpdated": "Aug 12, 2026"
+    "name": "Sample Health",
+    "last_updated": "2026-12-01T09:00:00Z"
   }
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| facts[] | object[] | Label and value rows, in order. The rows depend on the item. |
-| source | object \| null | `name` and `lastUpdated` (display text). |
+| facts[] | object[] | In order; empty facts are left out. A `value_type` of `date` is shown as a date. |
+| results[] | object[] | Lab reports only, else `[]`. When `value` is null the app shows `value_text` ("<5", "Negative"). |
+| results[].status | "in_range" \| "borderline" \| "out_of_range" \| "" | `""`: not graded, no colour. |
+| text | string | A lab or imaging report's conclusion, else `""`. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND | The app shows "We couldn't find that item". |
+| 404 | not_found | The app shows "We couldn't find that item". |
 
-### REC-08 · GET `/api/record/timeline`
+**Notes**
+
+- Report files (imaging pages) can't be viewed or downloaded yet: imaging reports open this page, not REC-04.
+
+### REC-08 · GET `/api/v1/patient/record/timeline/`
 
 **The record's timeline**
 
 - **Stories:** INLAY-452
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Timeline (chronological record)
 
-Everything in the patient's record that happened on a date, newest first: lab results, vitals, medicines as each list named them, imaging (CT, DEXA), visits, procedures and immunizations. **Not in the backend yet.**
+Everything in the record that happened on a date, newest first: labs, vitals, medicines, imaging and visits.
 
-**Used for:** Record → **Timeline**: kind chips (Labs, Vitals, Medicines, Imaging, Visits, Procedures, Immunizations), then the entries grouped by year. A day of results opens in place to list them; any other entry opens its page.
+**Used for:** Record → **Timeline**: kind chips, then the entries by year. A day of results opens in place; any other entry opens its page.
 
 **Parameters**
 
 | Name | Type | Notes |
 |---|---|---|
-| kind | string (optional) | One kind only; the app filters on its side today, so this can come later. |
-| limit | number | Default 100. |
-| cursor | string |  |
+| kind | "labs" \| "vitals" \| "medicines" \| "imaging" \| "visits" | Omit for all (the app filters on its side). |
+| page / page_size | number | Default 15, max 100. |
 
 **Response `200`**
 
 ```json
 {
-  "entries": [
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
     {
-      "id": "labs-2026-08-14-quest",
+      "id": "<item id>",
       "kind": "labs",
-      "date": "2026-08-14",
-      "title": "Lipid and metabolic panel",
-      "detail": "Quest Diagnostics",
-      "results": [
+      "date": "2026-11-30",
+      "title": "Lipid panel",
+      "detail": "Sample Lab",
+      "source_name": "Sample Health",
+      "outside_clinic": false,
+      "readings": [
         {
-          "biomarkerId": "ldl",
           "name": "LDL cholesterol",
-          "value": "162 mg/dL",
-          "level": "out"
-        },
-        {
-          "biomarkerId": "a1c",
-          "name": "Hemoglobin A1c",
-          "value": "5.9%",
-          "level": "borderline"
+          "value": "162",
+          "unit": "mg/dL",
+          "status": "out_of_range",
+          "biomarker_id": "<biomarker id>"
         }
       ],
-      "opens": null
-    },
-    {
-      "id": "medicine-metformin-doctor",
-      "kind": "medicines",
-      "date": "2026-08-12",
-      "title": "Metformin",
-      "detail": "500 mg twice a day, Dr. Patel's list",
-      "results": null,
       "opens": {
-        "target": "medicine",
-        "id": "metformin"
+        "kind": "lab_report",
+        "id": "<item id>"
       }
-    },
-    {
-      "id": "item-dexa",
-      "kind": "imaging",
-      "date": "2026-03-10",
-      "title": "DEXA body composition",
-      "detail": "Harborview Longevity Clinic",
-      "results": null,
-      "opens": {
-        "target": "item",
-        "id": "dexa"
-      }
-    },
-    {
-      "id": "item-flu",
-      "kind": "immunizations",
-      "date": "2025-10",
-      "title": "Influenza",
-      "detail": "Harborview Longevity Clinic",
-      "results": null,
-      "opens": {
-        "target": "item",
-        "id": "flu"
-      }
-    }
-  ],
-  "nextCursor": null
-}
-```
-
-| Field | Type | Notes |
-|---|---|---|
-| kind | "labs" \| "vitals" \| "medicines" \| "imaging" \| "visits" \| "procedures" \| "immunizations" | Picks the icon and the chip. |
-| date | string | `YYYY-MM-DD`, or `YYYY-MM` / `YYYY` when only that is known. Sorted newest first; a month or year sorts after that period's days. |
-| detail | string \| null | Where it came from, or the dose and whose list for a medicine. |
-| results[] | object[] \| null | Labs and vitals: every result from that day and place. `level` is the clinic's "in" \| "borderline" \| "out"; `biomarkerId` opens REC-03. |
-| opens | object \| null | `target` is "item" (REC-07), "report" (REC-04) or "medicine" (MED-02), with its `id`. |
-
-**Notes**
-
-- Conditions and allergies have no single date, so they are not on the timeline.
-- A lab order and its results on the same day are one entry, named after the order.
-
-### MED-01 · GET `/api/medications`
-
-**Medicines and supplements**
-
-- **Stories:** INLAY-428, INLAY-457
-- **Auth:** Bearer access token
-- **Screens:** Home, Your medicines
-
-Every medicine and supplement, each with every list that mentions it. Where the clinic's list and another list disagree, the patient is asked one question.
-
-**Used for:** Home → Your medicines → **See all**; Record → Medicines; Your medicines (the **Action needed / Active / Past** chips).
-
-**Parameters**
-
-| Name | Type | Notes |
-|---|---|---|
-| status | "active" \| "past" | Omit for all. |
-| kind | "medicine" \| "supplement" | Omit for both. |
-
-**Response `200`**
-
-```json
-{
-  "items": [
-    {
-      "id": "atorvastatin",
-      "name": "Atorvastatin",
-      "kind": "medicine",
-      "lists": [
-        {
-          "origin": "doctor",
-          "source": "Harborview Longevity Clinic",
-          "dose": "20 mg once a day",
-          "date": "Aug 12, 2026"
-        },
-        {
-          "origin": "hospital",
-          "source": "Scripps Memorial",
-          "dose": "10 mg once a day",
-          "date": "Jun 3, 2026"
-        }
-      ],
-      "ended": null,
-      "answer": null
     }
   ]
 }
@@ -2811,28 +2701,112 @@ Every medicine and supplement, each with every list that mentions it. Where the 
 
 | Field | Type | Notes |
 |---|---|---|
-| lists[] | object[] | Each list that mentions the medicine. `origin` is `doctor` (the clinic's list, the one Dr. Patel keeps), `hospital` (another provider) or `you` (told by the patient). |
-| lists[].source | string | The list's name for display ("Scripps Memorial"). |
-| ended | string \| null | How a past medicine ended ("Short course, finished"). Null while current. |
-| answer | object \| null | What the patient last said (the MED-03 body plus `answeredAt`). |
+| readings[] | object[] | Labs and vitals only. `value` is text to show as is ("140/80", "<5"); vitals have no status. |
+| opens | object \| null | `null` (vitals): nothing. `kind: medicine`: MED-02. Any other kind: REC-07 `record/items/{kind}/{id}/`. |
 
 **Notes**
 
-- **Missing for patients (2026-12-14):** the backend has `GET /api/v1/practice/patients/{patient_id}/medications/` (`when`, `source`, `search`), but it needs the providers' `chart.view` permission, so a patient's token can't use it. The app needs a patient-scoped endpoint, e.g. `GET /api/v1/patient/medications/`.
-- The app decides **Records differ** itself: a medicine not on the doctor's list (unless the patient added it), or with a different dose on another list.
-- **Changed from the app today:** the app names each list from `origin`; it will use `source` once this is live.
+- Paged: `?page=` and `?page_size=` (default 15, max 100); the body is `{ count, next, previous, results }`. **Swagger shows a plain array** and leaves out `page`, `page_size` and `counts`, so the app calls it by hand, not through the generated client.
+- Conditions, allergies and anything without a date aren't on the timeline. Procedures and immunizations aren't in the backend yet.
 
-### MED-02 · GET `/api/medications/{id}`
+### MED-01 · GET `/api/v1/patient/medications/`
+
+**Medicines and supplements**
+
+- **Stories:** INLAY-428, INLAY-457
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
+- **Screens:** Home, Your medicines
+
+Every medicine and supplement. The server merges every health system's list into one entry per medicine, says when the lists disagree, and when to ask the patient. Merged to the backend's `dev` on 2026-12-17 (PR #39, tags `patient-record` and `patient-medicines`).
+
+**Used for:** Record → Medicines and Your medicines: the **Action needed / Active / Past** chips, the "Records differ" cards with each list side by side, and the supplements.
+
+**Parameters**
+
+| Name | Type | Notes |
+|---|---|---|
+| status | "action_needed" \| "active" \| "past" | Omit for all; `active` includes those needing action. The app loads all and splits them itself. |
+| kind | "medicine" \| "supplement" | Omit for both. |
+| page / page_size | number | Default 15, max 100. |
+
+**Response `200`**
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "counts": {
+    "action_needed": 1,
+    "active": 4,
+    "past": 2
+  },
+  "results": [
+    {
+      "id": "<medication id>",
+      "kind": "medicine",
+      "name": "Atorvastatin 20 mg tablet",
+      "is_current": true,
+      "dose": "20",
+      "dose_unit": "mg",
+      "dose_text": "",
+      "frequency": "Once daily",
+      "prescriber_name": "Dr. Sample",
+      "records_differ": true,
+      "difference": "dose_or_frequency",
+      "needs_answer": true,
+      "answer": null,
+      "versions": [
+        {
+          "id": "<medication id>",
+          "origin": "your_clinic",
+          "source_name": "Sample Clinic",
+          "name": "Atorvastatin 20 mg tablet",
+          "is_current": true,
+          "dose": "20",
+          "dose_unit": "mg",
+          "dose_text": "",
+          "frequency": "Once daily",
+          "instructions": "Take in the evening",
+          "prescriber_name": "Dr. Sample",
+          "date": "2026-10-01",
+          "end_date": null,
+          "stop_reason": "",
+          "notes": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| versions[] | object[] | What each list says, main one first. The top-level name and dose are the main one's. |
+| versions[].origin | "your_clinic" \| "other_provider" \| "you" \| "unknown" | The app names the list "Dr. Patel's list", the provider's `source_name`, or "Told by you". |
+| records_differ | boolean \| null | Show the tag only for `true`; `null`: can't be told yet. |
+| needs_answer | boolean | Drives **Action needed** (not `records_differ`: lists can still differ after an answer). |
+| answer | object \| null | The last answer (`answer`, `detail`, `stopped_reason`, `note`, `answered_at`, `is_current`). `is_current: false` once a list changed after it: the app asks again. |
+| dose / dose_text | string \| null / string | A supplement's dose is free text in `dose_text`; decimals are strings. |
+
+**Notes**
+
+- Paged: `?page=` and `?page_size=` (default 15, max 100); the body is `{ count, next, previous, results }`. **Swagger shows a plain array** and leaves out `page`, `page_size` and `counts`, so the app calls it by hand, not through the generated client.
+- The top-level `id` can change when another list's entry becomes the main one; old ids keep working in the URL, but the app never stores them.
+- A medicine answered `stopped` or `never_started` stays **Active** (the health system's list is unchanged); a supplement moves to Past.
+- Also available, not used in Milestone 1: `POST /api/v1/patient/supplements/` (`name`, `dose`, `frequency`; `409 supplement_exists`) for **Add to your record** (Milestone 2), and vitals (`GET /api/v1/patient/vitals/`, `vitals/{vital_type}/`).
+
+### MED-02 · GET `/api/v1/patient/medications/{id}/`
 
 **One medicine**
 
 - **Stories:** INLAY-457
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Medicine details
 
-The details page for one medicine.
+One medicine, the same shape as an MED-01 item.
 
-**Used for:** Medicine details: the status badge, the facts card (medication, dose, listed by, date, other lists), "You said", "Confirmed".
+**Used for:** Medicine details: the status badge, the facts card (medication, dose, listed by, date, other lists), "You said", "Confirmed", and **Update what you take**.
 
 **Parameters**
 
@@ -2844,23 +2818,38 @@ The details page for one medicine.
 
 ```json
 {
-  "id": "med_4",
-  "name": "Atorvastatin",
-  "status": "active",
-  "dose": "20 mg",
-  "listedBy": "Harborview Longevity Clinic",
-  "listedOn": "2025-06-10",
-  "otherLists": [
+  "id": "<medication id>",
+  "kind": "medicine",
+  "name": "Atorvastatin 20 mg tablet",
+  "is_current": true,
+  "dose": "20",
+  "dose_unit": "mg",
+  "dose_text": "",
+  "frequency": "Once daily",
+  "prescriber_name": "Dr. Sample",
+  "records_differ": true,
+  "difference": "dose_or_frequency",
+  "needs_answer": true,
+  "answer": null,
+  "versions": [
     {
-      "source": "Scripps Memorial",
-      "dose": "10 mg"
+      "id": "<medication id>",
+      "origin": "your_clinic",
+      "source_name": "Sample Clinic",
+      "name": "Atorvastatin 20 mg tablet",
+      "is_current": true,
+      "dose": "20",
+      "dose_unit": "mg",
+      "dose_text": "",
+      "frequency": "Once daily",
+      "instructions": "Take in the evening",
+      "prescriber_name": "Dr. Sample",
+      "date": "2026-10-01",
+      "end_date": null,
+      "stop_reason": "",
+      "notes": []
     }
-  ],
-  "patientAnswer": {
-    "answer": "as_listed",
-    "answeredAt": "2026-12-01T09:00:00Z"
-  },
-  "endedOn": null
+  ]
 }
 ```
 
@@ -2869,17 +2858,17 @@ The details page for one medicine.
 
 | Status | Code | When |
 |---|---|---|
-| 404 | NOT_FOUND |  |
+| 404 | not_found |  |
 
-### MED-03 · POST `/api/medications/{id}/answer`
+### MED-03 · POST `/api/v1/patient/medications/{id}/answer/`
 
-**What the patient takes**
+**How the patient takes it**
 
 - **Stories:** INLAY-457
-- **Auth:** Bearer access token
+- **Auth:** Bearer access token + `Tenant-Name` header (the practice's organization ID: sign-in's `user.organization_id`)
 - **Screens:** Your medicines, Medicine details
 
-The patient says how they actually take a medicine. The doctor sees it.
+The patient says how they actually take a medicine. The provider sees it; `side_effect` alerts them.
 
 **Used for:** Your medicines and Medicine details: **Taking as listed**, **Taking differently**, **I stopped it**, **I never started it** (the Update sheet).
 
@@ -2893,39 +2882,40 @@ The patient says how they actually take a medicine. The doctor sees it.
 
 ```json
 {
-  "answer": "differently",
-  "detail": "10 mg in the evening"
+  "answer": "stopped",
+  "stopped_reason": "side_effect",
+  "note": "Felt dizzy"
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | answer | "as_listed" \| "differently" \| "stopped" \| "never_started" | yes |  |
-| detail | string | when `differently` | How they take it. |
-| stoppedReason | "doctor_told_me" \| "ran_out" \| "side_effect" \| "other" | when `stopped` |  |
-| note | string | no | Free text. |
+| detail | string (max 500) | only with `differently` | Required then; a value with any other answer is a 400. |
+| stopped_reason | "doctor_told_me" \| "ran_out" \| "side_effect" \| "other" | only with `stopped` | Required then. The app's "Something else" sends `other`. |
+| note | string (max 1,000) | no | Always allowed. |
 
 **Response `201`**
 
 ```json
 {
-  "answeredAt": "2026-12-04T11:05:00Z"
+  "answered_at": "2026-12-17T10:00:00Z"
 }
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| answeredAt | string (ISO 8601) | The app shows "Saved" and "Dr. Patel will see this.". |
+| answered_at | string (ISO 8601) | The app then reloads the medicines (and Home). |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
-| 422 | VALIDATION_FAILED | A required follow-up field is missing. |
+| 400 | validation_error | A required field is missing, or a field that must be blank was sent. |
 
 **Notes**
 
-- If `stoppedReason` is `side_effect`, the doctor should be alerted. The app shows the practice phone number (ME-02).
+- Sending the same answer twice is safe: the first one is returned.
 
 ## Devices
 

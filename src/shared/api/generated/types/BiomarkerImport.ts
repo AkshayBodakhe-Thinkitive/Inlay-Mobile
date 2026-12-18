@@ -5,7 +5,7 @@
 
 export type BiomarkerImport = {
   /**
-   * @description CSV (UTF-8, at most 2 MB): code, name, loinc_code, category, canonical_unit, also_accepted_units (; between units)
+   * @description CSV (UTF-8, at most 2 MB): code, name, loinc_code, category, canonical_unit, also_accepted_units (; between units); optional patient_description, match_loinc_codes (; between codes), unit_conversions (unit=factor; between)
    * @remarks Pass a `File` to send its filename. A plain `Blob` is sent with the filename `blob`.
    */
   file: Blob;

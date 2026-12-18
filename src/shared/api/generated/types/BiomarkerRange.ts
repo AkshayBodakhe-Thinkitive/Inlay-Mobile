@@ -87,6 +87,22 @@ export type BiomarkerRange = {
    */
   optimal_high?: string | null;
   /**
+   * @description Review limit, low: below it the patient is asked to talk to their doctor first.
+   *
+   * Format: `decimal`
+   * @pattern ^-?\d{0,8}(?:\.\d{0,4})?$
+   * @type string | undefined
+   */
+  review_low?: string | null;
+  /**
+   * @description Review limit, high: above it the patient is asked to talk to their doctor first.
+   *
+   * Format: `decimal`
+   * @pattern ^-?\d{0,8}(?:\.\d{0,4})?$
+   * @type string | undefined
+   */
+  review_high?: string | null;
+  /**
    * @description Shown to patients.
    * @type boolean | undefined
    */

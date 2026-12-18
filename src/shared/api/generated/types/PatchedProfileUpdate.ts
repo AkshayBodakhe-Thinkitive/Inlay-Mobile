@@ -36,4 +36,9 @@ export type PatchedProfileUpdate = {
    * @type string | undefined
    */
   email?: string;
+  /**
+   * @description Provider portal only. Multipart: JPG / PNG, at most 5 MB; null or empty removes it
+   * @remarks Pass a `File` to send its filename. A plain `Blob` is sent with the filename `blob`.
+   */
+  photo?: Blob;
 }

@@ -8,8 +8,9 @@ import type { PracticePatientsVitalsRetrieveOptions, PracticePatientsVitalsRetri
 import { client, unwrapResult } from '../.kubb/client'
 
 /**
- * @description GET needs `chart.view` (providers). Sets `self.patient` after the permission check, so
- * another practice's patient is a 404 and nothing leaks before the check.
+ * @description GET needs `chart.view` (providers) unless a subclass names another permission. Sets
+ * `self.patient` after the permission check, so another practice's patient is a 404 and
+ * nothing leaks before the check.
  * @summary Vitals on one date (the set this reading belongs to)
  * {@link /api/v1/practice/patients/:patient_id/vitals/:record_id/}
  */

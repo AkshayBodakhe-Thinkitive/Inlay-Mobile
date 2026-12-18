@@ -4,6 +4,8 @@ What the Inlay Health patient app needs from the backend to finish Milestone 1: 
 
 Checked against the backend's OpenAPI schema on 2026-12-14. The full contract, including the APIs already built, is in [milestone-1-api-reference.md](milestone-1-api-reference.md).
 
+> **Update 2026-12-17:** the backend built Home, the Record (sections, items, item details, timeline), appointments, medicines with answers, vitals and supplements (merged to `dev`, PR #39), under the paths and with the shapes in [milestone-1-api-reference.md](milestone-1-api-reference.md) (HOME-01, APPT-01/02, MED-01 to 03, REC-05 to 08). The app is wired to them. Some differ from what's proposed below: medicines are merged `versions`, record items are fetched by `{kind}/{id}`, and lists use `page` / `page_size`. **Still to build:** REC-04 (report files), CON-01 / CON-02 (sharing and withdraw), ME-01 (membership), ME-04 (export), ONB-12 (What Matters Most), DEV-01 to 04 (devices), and procedures and immunizations in the record. **Biomarkers** (REC-02 / 03) are built too and the app is wired to them (`GET /api/v1/patient/biomarkers/`, `{id}/`, shape from the schema); the proposal below is superseded. Still missing for biomarkers: clinical zones (HbA1c), home-kit results and method notes.
+
 ## Contents
 
 1. [Conventions](#1-conventions)

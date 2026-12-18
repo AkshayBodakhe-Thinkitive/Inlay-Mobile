@@ -5,6 +5,7 @@
 
 import type { BiomarkerCategoryEnumKey } from './BiomarkerCategoryEnum'
 import type { BiomarkerUnitEnumKey } from './BiomarkerUnitEnum'
+import type { UnitConversion } from './UnitConversion'
 
 /**
  * @description Create: every field but `loinc_code`, `also_accepted_units`, `is_active` is required.
@@ -58,9 +59,25 @@ export type BiomarkerWrite = {
    * * `mL/min/1.73m2` - mL/min/1.73m2
    * * `x10^3/uL` - x10^3/uL
    * * `index` - index
+   * * `mmol/mol` - mmol/mol
    * @type string
    */
   canonical_unit: BiomarkerUnitEnumKey;
   also_accepted_units?: BiomarkerUnitEnumKey[];
+  /**
+   * @description Other LOINC codes that count as this biomarker; replaces the stored list
+   * @type array | undefined
+   */
+  match_loinc_codes?: string[];
+  /**
+   * @description Factors for also_accepted_units; replaces the list
+   * @type array | undefined
+   */
+  unit_conversions?: UnitConversion[];
+  /**
+   * @maxLength 600
+   * @type string | undefined
+   */
+  patient_description?: string;
   is_active?: boolean;
 }

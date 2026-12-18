@@ -1,5 +1,6 @@
 import { apiClient } from '@/shared/api/client';
-import { USE_MOCK } from '@/shared/config/env';
+import { patientGet, patientGetAll } from '@/shared/api/patientApi';
+import { USE_MOCK, USE_MOCK_RECORD } from '@/shared/config/env';
 import { delay } from '@/shared/utils/delay';
 
 import {
@@ -10,40 +11,61 @@ import {
   MOCK_REPORTS,
 } from '../mock/recordMocks';
 import { buildMockTimeline } from '../mock/timelineMocks';
-import type { BodySystem, Biomarker, RecordItem, RecordKind, Report, TimelineEntry } from '../types';
+import type { BodySystem, Biomarker, ItemDetailKind, RecordItem, RecordKind, Report, TimelineEntry } from '../types';
+import type { PatientBiomarkerDetail } from '@/shared/api/generated/types/PatientBiomarkerDetail';
+import type { PatientBiomarkerList } from '@/shared/api/generated/types/PatientBiomarkerList';
+
+import {
+  byConcern,
+  toBiomarker,
+  toCategories,
+  toItem,
+  toItemRow,
+  toTimelineEntry,
+  type ApiCategory,
+  type ApiItem,
+  type ApiItemRow,
+  type ApiTimelineEntry,
+} from './recordApi';
 
 /*
- * Each function checks USE_MOCK first. The endpoint paths follow the Milestone 1 API reference
- * (docs/BE_docs/milestone-1-api-reference.md): REC-02 to REC-08.
+ * The sections, their items, an item's details and the timeline check USE_MOCK_RECORD and call
+ * the backend's patient record (REC-02, REC-03, REC-05 to REC-08). Imaging report pages (REC-04)
+ * still check USE_MOCK: the backend has no report files yet.
  */
 
 export type RecordCategory = { key: 'biomarkers' | 'medicines' | RecordKind; label: string };
 
 /** REC-05: the sections of the record the patient can move between. */
 export async function getRecordCategories(): Promise<RecordCategory[]> {
-  if (USE_MOCK) return MOCK_CATEGORIES;
-  const { data } = await apiClient.get<{ categories: RecordCategory[] }>('/api/record/categories');
-  return data.categories;
+  if (USE_MOCK_RECORD) return MOCK_CATEGORIES;
+  const data = await patientGet<{ categories: ApiCategory[] }>('record/categories/');
+  return toCategories(data.categories);
 }
 
 /** REC-02: every biomarker (out of range first, then borderline) and the body-system chips. */
 export async function getBiomarkers(): Promise<{ groups: BodySystem[]; items: Biomarker[] }> {
-  if (USE_MOCK) {
+  if (USE_MOCK_RECORD) {
     await delay(250);
     return { groups: MOCK_BODY_SYSTEMS, items: MOCK_BIOMARKERS };
   }
-  const { data } = await apiClient.get<{ groups: BodySystem[]; items: Biomarker[] }>('/api/record/biomarkers');
-  return data;
+  const data = await patientGet<PatientBiomarkerList>('biomarkers/');
+  const items = data.biomarkers
+    .map(toBiomarker)
+    .filter((b): b is Biomarker => !!b)
+    .sort(byConcern);
+  // The backend's categories in its order; the screen shows only those with a result.
+  const groups = data.categories.map((c) => ({ key: c.value, label: c.label }));
+  return { groups, items };
 }
 
 /** REC-03: one biomarker with every result. Resolves to undefined when the id is unknown. */
 export async function getBiomarker(id: string): Promise<Biomarker | undefined> {
-  if (USE_MOCK) {
+  if (USE_MOCK_RECORD) {
     await delay(200);
     return MOCK_BIOMARKERS.find((b) => b.id === id);
   }
-  const { data } = await apiClient.get<Biomarker>(`/api/record/biomarkers/${id}`);
-  return data;
+  return toBiomarker(await patientGet<PatientBiomarkerDetail>(`biomarkers/${encodeURIComponent(id)}/`));
 }
 
 /** REC-04: one imaging report. */
@@ -58,30 +80,36 @@ export async function getReport(id: string): Promise<Report | undefined> {
 
 /** REC-06: the items in one section of the record. */
 export async function getRecordItems(kind: RecordKind): Promise<RecordItem[]> {
-  if (USE_MOCK) {
+  if (USE_MOCK_RECORD) {
     await delay(200);
     return MOCK_RECORD_ITEMS.filter((i) => i.kind === kind);
   }
-  const { data } = await apiClient.get<{ items: RecordItem[] }>('/api/record/items', { params: { kind } });
-  return data.items;
+  // The backend has no immunizations or procedures yet.
+  if (kind === 'immunizations' || kind === 'procedures') return [];
+  const rows = await patientGetAll<ApiItemRow>('record/items/', { kind });
+  return rows.map(toItemRow);
 }
 
-/** REC-07: one record item with its facts and source. */
-export async function getRecordItem(id: string): Promise<RecordItem | undefined> {
-  if (USE_MOCK) {
+/**
+ * REC-07: one record item with its facts and source (and a lab report's results). The backend
+ * finds it by its own kind and id; `kind` is missing only for mock data.
+ */
+export async function getRecordItem(id: string, kind?: ItemDetailKind): Promise<RecordItem | undefined> {
+  if (USE_MOCK_RECORD) {
     await delay(150);
     return MOCK_RECORD_ITEMS.find((i) => i.id === id);
   }
-  const { data } = await apiClient.get<RecordItem>(`/api/record/items/${id}`);
-  return data;
+  if (!kind) return undefined;
+  const item = await patientGet<ApiItem>(`record/items/${kind}/${encodeURIComponent(id)}/`);
+  return toItem(item);
 }
 
 /** REC-08: everything in the record that happened on a date (labs, vitals, medicines, imaging, visits…), newest first. */
 export async function getTimeline(): Promise<TimelineEntry[]> {
-  if (USE_MOCK) {
+  if (USE_MOCK_RECORD) {
     await delay(250);
     return buildMockTimeline();
   }
-  const { data } = await apiClient.get<{ entries: TimelineEntry[] }>('/api/record/timeline');
-  return data.entries;
+  const entries = await patientGetAll<ApiTimelineEntry>('record/timeline/');
+  return entries.map(toTimelineEntry);
 }

@@ -55,6 +55,10 @@ export type PatchedPracticeUpdate = {
    */
   twilio_number?: string;
   /**
+   * @description FHIR base URL of the practice's own health system; blank = not set
+   */
+  health_system_url?: string | string;
+  /**
    * @description * `weekly` - Weekly
    * * `monthly` - Monthly
    * * `per_order` - Per Order

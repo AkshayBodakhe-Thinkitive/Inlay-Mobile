@@ -7,7 +7,7 @@ import { Type } from '@/shared/constants/typography';
 import type { Level } from '../../types';
 import { LEVEL } from '../../utils/colors';
 
-const WORD: Record<Level, string> = { out: 'Out of range', borderline: 'Borderline', in: 'In range' };
+const WORD: Record<Level, string> = { out: 'Out of range', borderline: 'Borderline', in: 'In range', none: 'Not graded' };
 
 /** The result's standing: a mark and a word on a faint tint of its colour. */
 export function StatusBadge({ level, label }: { level: Level; label?: string }) {
